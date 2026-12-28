@@ -207,21 +207,44 @@
     });
   }
   const isThing = key => { const c = V.icon(doc, key).cat; return key !== 'cia-triangle' && ['thing', 'extra', 'custom'].includes(c); };
+  const arrowsOf = id => doc.edges.filter(e => e.from === id || e.to === id);
   function askRole(id) {
     const f = find(id), now = f.kind === 'ann' || f.o.on ? 'component' : 'thing', name = V.icon(doc, f.o.icon).name;
     const alone = now === 'thing' && !doc.nodes.some(n => n.id !== id);
-    openPop(id, 'ask', `<b>What is this ${esc(name)}?</b><button type="button" class="line" id="q-thing"><b>Thing</b>The primary item</button><button type="button" class="line" id="q-comp" ${alone ? 'disabled' : ''}><b>Component</b>${alone ? 'Needs another item on the canvas to modify' : 'Modifier of a thing'}</button>`, () => {
+    openPop(id, 'ask', `<b>What is this ${esc(name)}?</b><button type="button" class="line" id="q-thing"><b>Thing</b>The primary item</button><button type="button" class="line" id="q-comp" ${alone ? 'disabled' : ''}><b>Component</b>${alone ? 'Needs another item on the canvas to modify' : arrowsOf(id).length ? 'Modifier of a thing. You will see what happens to its arrows first.' : 'Modifier of a thing'}</button>`, () => {
       $('q-thing').onclick = () => { closePop(); if (now === 'component') makeThing(id); };
       $('q-comp').onclick = () => { closePop(); if (now === 'thing') pickHost(id); };
       $(now === 'component' ? 'q-comp' : 'q-thing').focus({ preventScroll: true });
     });
   }
-  const canHost = n => n.id !== picking && n.ann.length < 3;
+  // Arrows cannot end on something that is carried by an arrow, so a thing with arrows needs a host that stands on its own.
+  const canHost = n => n.id !== picking && n.ann.length < 3 && !(n.on && arrowsOf(picking).length);
   function pickHost(id) { picking = id; hint('Click the item that this component modifies. Press Esc to keep it as a thing.', true); draw(); }
+  // A component has no arrows, label or components of its own, so say what will happen to them first.
+  function checkComponent(id, host) {
+    const n = find(id).o, all = arrowsOf(id), gone = all.filter(e => e.from === host.id || e.to === host.id), moved = all.length - gone.length, to = esc(V.nameOf(doc, host)), notes = [];
+    const arrows = k => k > 1 ? `${k} arrows` : '1 arrow';
+    if (moved) notes.push(`${arrows(moved)} will move to ${to}.`);
+    if (gone.length) notes.push(`${arrows(gone.length)} between it and ${to} will be deleted${doc.nodes.some(q => gone.some(e => e.id === q.on)) ? ', along with the icons on ' + (gone.length > 1 ? 'them' : 'it') : ''}.`);
+    if (n.label.trim()) notes.push('Its label will be deleted.');
+    if (n.ann.length) notes.push(`${n.ann.length > 1 ? n.ann.length + ' components' : '1 component'} on it will be deleted.`);
+    if (!notes.length) { makeComponent(id, host); return; }
+    select([id], 'pick');
+    openPop(id, 'ask', `<b role="alert">Make this ${esc(V.icon(doc, n.icon).name)} a component of ${to}?</b><ul>${notes.map(t => `<li>${t}</li>`).join('')}</ul><button type="button" class="line" id="q-go">Make it a component</button><button type="button" class="line" id="q-no">Cancel</button>`, () => {
+      $('q-go').onclick = () => { closePop(); makeComponent(id, host); };
+      $('q-no').onclick = () => { closePop(); draw(); };
+      $('q-no').focus({ preventScroll: true });
+    });
+  }
   function makeComponent(id, host) {
+    const n = find(id).o;
     change(() => {
-      const n = find(id).o, a = { id: n.id, icon: n.icon, size: host.on ? 24 : 28, text: n.text, color: n.color };
-      doc.nodes = doc.nodes.filter(x => x !== n); host.ann.push(a);
+      for (const e of arrowsOf(id)) { if (e.from === id) e.from = host.id; if (e.to === id) e.to = host.id; delete e.bend; e.corner = false; }
+      doc.edges = doc.edges.filter(e => e.from !== e.to || e.from !== host.id);
+      for (const s of doc.steps) { const there = s.marks.some(m => m.on === host.id); s.marks = s.marks.filter(m => m.on !== id || !there); for (const m of s.marks) if (m.on === id) { m.on = host.id; delete m.dx; delete m.dy; } }
+      doc.nodes = doc.nodes.filter(x => x !== n);
+      host.ann.push({ id, icon: n.icon, size: host.on ? 24 : 28, text: n.text, color: n.color });
+      V.prune(doc);
     });
     select([id], 'pick');
   }
@@ -277,7 +300,7 @@
     if (picking) {
       const t = under(p, picking), n = t?.kind === 'node' ? t.o : t?.kind === 'edge' ? doc.nodes.find(q => q.on === t.id && canHost(q)) : null, who = picking;
       if (n && !canHost(n)) { hint('That item already has three annotations. Click another one.', true); return; }
-      picking = null; hint(''); if (n) makeComponent(who, n); else draw();
+      picking = null; hint(''); if (n) checkComponent(who, n); else draw();
       return;
     }
     if (link) {
@@ -538,7 +561,7 @@
       if (kind === 'node' && !o.on) h += stepPicker(o.id);
       h += `<label for="p-size">Size</label><input id="p-size" type="range" min="${kind === 'ann' ? 16 : 28}" max="${kind === 'ann' ? 100 : 200}" step="2" value="${o.size}">`;
       if (!ic.img) h += swatches(o);
-      h += `<div class="row"><button type="button" class="line" id="p-swap">Change icon</button>${isThing(o.icon) && (kind === 'ann' || !doc.edges.some(e => e.from === o.id || e.to === o.id)) ? `<button type="button" class="line" id="p-role">Thing or component</button>` : ''}${o.dx != null ? '<button type="button" class="line" id="p-reset">Reset position</button>' : ''}${kind === 'node' && !o.on ? '<button type="button" class="line" id="p-copy">Duplicate</button>' : ''}<button type="button" class="line" id="p-del">Delete</button></div>`;
+      h += `<div class="row"><button type="button" class="line" id="p-swap">Change icon</button>${isThing(o.icon) ? `<button type="button" class="line" id="p-role">Thing or component</button>` : ''}${o.dx != null ? '<button type="button" class="line" id="p-reset">Reset position</button>' : ''}${kind === 'node' && !o.on ? '<button type="button" class="line" id="p-copy">Duplicate</button>' : ''}<button type="button" class="line" id="p-del">Delete</button></div>`;
     }
     if (kind === 'edge') {
       const n = id => esc(V.nameOf(doc, doc.nodes.find(x => x.id === id))), cargo = doc.nodes.filter(x => x.on === o.id);
