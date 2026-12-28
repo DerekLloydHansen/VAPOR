@@ -1,0 +1,701 @@
+// The editor: canvas, icon library, panels and dialogs.
+{
+  const V = VAPOR, esc = V.esc, $ = id => document.getElementById(id);
+  const svg = $('canvas'), pane = $('pane');
+  const COLORS = [['', 'Black', '#111111'], ['#c4161c', 'Red', '#c4161c'], ['#b45309', 'Orange', '#b45309'], ['#1d4ed8', 'Blue', '#1d4ed8'], ['#15803d', 'Green', '#15803d'], ['#7e22ce', 'Purple', '#7e22ce'], ['#6b7280', 'Grey', '#6b7280']];
+  let doc, G, sel = new Set(), view = { x: 0, y: 0, k: 1 }, undo = [], redo = [], tab = 'write', lastKey = '', link = null, hover = null, picking = null, pop = null, replacing = null, drop = null, drag = null, temp = '', guides = '';
+
+  // ---------- Finding and changing parts ----------
+  const find = id => {
+    for (const n of doc.nodes) { if (n.id === id) return { kind: 'node', o: n }; for (const a of n.ann) if (a.id === id) return { kind: 'ann', o: a, host: n }; }
+    for (const e of doc.edges) if (e.id === id) return { kind: 'edge', o: e };
+    for (const c of doc.containers) if (c.id === id) return { kind: 'box', o: c };
+    for (const t of doc.texts) if (t.id === id) return { kind: 'text', o: t };
+    for (const s of doc.steps) for (const m of s.marks) if (m.id === id) return { kind: 'mark', o: m, step: s };
+    return null;
+  };
+  const only = () => sel.size === 1 ? find([...sel][0]) : null;
+  const snap = () => JSON.stringify(doc);
+  // Every change goes through here. Changes that share a key, such as typing in one field, undo together.
+  function change(fn, key = '') {
+    if (!key || key !== lastKey) { undo.push(snap()); if (undo.length > 150) undo.shift(); redo = []; }
+    lastKey = key;
+    fn(); touched();
+  }
+  function touched() { doc.edits++; doc.modified = new Date().toISOString(); V.prune(doc); persist(); draw(); }
+  let timer;
+  function persist() { clearTimeout(timer); timer = setTimeout(saveNow, 300); }
+  function saveNow() {
+    clearTimeout(timer);
+    if (!doc.nodes.length && !doc.title && !doc.description && !V.store.get('doc:' + doc.id, null)) return;
+    const ok = V.store.set('doc:' + doc.id, doc);
+    const idx = V.store.get('index', []).filter(x => x.id !== doc.id);
+    idx.unshift({ id: doc.id, title: doc.title, modified: doc.modified });
+    V.store.set('index', idx.slice(0, 200)); V.store.set('last', doc.id);
+    $('saved').textContent = ok ? 'Saved in this browser' : 'Not saved: browser storage is full or blocked. Use Save file.';
+  }
+  function step(from, to) {
+    if (!from.length) return;
+    to.push(snap()); const keep = { edits: doc.edits, browsers: doc.browsers };
+    doc = Object.assign(JSON.parse(from.pop()), keep); lastKey = ''; sel = new Set([...sel].filter(find));
+    touched(); showPane();
+  }
+  function load(d, { fit = true } = {}) {
+    if (doc) saveNow();
+    doc = d; sel.clear(); undo = []; redo = []; lastKey = ''; setLink(null); picking = null; pop = null; replacing = null;
+    persist(); draw(); if (fit) fitView(); tab = 'write'; showPane();
+  }
+
+  const uniqueStep = on => { const s = { id: V.uid(), text: '', marks: [{ id: V.uid(), on }] }; doc.steps.push(s); return s; };
+  const newNode = (icon, x, y, extra = {}) => { const n = { id: V.uid(), icon, x: Math.round(x / 10) * 10, y: Math.round(y / 10) * 10, size: 64, label: '', text: '', color: '', ann: [], ...extra }; doc.nodes.push(n); return n; };
+  function attach(icon, n) {
+    if (n.ann.length >= 3) { hint('An object can have at most three annotations. Remove one first.'); return null; }
+    let id;
+    change(() => { const a = { id: V.uid(), icon, size: icon === 'cia-triangle' ? 34 : 28, text: '', color: '' }; if (n.on) a.size = icon === 'cia-triangle' ? 30 : 24; n.ann.push(a); id = a.id; });
+    return id;
+  }
+  function removeSelected() {
+    if (!sel.size) return;
+    change(() => {
+      doc.nodes = doc.nodes.filter(n => !sel.has(n.id)); doc.nodes.forEach(n => { n.ann = n.ann.filter(a => !sel.has(a.id)); });
+      doc.edges = doc.edges.filter(e => !sel.has(e.id)); doc.containers = doc.containers.filter(c => !sel.has(c.id)); doc.texts = doc.texts.filter(t => !sel.has(t.id));
+      doc.steps.forEach(s => { s.marks = s.marks.filter(m => !sel.has(m.id)); });
+      V.prune(doc); doc.steps = doc.steps.filter(s => s.marks.length || s.text.trim());
+      sel.clear();
+    });
+    showPane();
+  }
+  function copySelected() {
+    const nodes = doc.nodes.filter(n => sel.has(n.id) && !n.on), ids = new Set(nodes.map(n => n.id));
+    const edges = doc.edges.filter(e => ids.has(e.from) && ids.has(e.to)), eids = new Set(edges.map(e => e.id));
+    const all = [...nodes, ...doc.nodes.filter(n => n.on && eids.has(n.on))];
+    const boxes = doc.containers.filter(c => sel.has(c.id)), texts = doc.texts.filter(t => sel.has(t.id));
+    if (!all.length && !boxes.length && !texts.length) return null;
+    const icons = Object.fromEntries(Object.entries(doc.icons).filter(([k]) => all.some(n => n.icon === k || n.ann.some(a => a.icon === k))));
+    return JSON.parse(JSON.stringify({ nodes: all, edges, containers: boxes, texts, icons }));
+  }
+  function paste(clip) {
+    if (!clip) return;
+    let d;
+    try { d = V.refresh(V.clean({ format: 'vapor', ...clip })); } catch { return; }
+    change(() => {
+      Object.assign(doc.icons, d.icons);
+      d.nodes.forEach(n => { if (!n.on) { n.x += 40; n.y += 40; } }); [...d.containers, ...d.texts].forEach(c => { c.x += 40; c.y += 40; });
+      doc.nodes.push(...d.nodes); doc.edges.push(...d.edges); doc.containers.push(...d.containers); doc.texts.push(...d.texts); d.edges.forEach(e => uniqueStep(e.id));
+      sel = new Set([...d.nodes.filter(n => !n.on), ...d.containers, ...d.texts].map(x => x.id));
+    });
+    showPane();
+  }
+
+  // ---------- Drawing ----------
+  let frame = 0;
+  function draw() { if (!frame) frame = requestAnimationFrame(paint); }
+  function paint() {
+    cancelAnimationFrame(frame); frame = 0;
+    G = V.layout(doc);
+    svg.innerHTML = `<g transform="translate(${view.x} ${view.y}) scale(${view.k})">${V.scene(doc, G)}${overlay()}${temp}${guides}</g>`;
+    $('b-undo').disabled = !undo.length; $('b-redo').disabled = !redo.length;
+    placePop(); placeEditor();
+    clearTimeout(paint.t); paint.t = setTimeout(feedback, 120);
+  }
+  const SEL = '#1d2bd8';
+  const bounds = f => {
+    if (f.kind === 'node') return G.boxes[f.o.id][0];
+    if (f.kind === 'ann') { const p = G.ann[f.o.id]; return { x: p.x - f.o.size / 2, y: p.y - f.o.size / 2, w: f.o.size, h: f.o.size }; }
+    if (f.kind === 'mark') { const p = G.marks[f.o.id]; return { x: p.x - 11, y: p.y - 10, w: 22, h: 20 }; }
+    if (f.kind === 'text') return G.texts[f.o.id];
+    return f.o;
+  };
+  const dot = (h, x, y, r = 6) => `<circle data-h="${h}" cx="${x}" cy="${y}" r="${r / view.k}" fill="#fff" stroke="${SEL}" stroke-width="${2 / view.k}" style="cursor:crosshair"/>`;
+  // Round arrow buttons around an object. Drag one, or click it, to start an arrow.
+  function starters(n, faint) {
+    const B = G.boxes[n.id], b = B[0], r = 11 / view.k, gap = 18 / view.k;
+    const x0 = Math.min(...B.map(q => q.x)) - gap, x1 = Math.max(...B.map(q => q.x + q.w)) + gap, y0 = Math.min(...B.map(q => q.y)) - gap, y1 = Math.max(...B.map(q => q.y + q.h)) + gap;
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    return [[cx, y0, -90], [x1, cy, 0], [cx, y1, 90], [x0, cy, 180]].map(([x, y, a]) => `<g data-h="connect" data-from="${esc(n.id)}" transform="translate(${x} ${y}) rotate(${a}) scale(${r / 11})" style="cursor:crosshair" ${faint ? 'opacity=".55"' : ''}><title>Drag to another object to draw an arrow</title><circle r="15" fill="#fff" fill-opacity="0"/><circle r="11" fill="${SEL}"/><path d="M-5 0H4M0-4.5L4.5 0L0 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`).join('');
+  }
+  const corner = (x, y, c) => { const s = 10 / view.k; return `<rect data-h="scale" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" fill="#fff" stroke="${SEL}" stroke-width="${2 / view.k}" style="cursor:${c}"/>`; };
+  const ring = (id, extra) => { const b = G.boxes[id][0]; return `<rect x="${b.x - 8}" y="${b.y - 8}" width="${b.w + 16}" height="${b.h + 16}" rx="8" fill="none" stroke="${SEL}" pointer-events="none" ${extra}/>`; };
+  function overlay() {
+    let o = '';
+    if (link || picking) for (const n of doc.nodes) if (picking ? canHost(n) : !n.on) o += ring(n.id, 'stroke-width="1.5" stroke-dasharray="4 4" stroke-opacity=".6"');
+    if (hover && !link && !picking && !drag && !sel.has(hover) && find(hover)) o += starters(find(hover).o, true);
+    for (const id of sel) {
+      const f = find(id); if (!f) continue;
+      if (f.kind === 'edge') {
+        o += `<polyline points="${G.edges[id].pts.filter((_, i, a) => i % 4 === 0 || i === a.length - 1).map(p => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="${SEL}" stroke-opacity=".28" stroke-width="9" stroke-linecap="round" pointer-events="none"/>`;
+        if (sel.size === 1) { const g = G.edges[id], a = g.pts[0], b = g.pts.at(-1), m = g.at(.5); if (f.o.from !== f.o.to) o += dot('from', a.x, a.y) + dot('to', b.x, b.y) + dot('bend', m.x, m.y); }
+      } else {
+        const b = bounds(f);
+        o += `<rect x="${b.x - 4}" y="${b.y - 4}" width="${b.w + 8}" height="${b.h + 8}" fill="none" stroke="${SEL}" stroke-width="${1.6 / view.k}" pointer-events="none"/>`;
+        if (sel.size === 1 && (f.kind === 'node' || f.kind === 'ann') && !link && !picking) {
+          const x0 = b.x - 4, y0 = b.y - 4, x1 = b.x + b.w + 4, y1 = b.y + b.h + 4;
+          o += corner(x0, y0, 'nwse-resize') + corner(x1, y0, 'nesw-resize') + corner(x0, y1, 'nesw-resize') + corner(x1, y1, 'nwse-resize');
+          if (f.kind === 'node' && !f.o.on && !(drag && drag.moved)) o += starters(f.o);
+        }
+        if (sel.size === 1 && (f.kind === 'box' || f.kind === 'text')) o += dot('size', b.x + b.w, b.y + b.h);
+      }
+    }
+    if (link?.from && find(link.from)) { const b = G.boxes[link.from][0]; o += ring(link.from, 'stroke-width="3"') + `<text x="${b.x + b.w / 2}" y="${b.y - 14}" text-anchor="middle" font-size="${13 / view.k}" font-weight="bold" fill="${SEL}">Start</text>`; }
+    if (drop) {
+      const f = find(drop);
+      if (f?.kind === 'node') { const b = G.boxes[drop][0]; o += `<rect x="${b.x - 8}" y="${b.y - 8}" width="${b.w + 16}" height="${b.h + 16}" fill="${SEL}" fill-opacity=".12" stroke="${SEL}" stroke-width="2.5" pointer-events="none"/>`; }
+      if (f?.kind === 'edge') o += `<polyline points="${G.edges[drop].pts.map(p => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="${SEL}" stroke-opacity=".35" stroke-width="14" stroke-linecap="round" pointer-events="none"/>`;
+    }
+    return o;
+  }
+  const toDoc = e => { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left - view.x) / view.k, y: (e.clientY - r.top - view.y) / view.k }; };
+  function fitView() {
+    G = V.layout(doc);
+    const r = svg.getBoundingClientRect(), b = G.bbox, k = b.w ? Math.min(1.4, (r.width - 80) / b.w, (r.height - 150) / b.h) : 1;
+    view.k = Math.max(.2, k); view.x = r.width / 2 - (b.x + b.w / 2) * view.k; view.y = (r.height - 40) / 2 - (b.y + b.h / 2) * view.k;
+    draw();
+  }
+  function zoom(f, cx, cy) {
+    const r = svg.getBoundingClientRect(); cx ??= r.width / 2; cy ??= r.height / 2;
+    const k = Math.min(4, Math.max(.2, view.k * f)); view.x = cx - (cx - view.x) * k / view.k; view.y = cy - (cy - view.y) * k / view.k; view.k = k; draw();
+  }
+  let hintT;
+  function hint(text, stay) { const h = $('hint'); h.textContent = text || ''; h.hidden = !text; clearTimeout(hintT); if (text && !stay) hintT = setTimeout(() => { h.hidden = true; }, 4500); }
+  // Drawing an arrow takes two picks: link.from is empty until the first one is made.
+  function setLink(l) {
+    link = l; temp = ''; drop = null;
+    $('t-arrow').setAttribute('aria-pressed', !!l); svg.classList.toggle('arrow', !!l);
+    if (!l) hint(''); else { closePop(); hint(l.from ? 'Now click the object the arrow points to. Press Esc to cancel.' : 'Click the object where the arrow starts.', true); }
+  }
+  // The object to connect to. Its label and annotations count as part of it.
+  function objectAt(p, pad = 10) {
+    let best = null, near = Infinity;
+    for (const n of doc.nodes) if (!n.on && G.boxes[n.id].some(b => p.x > b.x - pad && p.x < b.x + b.w + pad && p.y > b.y - pad && p.y < b.y + b.h + pad)) { const d = Math.hypot(p.x - n.x, p.y - n.y); if (d < near) { near = d; best = n; } }
+    return best;
+  }
+  function rubber(from, p) {
+    const t = objectAt(p); drop = t && t.id !== from ? t.id : null;
+    const s = G.pos[from], e = drop ? G.pos[drop] : p, L = Math.hypot(e.x - s.x, e.y - s.y) || 1, ux = (e.x - s.x) / L, uy = (e.y - s.y) / L;
+    const a = G.boxes[from][0].w / 2 + 8, z = drop ? G.boxes[drop][0].w / 2 + 10 : 0;
+    if (L < a + z + 12) { temp = ''; return; }
+    const x = e.x - ux * z, y = e.y - uy * z;
+    temp = `<g pointer-events="none"><path d="M${s.x + ux * a} ${s.y + uy * a}L${x - ux * 9} ${y - uy * 9}" stroke="${SEL}" stroke-width="2.5"/><path d="M${x} ${y}L${x - ux * 13 - uy * 6} ${y - uy * 13 + ux * 6}L${x - ux * 13 + uy * 6} ${y - uy * 13 - ux * 6}Z" fill="${SEL}"/></g>`;
+  }
+
+  // ---------- Questions asked right on the canvas ----------
+  function openPop(id, kind, html, bind) { pop = { id, kind }; $('pop').innerHTML = html; $('pop').hidden = false; $('pop').className = kind; bind($('pop')); placePop(); }
+  function closePop() { pop = null; $('pop').hidden = true; }
+  function placePop() {
+    const el = $('pop'), f = pop && find(pop.id);
+    if (!f || (drag && drag.moved) || link || picking) { el.hidden = true; if (pop && !f) pop = null; return; }
+    el.hidden = false;
+    let b;
+    if (f.kind === 'edge') { const g = G.edges[pop.id], c = g.at(.5), s = g.sideAt(.5); b = { x: c.x - s.x * 16, y: c.y - s.y * 16, w: 0, h: 0 }; } else b = bounds(f);
+    const W = svg.clientWidth, H = svg.clientHeight, w = el.offsetWidth, h = el.offsetHeight, gap = f.kind === 'edge' ? 8 : f.kind === 'node' && !f.o.on ? 46 : 14;
+    let x = view.x + (b.x + b.w / 2) * view.k - w / 2, y = view.y + (b.y + b.h) * view.k + gap;
+    if (y + h > H - 74) y = view.y + b.y * view.k - gap - h;
+    el.style.left = Math.max(8, Math.min(W - w - 8, x)) + 'px'; el.style.top = Math.max(8, Math.min(H - h - 8, y)) + 'px';
+  }
+  function askCIA(id) {
+    const tri = () => find(id).o;
+    openPop(id, 'ask', `<b>What does the attack breach here?</b><p>Check all that apply.</p>${['C', 'I', 'A'].map(c => `<label class="check"><input type="checkbox" id="q-${c}" ${tri().text.includes(c) ? 'checked' : ''}>${V.CIA_NAMES[c]}</label>`).join('')}<button type="button" class="primary" id="q-done">Done</button>`, el => {
+      for (const c of ['C', 'I', 'A']) $('q-' + c).onchange = () => { change(() => { tri().text = ['C', 'I', 'A'].filter(x => $('q-' + x).checked).join(''); }, 'cia' + id); if (tab === 'pick') showPane(); };
+      $('q-done').onclick = closePop; $('q-C').focus({ preventScroll: true });
+    });
+  }
+  const isThing = key => { const c = V.icon(doc, key).cat; return key !== 'cia-triangle' && ['thing', 'extra', 'custom'].includes(c); };
+  function askRole(id) {
+    const f = find(id), now = f.kind === 'ann' ? 'component' : 'thing', name = V.icon(doc, f.o.icon).name;
+    const alone = now === 'thing' && !doc.nodes.some(n => n.id !== id);
+    openPop(id, 'ask', `<b>What is this ${esc(name)}?</b><button type="button" class="line" id="q-thing"><b>Thing</b>The primary item</button><button type="button" class="line" id="q-comp" ${alone ? 'disabled' : ''}><b>Component</b>${alone ? 'Needs another item on the canvas to modify' : 'Modifier of a thing'}</button>`, () => {
+      $('q-thing').onclick = () => { closePop(); if (now === 'component') makeThing(id); };
+      $('q-comp').onclick = () => { closePop(); if (now === 'thing') pickHost(id); };
+      $(now === 'component' ? 'q-comp' : 'q-thing').focus({ preventScroll: true });
+    });
+  }
+  const canHost = n => n.id !== picking && n.ann.length < 3;
+  function pickHost(id) { picking = id; hint('Click the item that this component modifies. Press Esc to keep it as a thing.', true); draw(); }
+  function makeComponent(id, host) {
+    change(() => {
+      const n = find(id).o, a = { id: n.id, icon: n.icon, size: host.on ? 24 : 28, text: n.text, color: n.color };
+      doc.nodes = doc.nodes.filter(x => x !== n); host.ann.push(a);
+    });
+    select([id], 'pick');
+  }
+  function makeThing(id) {
+    change(() => {
+      const f = find(id), h = f.host, p = G.pos[h.id]; h.ann = h.ann.filter(a => a !== f.o);
+      if (h.on) newNode(f.o.icon, 0, 0, { id, on: h.on, size: 44, text: f.o.text, color: f.o.color });
+      else { const q = freeSpot(p); newNode(f.o.icon, q.x, q.y, { id, text: f.o.text, color: f.o.color }); }
+    });
+    select([id], 'pick');
+  }
+  const freeSpot = c => { for (let i = 0; i < 80; i++) { const a = i * 2.4, d = 51 * Math.sqrt(i), p = { x: Math.round((c.x + Math.cos(a) * d) / 10) * 10, y: Math.round((c.y + Math.sin(a) * d) / 10) * 10 }; if (!doc.nodes.some(n => !n.on && Math.hypot(n.x - p.x, n.y - p.y) < 130)) return p; } return c; };
+  const DIRS = e => [['to', e.from, e.to], ['from', e.to, e.from], ['both', e.from, e.to]];
+  function directions(e) {
+    const nm = id => V.nameOf(doc, doc.nodes.find(n => n.id === id));
+    return DIRS(e).map(([k, a, b]) => {
+      const p = G.pos[a], q = G.pos[b], ang = Math.round(Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI), on = k === 'both' ? e.both : k === 'to' && !e.both;
+      return `<button type="button" class="line" data-dir="${k}" aria-pressed="${on}"><svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true"><g transform="rotate(${ang})" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-9 0H9M4-5L9 0L4 5${k === 'both' ? 'M-4-5L-9 0L-4 5' : ''}"/></g></svg><span>${k === 'both' ? 'Both ways' : 'To ' + esc(nm(b))}</span></button>`;
+    }).join('');
+  }
+  const bindDirections = (el, id) => el.querySelectorAll('[data-dir]').forEach(b => { b.onclick = () => { const e = find(id).o, k = b.dataset.dir; change(() => { if (k === 'from') { [e.from, e.to] = [e.to, e.from]; } e.both = k === 'both'; }); paint(); showPane(); edgeBar(id); }; });
+  function edgeBar(id) { const e = find(id)?.o; if (e && e.from !== e.to) openPop(id, 'bar', directions(e), el => bindDirections(el, id)); }
+
+  // The object or arrow under a point, for dropping things onto.
+  function under(p, skip) {
+    for (const n of [...doc.nodes].reverse()) { if (n.id === skip) continue; const b = G.boxes[n.id][0]; if (p.x > b.x - 6 && p.x < b.x + b.w + 6 && p.y > b.y - 6 && p.y < b.y + b.h + 6) return { kind: 'node', id: n.id, o: n }; }
+    for (const e of doc.edges) if (G.edges[e.id].pts.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 20)) return { kind: 'edge', id: e.id, o: e };
+    return null;
+  }
+  function connect(a, b) {
+    let id;
+    change(() => { const e = { id: V.uid(), from: a, to: b, both: false, dash: false, corner: false, color: '' }; doc.edges.push(e); uniqueStep(e.id); id = e.id; });
+    paint(); select([id], 'pick');
+    return id;
+  }
+  function select(ids, go) { sel = new Set(ids); if (go) tab = go; else if (tab === 'pick' && !sel.size) tab = 'write'; draw(); showPane(); offer(); }
+  // Whatever is selected decides which question or toolbar shows on the canvas.
+  function offer() { closePop(); const f = only(); if (f?.kind === 'edge') { paint(); edgeBar(f.o.id); } else if (f?.o.icon === 'cia-triangle' && !f.o.text) askCIA(f.o.id); }
+
+  // ---------- Pointer work on the canvas ----------
+  const touches = new Map(); let pinch = null;
+  svg.addEventListener('pointerdown', e => {
+    if (e.button === 2) return;
+    svg.focus({ preventScroll: true }); paint();
+    touches.set(e.pointerId, e);
+    if (touches.size === 2) { endDrag(); const [a, b] = [...touches.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); return; }
+    svg.setPointerCapture(e.pointerId);
+    const p = toDoc(e), h = e.target.closest('[data-h]')?.dataset.h, id = e.target.closest('[data-id]')?.dataset.id, f = id && find(id);
+    const before = snap();
+    if (picking) {
+      const t = under(p, picking), n = t?.kind === 'node' ? t.o : t?.kind === 'edge' ? doc.nodes.find(q => q.on === t.id && canHost(q)) : null, who = picking;
+      if (n && !canHost(n)) { hint('That item already has three annotations. Click another one.', true); return; }
+      picking = null; hint(''); if (n) makeComponent(who, n); else draw();
+      return;
+    }
+    if (link) {
+      const t = objectAt(p);
+      if (!t) { setLink(null); draw(); return; }
+      if (!link.from) { setLink({ from: t.id }); drag = { type: 'connect', from: t.id, p }; draw(); }
+      else if (t.id === link.from) hint('That is where the arrow starts. Click a different object.', true);
+      else { const a = link.from; setLink(null); connect(a, t.id); }
+      return;
+    }
+    if (h === 'connect') { const from = e.target.closest('[data-h]').dataset.from; closePop(); drag = { type: 'connect', from, p }; return; }
+    if (h) { const f1 = only(); drag = { type: h, f: f1, before, p, c: f1.kind === 'ann' ? G.ann[f1.o.id] : G.pos[f1.o.id] }; return; }
+    if (e.button === 1 || !f) { drag = e.shiftKey && e.button !== 1 ? { type: 'marquee', p } : { type: 'pan', cx: e.clientX, cy: e.clientY, vx: view.x, vy: view.y }; if (drag.type === 'pan') svg.classList.add('pan'); return; }
+    if (e.shiftKey) { if (sel.has(id)) sel.delete(id); else sel.add(id); draw(); showPane(); return; }
+    if (!sel.has(id)) select([id], 'pick'); else if (sel.size === 1 && tab !== 'pick') { tab = 'pick'; showPane(); }
+    const items = [], push = (o, kind, base) => { if (!items.some(i => i.o === o)) items.push({ o, kind, ...base }); };
+    for (const s of sel) {
+      const q = find(s); if (!q) continue;
+      if (q.kind === 'node') {
+        if (!q.o.on) push(q.o, 'xy', { x: q.o.x, y: q.o.y });
+        else { const c = G.edges[q.o.on].at(.5), g = G.pos[s]; push(q.o, 'd', { x: g.x - c.x, y: g.y - c.y }); }
+      }
+      if (q.kind === 'ann') { const g = G.ann[s], c = G.pos[q.host.id]; push(q.o, 'd', { x: g.x - c.x, y: g.y - c.y }); }
+      if (q.kind === 'text') push(q.o, 'xy', { x: q.o.x, y: q.o.y });
+      if (q.kind === 'mark') push(q.o, 'd', { x: q.o.dx || 0, y: q.o.dy || 0 });
+      if (q.kind === 'box') {
+        push(q.o, 'xy', { x: q.o.x, y: q.o.y });
+        const c = q.o; for (const n of doc.nodes) if (!n.on && n.x > c.x && n.x < c.x + c.w && n.y > c.y && n.y < c.y + c.h) push(n, 'xy', { x: n.x, y: n.y });
+        for (const t of doc.texts) { const b = G.texts[t.id], tx = b.x + b.w / 2, ty = b.y + b.h / 2; if (tx > c.x && tx < c.x + c.w && ty > c.y && ty < c.y + c.h) push(t, 'xy', { x: t.x, y: t.y }); }
+      }
+    }
+    if (items.length) drag = { type: 'move', items, p, before }; else drag = { type: 'none' };
+    draw();
+  });
+
+  svg.addEventListener('pointermove', e => {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, e);
+    if (pinch && touches.size === 2) { const [a, b] = [...touches.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), r = svg.getBoundingClientRect(); zoom(d / pinch, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top); pinch = d; return; }
+    if (!drag) {
+      const q = toDoc(e);
+      if (link?.from) { rubber(link.from, q); draw(); return; }
+      if (link || picking) { const t = link ? objectAt(q) : under(q, picking), id = t && (link ? t.id : t.kind === 'node' && canHost(t.o) ? t.id : null); if ((id || null) !== drop) { drop = id || null; draw(); } return; }
+      if (e.pointerType === 'touch') return;
+      const h = e.target.closest('[data-h=connect]')?.dataset.from || objectAt(q, 6)?.id || (hover && objectAt(q, 34 / view.k)?.id === hover ? hover : null);
+      if (h !== hover) { hover = h; draw(); }
+      return;
+    }
+    const p = toDoc(e); let dx = p.x - (drag.p?.x || 0), dy = p.y - (drag.p?.y || 0);
+    if (drag.type === 'pan') { view.x = drag.vx + e.clientX - drag.cx; view.y = drag.vy + e.clientY - drag.cy; draw(); return; }
+    if (['move', 'size', 'scale', 'bend', 'from', 'to'].includes(drag.type) && !drag.moved) { if (Math.hypot(dx, dy) * view.k < 4) return; drag.moved = true; }
+    if (drag.type === 'move') {
+      const lead = drag.items.find(i => i.kind === 'xy'); guides = '';
+      if (lead) {
+        const s = v => Math.round(v / 10) * 10; dx = s(lead.x + dx) - lead.x; dy = s(lead.y + dy) - lead.y;
+        // Line up with the centres of other objects.
+        if (lead.o.icon) for (const n of doc.nodes) {
+          if (n.on || drag.items.some(i => i.o === n)) continue;
+          if (Math.abs(n.x - (lead.x + dx)) <= 7) { dx = n.x - lead.x; guides += `<path d="M${n.x} ${Math.min(n.y, lead.y + dy)}V${Math.max(n.y, lead.y + dy)}" stroke="${SEL}" stroke-width="${1 / view.k}" stroke-dasharray="4 3"/>`; }
+          if (Math.abs(n.y - (lead.y + dy)) <= 7) { dy = n.y - lead.y; guides += `<path d="M${Math.min(n.x, lead.x + dx)} ${n.y}H${Math.max(n.x, lead.x + dx)}" stroke="${SEL}" stroke-width="${1 / view.k}" stroke-dasharray="4 3"/>`; }
+        }
+      }
+      for (const i of drag.items) if (i.kind === 'xy') { i.o.x = i.x + dx; i.o.y = i.y + dy; } else { i.o.dx = i.x + dx; i.o.dy = i.y + dy; }
+    }
+    if (drag.type === 'size') { const c = drag.f.o, small = drag.f.kind === 'text'; c.w = Math.max(small ? 40 : 80, Math.round((p.x - c.x) / 10) * 10); c.h = Math.max(small ? 20 : 60, Math.round((p.y - c.y) / 10) * 10); }
+    if (drag.type === 'scale') { const small = drag.f.kind === 'ann', v = 2 * Math.max(Math.abs(p.x - drag.c.x), Math.abs(p.y - drag.c.y)) - 8; drag.f.o.size = Math.round(Math.max(small ? 16 : 28, Math.min(small ? 100 : 200, v)) / 2) * 2; }
+    if (drag.type === 'bend') {
+      const ed = drag.f.o, a = G.pos[ed.from], b = G.pos[ed.to], q = { ...p };
+      if (ed.corner) for (const c of [a, b]) { if (Math.abs(q.x - c.x) < 12) q.x = c.x; if (Math.abs(q.y - c.y) < 12) q.y = c.y; }
+      ed.bend = { x: q.x - (a.x + b.x) / 2, y: q.y - (a.y + b.y) / 2 };
+      if (Math.abs((b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x)) / Math.hypot(b.x - a.x, b.y - a.y) < 8) delete ed.bend;
+    }
+    if (drag.type === 'connect') { if (Math.hypot(dx, dy) * view.k > 6) drag.far = true; if (drag.far) rubber(drag.from, p); }
+    if (drag.type === 'from' || drag.type === 'to') rubber(drag.type === 'from' ? drag.f.o.to : drag.f.o.from, p);
+    if (drag.type === 'marquee') { drag.r = { x: Math.min(p.x, drag.p.x), y: Math.min(p.y, drag.p.y), w: Math.abs(dx), h: Math.abs(dy) }; const r = drag.r; temp = `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${SEL}" fill-opacity=".08" stroke="${SEL}" stroke-width="${1 / view.k}"/>`; }
+    draw();
+  });
+
+  function endDrag() { drag = null; temp = ''; guides = ''; drop = null; svg.classList.remove('pan'); draw(); }
+  function pointerDone(e) {
+    touches.delete(e.pointerId); if (pinch) { if (touches.size < 2) pinch = null; return; }
+    if (!drag) return;
+    const d = drag, t = drop; endDrag();
+    const cancelled = e.type === 'pointercancel';
+    if (d.before && d.moved) {
+      if (cancelled) { doc = JSON.parse(d.before); return draw(); }
+      if (d.type === 'from' || d.type === 'to') { if (t && t !== d.f.o[d.type]) { d.f.o[d.type] = t; delete d.f.o.bend; } else return; }
+      undo.push(d.before); redo = []; lastKey = ''; touched(); if (tab === 'pick') showPane(); return;
+    }
+    if (cancelled) return;
+    if (d.type === 'connect') {
+      if (d.far && t) { setLink(null); connect(d.from, t); }
+      else if (d.far) { setLink(null); hint('No arrow was added. Let go on top of another object to connect them.'); offer(); draw(); }
+      else { setLink({ from: d.from }); draw(); }
+    }
+    if (d.type === 'marquee' && d.r) { const r = d.r; select([...doc.nodes.filter(n => !n.on).filter(n => n.x > r.x && n.x < r.x + r.w && n.y > r.y && n.y < r.y + r.h), ...doc.containers.filter(c => c.x > r.x && c.y > r.y && c.x + c.w < r.x + r.w && c.y + c.h < r.y + r.h), ...doc.texts.filter(t => { const b = G.texts[t.id]; return b.x > r.x && b.y > r.y && b.x + b.w < r.x + r.w && b.y + b.h < r.y + r.h; })].map(x => x.id), 'pick'); }
+    if (d.type === 'move' && !d.moved && sel.size === 1) tapped([...sel][0]);
+    if (d.type === 'pan' && Math.hypot(e.clientX - d.cx, e.clientY - d.cy) < 4) { replacing = null; select([]); }
+  }
+  svg.addEventListener('pointerup', pointerDone); svg.addEventListener('pointercancel', pointerDone);
+  svg.addEventListener('pointerleave', () => { if (hover && !drag) { hover = null; draw(); } });
+  svg.addEventListener('wheel', e => { e.preventDefault(); const r = svg.getBoundingClientRect(); if (e.ctrlKey || e.metaKey) zoom(Math.exp(-e.deltaY * .008), e.clientX - r.left, e.clientY - r.top); else { view.x -= e.shiftKey ? e.deltaY : e.deltaX; view.y -= e.shiftKey ? 0 : e.deltaY; draw(); } }, { passive: false });
+  // The canvas is redrawn on every press, so browsers do not report double clicks here. This spots them.
+  let lastTap = { id: '', t: 0 };
+  function tapped(id) {
+    const twice = lastTap.id === id && performance.now() - lastTap.t < 400; lastTap = { id: twice ? '' : id, t: performance.now() };
+    if (!twice) return offer();
+    const f = find(id);
+    if (f.kind === 'text') editText(id);
+    else if (f.o.icon === 'cia-triangle') askCIA(id);
+    else { openPanel(true); pane.querySelector('input[type=text],textarea')?.focus(); }
+  }
+
+  // ---------- Icon library ----------
+  const pic = ic => ic.img ? `<svg viewBox="0 0 24 24"><image href="${esc(ic.img)}" width="24" height="24"/></svg>` : ic.strokes ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ic.strokes.map(p => `<path d="${esc(p)}"/>`).join('')}</svg>`
+    : `<svg viewBox="0 0 ${ic.vb} ${ic.vb}" fill="currentColor">${ic.paths.map(p => `<path d="${p[0]}"${p[1] ? ' fill-rule="evenodd"' : ''}/>`).join('')}</svg>`;
+  const extra = i => { const [n, , strokes] = V.EXTRA[i]; const s = n.replace(/-/g, ' '); return { name: s[0].toUpperCase() + s.slice(1), cat: 'extra', vb: 24, strokes }; };
+  const lookup = key => key.startsWith('extra:') ? extra(+key.slice(6)) : V.icon(doc, key);
+  // Extra icons are copied into the diagram the first time they are used, so files stay self-contained.
+  const own = key => { if (!key.startsWith('extra:')) return key; const id = 'x-' + V.EXTRA[+key.slice(6)][0]; doc.icons[id] = extra(+key.slice(6)); return id; };
+  let wantExtra = false;
+  const tile = (key, ic) => `<button type="button" class="tile" data-icon="${esc(key)}" aria-label="${esc(ic.name)}" title="${esc(ic.name)}">${pic(ic)}</button>`;
+  function library() {
+    const q = $('find').value.trim(), entries = Object.entries(V.ICONS), mine = Object.entries(doc.icons);
+    let h = '';
+    if (!q) {
+      const shut = V.store.get('shut', []);
+      const group = (key, name, list) => { const open = !shut.includes(key); return `<h3><button type="button" class="fold" data-fold="${key}" aria-expanded="${open}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${name}</button></h3>${open ? `<div class="grid">${list.map(([k, ic]) => tile(k, ic)).join('')}</div>` : ''}`; };
+      if (mine.length) h += group('added', 'Added to this diagram', mine);
+      for (const [cat, name] of [['actor', 'Actors'], ['thing', 'Things and Components'], ['action', 'Actions'], ['state', 'States']]) h += group(cat, name, entries.filter(([, ic]) => ic.cat === cat));
+    } else {
+      const hits = V.findIcons(q).slice(0, 7);
+      h += hits.length ? `<h3>${hits[0].score >= 1.3 ? 'Best matches' : 'Closest matches'}</h3><div class="list">${hits.map(({ id }) => `<button type="button" class="tile" data-icon="${id}">${pic(V.ICONS[id])}<span><b>${esc(V.ICONS[id].name)}</b>${esc(V.ICONS[id].use)}</span></button>`).join('')}</div>` : '<h3>No VAPOR icon matches</h3><p class="soft">Try another word, or look through the extra icons.</p>';
+      if (wantExtra && V.EXTRA) { const ex = V.findExtra(q); h += `<h3>Extra icons</h3>${ex.length ? `<div class="grid">${ex.map(({ i }) => tile('extra:' + i, extra(i))).join('')}</div>` : '<p class="soft">No extra icon matches either.</p>'}`; }
+      else h += '<div class="row"><button type="button" class="line" id="more">Search extra icons</button></div>';
+    }
+    h += '<div class="row"><button type="button" class="line" id="mine">Add your own image</button></div>';
+    $('icons').innerHTML = h;
+  }
+  function advise(key) {
+    const ic = key && lookup(key);
+    $('advice').innerHTML = ic ? `<b>${esc(ic.name)}</b><p>${esc(ic.use || (ic.cat === 'extra' ? 'Not part of VAPOR. Readers may not know it, so give it a label.' : 'Your own image. Give it a label so that readers know what it means.'))}</p>${ic.not ? `<p class="soft">${esc(ic.not)}</p>` : ''}` : '<b>Not sure which icon to use?</b><p class="soft">Describe what you want to show in the search box, or point at an icon to see when to use it.</p>';
+  }
+  $('find').addEventListener('input', library);
+  const loadExtra = () => new Promise((ok, no) => { if (V.EXTRA) return ok(); const s = document.createElement('script'); s.src = 'js/extra-icons.js'; s.onload = ok; s.onerror = () => no(new Error('The extra icons could not be loaded.')); document.head.append(s); });
+  $('icons').addEventListener('click', async e => {
+    const fold = e.target.closest('[data-fold]')?.dataset.fold;
+    if (fold) { const shut = V.store.get('shut', []); V.store.set('shut', shut.includes(fold) ? shut.filter(x => x !== fold) : [...shut, fold]); library(); $('icons').querySelector(`[data-fold=${fold}]`).focus(); return; }
+    if (e.target.id === 'more') { try { await loadExtra(); wantExtra = true; library(); } catch (err) { hint(err.message); } }
+    if (e.target.id === 'mine') $('file-icon').click();
+  });
+  $('file-icon').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { const ic = await V.readIcon(f), id = 'x-' + V.uid(); change(() => { doc.icons[id] = ic; }); $('find').value = ''; library(); $('icons').scrollTop = 0; advise(id); hint('Your icon is at the top of the library. Drag it onto the canvas.'); } catch (err) { hint(err.message); }
+  });
+  for (const ev of ['pointerover', 'focusin']) $('icons').addEventListener(ev, e => { const t = e.target.closest('[data-icon]'); if (t) advise(t.dataset.icon); });
+
+  // Put an icon somewhere: onto an object, onto an arrow, or on the empty canvas.
+  function place(key, p, target) {
+    const ic = lookup(key);
+    if (replacing && find(replacing)) { const f = find(replacing); replacing = null; change(() => { f.o.icon = own(key); if (!V.TEXT_SPOT[f.o.icon]) f.o.text = ''; }); hint(''); showPane(); library(); return; }
+    let id;
+    if (target?.kind === 'node') { if (ic.cat === 'actor') { hint('Actors stand on their own. Drop them on the empty canvas.'); return; } let k = key; if (key.startsWith('extra:')) k = own(key); id = attach(k, target.o); }
+    else if (target?.kind === 'edge') { change(() => { const s = V.isAnnotation(ic) ? 34 : 44; id = newNode(own(key), 0, 0, { on: target.id, size: s }).id; }); }
+    else {
+      if (V.isAnnotation(ic) && key !== 'cia-triangle') { hint(`${ic.name} describes something else. Drop it onto an object or an arrow.`); return; }
+      change(() => { id = newNode(own(key), p.x, p.y).id; });
+    }
+    if (id) { paint(); select([id], 'pick'); if (isThing(find(id).o.icon)) askRole(id); if (key.startsWith('extra:')) { library(); const m = V.findIcons(ic.name)[0]; if (m && m.score >= 1.8) hint(`VAPOR already has "${V.ICONS[m.id].name}". Use that one if it fits.`); } }
+  }
+  let carry = null;
+  $('icons').addEventListener('pointerdown', e => { const t = e.target.closest('[data-icon]'); if (!t || e.button) return; carry = { key: t.dataset.icon, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', el: t }; if (!carry.touch) e.preventDefault(); t.setPointerCapture(e.pointerId); t.focus(); });
+  $('icons').addEventListener('pointermove', e => {
+    if (!carry) return;
+    if (!carry.ghost) { if (Math.hypot(e.clientX - carry.x, e.clientY - carry.y) < 6) return; carry.ghost = document.createElement('div'); carry.ghost.id = 'ghost'; carry.ghost.innerHTML = pic(lookup(carry.key)); document.body.append(carry.ghost); }
+    carry.ghost.style.left = e.clientX + 'px'; carry.ghost.style.top = e.clientY + 'px';
+    const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('#canvas') ? under(toDoc(e)) : null, was = drop;
+    drop = t && !(t.kind === 'node' && lookup(carry.key).cat === 'actor') ? t.id : null; if (drop !== was) draw();
+  });
+  const carried = e => {
+    if (!carry) return; const c = carry; carry = null; c.ghost?.remove(); const t = drop; drop = null; draw();
+    if (e.type === 'pointercancel') return;
+    if (c.ghost) { if (document.elementFromPoint(e.clientX, e.clientY)?.closest('#canvas')) { const p = toDoc(e), f = t && find(t); place(c.key, p, f && { kind: f.kind, id: t, o: f.o }); } c.dragged = true; }
+    else tap(c.key);
+  };
+  $('icons').addEventListener('pointerup', carried); $('icons').addEventListener('pointercancel', carried);
+  $('icons').addEventListener('keydown', e => { const t = e.target.closest('[data-icon]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(t.dataset.icon); } });
+  // A click adds the icon: annotations go onto the selection, and everything else goes to a free spot.
+  function tap(key) {
+    const ic = lookup(key), f = only();
+    if (replacing) return place(key);
+    if (V.isAnnotation(ic) && f) { if (f.kind === 'node') return place(key, null, { kind: 'node', id: f.o.id, o: f.o }); if (f.kind === 'edge') return place(key, null, { kind: 'edge', id: f.o.id, o: f.o }); if (f.kind === 'ann') return place(key, null, { kind: 'node', id: f.host.id, o: f.host }); }
+    if (V.isAnnotation(ic) && key !== 'cia-triangle') return hint(`Select an object or an arrow first, then click ${ic.name}. You can also drag it there.`);
+    if (f?.kind === 'edge' && ic.cat !== 'actor') return place(key, null, { kind: 'edge', id: f.o.id, o: f.o });
+    const r = svg.getBoundingClientRect(), c = { x: (r.width / 2 - view.x) / view.k, y: (r.height / 2 - view.y) / view.k };
+    place(key, freeSpot(c));
+  }
+
+  // ---------- Right-hand panel ----------
+  const field = (id, label, value, type = 'text', attrs = '') => `<label for="${id}">${label}</label>` + (type === 'area' ? `<textarea id="${id}" ${attrs}>${esc(value)}</textarea>` : `<input id="${id}" type="text" value="${esc(value)}" autocomplete="off" ${attrs}>`);
+  function openPanel(on) { $('panel').classList.toggle('open', on); $('b-panel').setAttribute('aria-expanded', on); }
+  function showPane() {
+    for (const t of ['write', 'pick', 'check']) $('tab-' + t).setAttribute('aria-selected', t === tab);
+    if (tab === 'write') writePane(); else if (tab === 'pick') pickPane(); else checkPane();
+  }
+  function writePane() {
+    pane.innerHTML = field('w-title', 'Title', doc.title) + field('w-author', 'Your name (optional)', doc.author) + field('w-objective', 'Objective', doc.objective, 'area', 'placeholder="One sentence on what the attacker wants"')
+      + `<label id="l-cia">CIA violation</label><div class="cia" role="group" aria-labelledby="l-cia">${['C', 'I', 'A'].map(c => `<label><input type="checkbox" id="w-${c}" ${doc.cia.includes(c) ? 'checked' : ''}>${V.CIA_NAMES[c]}</label>`).join('')}</div>`
+      + field('w-type', 'Attack type', doc.attackType, 'text', 'list="attack-types" placeholder="CAPEC, ATT&amp;CK technique or CWE"')
+      + `<h3>Steps</h3>${doc.steps.length ? '' : '<p class="soft">Draw an arrow and its step appears here.</p>'}${doc.steps.map((s, i) => `<div class="step" data-step="${esc(s.id)}"><b>${i + 1}.</b><textarea id="s-${esc(s.id)}" aria-label="Step ${i + 1}" placeholder="What happens in this step?">${esc(s.text)}</textarea><div><button type="button" data-up aria-label="Move step ${i + 1} up" ${i ? '' : 'disabled'}>&uarr;</button><button type="button" data-down aria-label="Move step ${i + 1} down" ${i < doc.steps.length - 1 ? '' : 'disabled'}>&darr;</button></div></div>`).join('')}`
+      + field('w-desc', 'Description', doc.description, 'area', 'style="min-height:150px" placeholder="A paragraph on who attacks, why, how, and what happens in the end"');
+    const bind = (id, k) => $(id).addEventListener('input', e => change(() => { doc[k] = e.target.value; }, k));
+    bind('w-title', 'title'); bind('w-author', 'author'); bind('w-objective', 'objective'); bind('w-type', 'attackType'); bind('w-desc', 'description');
+    for (const c of ['C', 'I', 'A']) $('w-' + c).addEventListener('change', () => change(() => { doc.cia = ['C', 'I', 'A'].filter(x => $('w-' + x).checked); }));
+    pane.querySelectorAll('.step').forEach(el => {
+      const get = () => doc.steps.find(s => s.id === el.dataset.step), area = el.querySelector('textarea');
+      area.addEventListener('input', () => change(() => { get().text = area.value; }, 's' + el.dataset.step));
+      area.addEventListener('focus', () => { sel = new Set(get().marks.map(m => find(m.on)?.kind === 'edge' ? m.on : m.id)); pane.querySelectorAll('.step').forEach(x => x.classList.toggle('on', x === el)); draw(); });
+      const move = d => { change(() => { const i = doc.steps.indexOf(get()), [s] = doc.steps.splice(i, 1); doc.steps.splice(i + d, 0, s); }); showPane(); };
+      el.querySelector('[data-up]').onclick = () => move(-1); el.querySelector('[data-down]').onclick = () => move(1);
+    });
+  }
+  const swatches = o => `<label>Color</label><div class="swatches">${COLORS.map(([v, n, c]) => `<button type="button" data-color="${v}" style="background:${c}" aria-label="${n}" title="${n}" aria-pressed="${(o.color || '') === v}"></button>`).join('')}</div>`;
+  const stepPicker = id => {
+    const cur = doc.steps.findIndex(s => s.marks.some(m => m.on === id));
+    return `<label for="p-step">Step number</label><select id="p-step"><option value="">None</option>${doc.steps.map((s, i) => `<option value="${esc(s.id)}" ${i === cur ? 'selected' : ''}>${i + 1}. ${esc(s.text.slice(0, 40) || 'Not described yet')}</option>`).join('')}<option value="new">New step</option></select>${cur >= 0 ? field('p-text', `What happens in step ${cur + 1}?`, doc.steps[cur].text, 'area') : ''}`;
+  };
+  function pickPane() {
+    const f = only();
+    if (!f) {
+      pane.innerHTML = sel.size ? `<p class="sum">${sel.size} parts selected</p><div class="row"><button type="button" class="line" id="p-wrap">Put in a container</button><button type="button" class="line" id="p-copy">Duplicate</button><button type="button" class="line" id="p-del">Delete</button></div>`
+        : '<p class="sum">Nothing selected</p><p>Click an object, an arrow, an annotation or a number to change it.</p><p class="soft">Point at an object and drag one of its blue arrows to another object to connect them. Hold Shift and drag to select several things. Hold Ctrl and scroll to zoom.</p>';
+      if (sel.size) { $('p-del').onclick = removeSelected; $('p-copy').onclick = () => paste(copySelected()); $('p-wrap').onclick = () => addContainer(true); }
+      return;
+    }
+    const { kind, o } = f, ic = o.icon && V.icon(doc, o.icon);
+    let h = '';
+    if (kind === 'node' || kind === 'ann') {
+      h += `<p class="sum">${esc(ic.name)}</p>${kind === 'ann' ? `<p class="soft">On ${esc(V.nameOf(doc, f.host))}</p>` : ''}`;
+      if (o.icon === 'cia-triangle') h += `<label id="l-tri">What is breached here?</label><div class="cia" role="group" aria-labelledby="l-tri">${['C', 'I', 'A'].map(c => `<label><input type="checkbox" data-tri="${c}" ${o.text.includes(c) ? 'checked' : ''}>${V.CIA_NAMES[c]}</label>`).join('')}</div>`;
+      else if (V.TEXT_SPOT[o.icon]) h += field('p-inside', 'Text inside the icon', o.text, 'text', 'maxlength="12"');
+      if (kind === 'node') h += field('p-label', 'Label under the icon', o.label, 'text', 'maxlength="80"');
+      if (kind === 'node') h += `<h3>Annotations</h3>${o.ann.map(a => `<div class="part">${pic(V.icon(doc, a.icon))}<button type="button" data-go="${esc(a.id)}">${esc(V.icon(doc, a.icon).name)}</button><button type="button" data-rm="${esc(a.id)}" aria-label="Remove ${esc(V.icon(doc, a.icon).name)}">Remove</button></div>`).join('')}<p class="soft">${o.ann.length < 3 ? 'Drag an icon from the library onto this one, up to three.' : 'This has the maximum of three.'}</p>`;
+      if (kind === 'node' && !o.on) h += stepPicker(o.id);
+      h += `<label for="p-size">Size</label><input id="p-size" type="range" min="${kind === 'ann' ? 16 : 28}" max="${kind === 'ann' ? 100 : 200}" step="2" value="${o.size}">`;
+      if (!ic.img) h += swatches(o);
+      h += `<div class="row"><button type="button" class="line" id="p-swap">Change icon</button>${isThing(o.icon) && (kind === 'ann' || !doc.edges.some(e => e.from === o.id || e.to === o.id)) ? `<button type="button" class="line" id="p-role">Thing or component</button>` : ''}${o.dx != null ? '<button type="button" class="line" id="p-reset">Reset position</button>' : ''}${kind === 'node' && !o.on ? '<button type="button" class="line" id="p-copy">Duplicate</button>' : ''}<button type="button" class="line" id="p-del">Delete</button></div>`;
+    }
+    if (kind === 'edge') {
+      const n = id => esc(V.nameOf(doc, doc.nodes.find(x => x.id === id))), cargo = doc.nodes.filter(x => x.on === o.id);
+      h += `<p class="sum">${n(o.from)} to ${n(o.to)}</p>${stepPicker(o.id)}${o.from === o.to ? '' : `<label id="l-dir">Points</label><div class="dirs" role="group" aria-labelledby="l-dir">${directions(o)}</div>`}<label class="check"><input type="checkbox" id="p-corner" ${o.corner ? 'checked' : ''}>Bends at a corner</label><label class="check"><input type="checkbox" id="p-dash" ${o.dash ? 'checked' : ''}>Dashed line</label>
+      <h3>Carries</h3>${cargo.map(a => `<div class="part">${pic(V.icon(doc, a.icon))}<button type="button" data-go="${esc(a.id)}">${esc(V.nameOf(doc, a))}</button><button type="button" data-rm="${esc(a.id)}">Remove</button></div>`).join('')}<p class="soft">Drag an icon onto the arrow to show what is sent. Drag the middle dot to bend the arrow.</p>${swatches(o)}
+      <div class="row">${o.bend ? '<button type="button" class="line" id="p-straight">Straighten</button>' : ''}<button type="button" class="line" id="p-del">Delete</button></div>`;
+    }
+    if (kind === 'box') h += `<p class="sum">Container</p>${field('p-label', 'Label', o.label, 'text', 'maxlength="100"')}<label class="check" style="margin-top:12px"><input type="checkbox" id="p-dash" ${o.dash ? 'checked' : ''}>Dashed border</label><p class="soft">Moving a container moves everything inside it. Use containers for stages, for places, or for a problem and its solution.</p><div class="row"><button type="button" class="line" id="p-del">Delete</button></div>`;
+    if (kind === 'text') h += `<p class="sum">Text box</p>${field('p-words', 'Text', o.text, 'area', 'maxlength="2000"')}<label for="p-size">Text size</label><input id="p-size" type="range" min="10" max="60" step="1" value="${o.size}"><label for="p-align">Alignment</label><select id="p-align">${['left', 'center', 'right'].map(a => `<option value="${a}" ${o.align === a ? 'selected' : ''}>${a[0].toUpperCase() + a.slice(1)}</option>`).join('')}</select><label class="check" style="margin-top:12px"><input type="checkbox" id="p-bold" ${o.bold ? 'checked' : ''}>Bold</label><label class="check"><input type="checkbox" id="p-border" ${o.border ? 'checked' : ''}>Border</label>${swatches(o)}<p class="soft" style="margin-top:12px">Drag the corner dot to resize the box. Double-click it to type.</p><div class="row"><button type="button" class="line" id="p-copy">Duplicate</button><button type="button" class="line" id="p-del">Delete</button></div>`;
+    if (kind === 'mark') h += `<p class="sum">Step ${doc.steps.indexOf(f.step) + 1}</p>${field('p-text', 'What happens in this step?', f.step.text, 'area')}<p class="soft">Drag the number to move it. Change the order in the write-up.</p><div class="row">${o.dx != null ? '<button type="button" class="line" id="p-reset">Reset position</button>' : ''}<button type="button" class="line" id="p-del">Remove number</button></div>`;
+    pane.innerHTML = h;
+
+    const on = (id, ev, fn) => $(id)?.addEventListener(ev, fn), redo2 = fn => () => { change(fn); showPane(); };
+    on('p-label', 'input', e => change(() => { o.label = e.target.value; }, 'l' + o.id));
+    on('p-inside', 'input', e => change(() => { o.text = e.target.value; }, 't' + o.id));
+    on('p-size', 'input', e => change(() => { o.size = +e.target.value; }, 'z' + o.id));
+    on('p-words', 'input', e => change(() => { o.text = e.target.value; }, 'x' + o.id));
+    on('p-align', 'change', e => change(() => { o.align = e.target.value; }));
+    for (const k of ['bold', 'border']) on('p-' + k, 'change', e => change(() => { o[k] = e.target.checked; }));
+    on('p-text', 'input', e => change(() => { (f.step || doc.steps.find(s => s.marks.some(m => m.on === o.id))).text = e.target.value; }, 'p' + o.id));
+    on('p-step', 'change', e => { const v = e.target.value; change(() => { doc.steps.forEach(s => { s.marks = s.marks.filter(m => m.on !== o.id); }); if (v === 'new') uniqueStep(o.id); else if (v) doc.steps.find(s => s.id === v).marks.push({ id: V.uid(), on: o.id }); doc.steps = doc.steps.filter(s => s.marks.length || s.text.trim()); }); showPane(); });
+    if (kind === 'edge') bindDirections(pane, o.id);
+    on('p-role', 'click', () => askRole(o.id));
+    for (const k of ['corner', 'dash']) on('p-' + k, 'change', e => change(() => {
+      o[k] = e.target.checked;
+      if (k === 'corner' && o.corner && !o.bend) { const a = G.pos[o.from], b = G.pos[o.to]; o.bend = { x: (b.x - a.x) / 2, y: (a.y - b.y) / 2 }; if (Math.abs(b.x - a.x) < 30 || Math.abs(b.y - a.y) < 30) o.bend = Math.abs(b.x - a.x) < 30 ? { x: 90, y: 0 } : { x: 0, y: -90 }; }
+    }));
+    on('p-straight', 'click', redo2(() => { delete o.bend; o.corner = false; }));
+    on('p-reset', 'click', redo2(() => { delete o.dx; delete o.dy; }));
+    on('p-del', 'click', removeSelected); on('p-copy', 'click', () => paste(copySelected()));
+    on('p-swap', 'click', () => { replacing = o.id; hint('Click an icon in the library to use it here.', true); $('library').classList.add('open'); });
+    pane.querySelectorAll('[data-color]').forEach(b => { b.onclick = redo2(() => { o.color = b.dataset.color; }); });
+    pane.querySelectorAll('[data-tri]').forEach(b => { b.onchange = () => change(() => { o.text = ['C', 'I', 'A'].filter(c => pane.querySelector(`[data-tri=${c}]`).checked).join(''); }); });
+    pane.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => select([b.dataset.go], 'pick'); });
+    pane.querySelectorAll('[data-rm]').forEach(b => { b.onclick = redo2(() => { doc.nodes = doc.nodes.filter(n => n.id !== b.dataset.rm); doc.nodes.forEach(n => { n.ann = n.ann.filter(a => a.id !== b.dataset.rm); }); }); });
+  }
+  let found = [];
+  function feedback() { if (!G) return; found = V.check(doc, G); const n = found.filter(x => x.level === 'need').length; $('count').textContent = n && doc.nodes.length ? n : ''; if (tab === 'check') checkPane(); }
+  function checkPane() {
+    found = V.check(doc, G || V.layout(doc));
+    const need = found.filter(x => x.level === 'need').length, look = found.filter(x => x.level === 'look').length;
+    const groups = [...new Set(found.map(x => x.group))], rank = { need: 0, look: 1, ok: 2 };
+    pane.innerHTML = `<p class="sum">${need ? `${need} ${need === 1 ? 'thing' : 'things'} to fix` : look ? 'All the required parts are there' : 'Nothing to fix'}</p><p class="soft">${look ? `${look} more ${look === 1 ? 'point is' : 'points are'} worth a look. ` : ''}These checks follow the VAPOR rules.</p>`
+      + groups.map(g => `<h3>${g}</h3>${found.map((x, i) => [x, i]).filter(([x]) => x.group === g).sort((a, b) => rank[a[0].level] - rank[b[0].level]).map(([x, i]) => `<button type="button" class="fb ${x.level}" data-fb="${i}"><span class="sr">${esc(x.msg)}</span></button>${x.fix ? `<div class="row" style="margin-left:28px"><button type="button" class="line" data-fix="${i}">${esc(x.fix.label)}</button></div>` : ''}`).join('')}`).join('')
+      + '<h3>Only a person can judge</h3><p class="soft">These checks cannot tell whether the scenario is realistic, whether the attack type is right, or whether the steps are true. Read it through, or ask a classmate to.</p>';
+    pane.querySelectorAll('[data-fb]').forEach(b => { b.onclick = () => { const x = found[+b.dataset.fb]; if (x.ids.length) { sel = new Set(x.ids); draw(); } else if (!x.ids.length && ['Scenario description', 'Steps', 'Attack classification'].includes(x.group) && x.level !== 'ok') { tab = 'write'; showPane(); const id = /title/.test(x.msg) ? 'w-title' : /objective/i.test(x.msg) ? 'w-objective' : /attack type/.test(x.msg) ? 'w-type' : /description/.test(x.msg) ? 'w-desc' : /CIA/.test(x.msg) ? 'w-C' : ''; if (id) $(id)?.focus(); } }; });
+    pane.querySelectorAll('[data-fix]').forEach(b => { b.onclick = () => { change(() => { doc.cia = found[+b.dataset.fix].fix.cia; }); paint(); checkPane(); }; });
+  }
+  for (const t of ['write', 'pick', 'check']) $('tab-' + t).onclick = () => { tab = t; showPane(); };
+
+  // ---------- Dialogs ----------
+  const dlg = $('dlg'), body = $('dlg-body');
+  function dialog(title, html) { body.innerHTML = `<button type="button" class="close" id="d-close">Close</button><h2>${title}</h2>${html}`; $('d-close').onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); }
+  const when = s => new Date(s).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  function openDialog(err = '') {
+    saveNow();
+    const list = V.store.get('index', []).filter(x => x.id !== doc.id);
+    dialog('Open a diagram', `<div class="drop" id="d-drop"><p>Drop a VAPOR file, PNG or SVG here.</p><button type="button" class="line" id="d-pick">Choose a file</button></div>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
+      ${list.length ? `<h3>Saved in this browser</h3><div class="docs">${list.map((x, i) => `<div><button type="button" data-doc="${i}">${esc(x.title || 'Untitled diagram')}<small>${esc(when(x.modified))}</small></button><button type="button" data-del="${i}" aria-label="Delete ${esc(x.title || 'untitled diagram')}">Delete</button></div>`).join('')}</div>` : ''}
+      <h3>Examples</h3><div class="docs">${V.EXAMPLES.map(([n], i) => `<div><button type="button" data-ex="${i}">${esc(n)}</button></div>`).join('')}</div>`);
+    dropZone($('d-drop'), fs => openFile(fs[0]));
+    $('d-pick').onclick = () => { $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); }; $('file').click(); };
+    body.querySelectorAll('[data-ex]').forEach(b => { b.onclick = () => { load(V.EXAMPLES[+b.dataset.ex][1]()); dlg.close(); }; });
+    body.querySelectorAll('[data-doc]').forEach(b => { b.onclick = () => { try { load(V.clean(V.store.get('doc:' + list[+b.dataset.doc].id))); dlg.close(); } catch { openDialog('That diagram could not be opened.'); } }; });
+    body.querySelectorAll('[data-del]').forEach(b => { b.onclick = () => { if (b.dataset.sure) { const x = list[+b.dataset.del]; V.store.del('doc:' + x.id); V.store.set('index', V.store.get('index', []).filter(y => y.id !== x.id)); openDialog(); } else { b.dataset.sure = 1; b.textContent = 'Really delete?'; } }; });
+  }
+  function dropZone(el, fn) {
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); }); el.addEventListener('dragleave', () => el.classList.remove('over'));
+    el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('over'); if (e.dataTransfer.files.length) fn([...e.dataTransfer.files]); });
+  }
+  async function openFile(f) {
+    try {
+      const { doc: d } = await V.readFile(f), saved = !d.starter && V.store.get('doc:' + d.id, null), wasStarter = d.starter;
+      if (saved && Date.parse(saved.modified) > Date.parse(d.modified)) {
+        dialog('Which version do you want?', '<p>This browser has a newer version of the same diagram. Opening the file replaces it.</p><div class="row"><button type="button" class="line" id="v-old">Open the file</button><button type="button" class="primary" id="v-new">Keep the newer version</button></div>');
+        $('v-old').onclick = () => { load(V.adopt(d)); dlg.close(); }; $('v-new').onclick = () => { load(V.clean(saved)); dlg.close(); };
+        return;
+      }
+      load(V.adopt(d)); dlg.close(); if (wasStarter) hint('You opened a starter file, so this copy is now your own diagram.');
+    } catch (e) { openDialog(e.message); }
+  }
+
+  let choice = { kind: 'png', writeup: true };
+  function exportDialog() {
+    saveNow();
+    const need = V.check(doc).filter(x => x.level === 'need').length;
+    dialog('Export', `${need ? `<p>There ${need === 1 ? 'is 1 thing' : `are ${need} things`} to fix in Feedback. You can still export.</p>` : ''}
+      <div class="cia"><label><input type="radio" name="w" id="x-full" ${choice.writeup ? 'checked' : ''}>Diagram and write-up</label><label><input type="radio" name="w" id="x-only" ${choice.writeup ? '' : 'checked'}>Diagram only</label></div>
+      <div class="preview"><img id="x-img" alt="Preview of the export"></div>
+      <div class="row"><button type="button" class="primary" id="x-png">Export PNG</button><button type="button" class="line" id="x-svg">Export SVG</button></div><p class="err" id="x-err" role="alert"></p>
+      <p><b>Diagram ID ${doc.id}</b></p><p class="soft">Each export includes this ID and the diagram itself, so you can open it here again and keep working.</p>
+      <h3>Reuse this diagram</h3><p class="soft">A starter file opens as a new diagram for everyone who uses it.</p><div class="row"><button type="button" class="line" id="x-start">Save as starter file</button><button type="button" class="line" id="x-dup">Duplicate this diagram</button></div>`);
+    const show = () => { choice.writeup = $('x-full').checked; $('x-img').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(V.page(doc, choice).svg); };
+    $('x-full').onchange = $('x-only').onchange = show; show();
+    const run = fn => async () => { $('x-err').textContent = ''; try { await fn(); } catch (e) { $('x-err').textContent = e?.message || 'The file was not saved.'; } };
+    $('x-png').onclick = run(async () => V.save(V.fileName(doc) + '.png', await V.toPNG(doc, choice)));
+    $('x-svg').onclick = run(() => V.save(V.fileName(doc) + '.svg', V.toSVG(doc, choice), 'image/svg+xml'));
+    $('x-start').onclick = run(() => V.save(V.fileName(doc) + '-starter.vapor.json', V.toFile({ ...doc, starter: true }), 'application/json'));
+    $('x-dup').onclick = () => { const d = JSON.parse(snap()); Object.assign(d, { parent: d.id, id: V.newDiagramId(), edits: 0, created: new Date().toISOString(), title: d.title ? d.title + ' (copy)' : '' }); load(d); dlg.close(); hint('This is a new diagram. The original is still under Open.'); };
+  }
+  function addContainer(wrap) {
+    paint();
+    const ns = wrap ? doc.nodes.filter(n => sel.has(n.id) && !n.on) : [];
+    let c;
+    if (ns.length) { const b = ns.flatMap(n => G.boxes[n.id]), x = Math.min(...b.map(q => q.x)) - 30, y = Math.min(...b.map(q => q.y)) - 40; c = { x, y, w: Math.max(...b.map(q => q.x + q.w)) + 30 - x, h: Math.max(...b.map(q => q.y + q.h)) + 30 - y }; }
+    else { const r = svg.getBoundingClientRect(); c = { x: Math.round(((r.width / 2 - view.x) / view.k - 180) / 10) * 10, y: Math.round(((r.height / 2 - view.y) / view.k - 120) / 10) * 10, w: 360, h: 220 }; }
+    const o = { id: V.uid(), label: '', dash: false, ...c };
+    change(() => doc.containers.push(o)); select([o.id], 'pick');
+  }
+
+  // ---------- Text boxes: typed right on the canvas ----------
+  let editing = null;
+  function addText() {
+    const r = svg.getBoundingClientRect(), k = view.k, c = { x: (r.width / 2 - view.x) / k, y: (r.height / 2 - view.y) / k };
+    paint();
+    // Look for an empty spot, starting from the middle of the view.
+    const taken = [...Object.values(G.boxes).flat(), ...Object.values(G.texts), ...Object.values(G.edges).flatMap(g => g.pts.map(q => ({ x: q.x, y: q.y, w: 0, h: 0 })))];
+    let at = { x: c.x - 90, y: c.y - 20 };
+    for (let i = 0; i < 120; i++) { const a = i * 2.4, d = 26 * Math.sqrt(i), q = { x: c.x - 90 + Math.cos(a) * d, y: c.y - 20 + Math.sin(a) * d }; if (!taken.some(b => b.x < q.x + 190 && b.x + b.w > q.x - 10 && b.y < q.y + 50 && b.y + b.h > q.y - 10)) { at = q; break; } }
+    const t = { id: V.uid(), x: Math.round(at.x / 10) * 10, y: Math.round(at.y / 10) * 10, w: 180, h: 40, text: '', size: 16, bold: false, border: false, align: 'left', color: '' };
+    setLink(null); picking = null;
+    change(() => doc.texts.push(t)); paint(); select([t.id], 'pick'); editText(t.id);
+  }
+  function editText(id) { editing = id; const el = $('edit'); el.value = find(id).o.text; el.hidden = false; placeEditor(); el.focus({ preventScroll: true }); el.select(); }
+  function placeEditor() {
+    const el = $('edit'), t = editing && find(editing)?.o; if (!t) { if (editing) { editing = null; el.hidden = true; } return; }
+    const b = G.texts[t.id], k = view.k;
+    Object.assign(el.style, { left: view.x + b.x * k + 'px', top: view.y + b.y * k + 'px', width: b.w * k + 'px', height: b.h * k + 'px', fontSize: t.size * k + 'px', padding: 6 * k + 'px', fontWeight: t.bold ? 'bold' : 'normal', textAlign: t.align, color: t.color || '#111' });
+  }
+  $('edit').addEventListener('input', e => { const id = editing; change(() => { find(id).o.text = e.target.value; }, 'x' + id); if ($('p-words')) $('p-words').value = e.target.value; });
+  $('edit').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); svg.focus({ preventScroll: true }); } });
+  $('edit').addEventListener('blur', () => {
+    const id = editing; editing = null; $('edit').hidden = true;
+    if (id && find(id) && !find(id).o.text.trim()) { change(() => { doc.texts = doc.texts.filter(t => t.id !== id); }, 'x' + id); sel.delete(id); showPane(); }
+    draw();
+  });
+
+  // ---------- Buttons and keys ----------
+  $('b-new').onclick = () => load(V.newDoc());
+  $('b-open').onclick = () => openDialog();
+  $('b-save').onclick = async () => { saveNow(); try { await V.save(V.fileName(doc) + '.vapor.json', V.toFile(doc), 'application/json'); } catch (e) { hint(e?.message || 'The file was not saved.'); } };
+  $('b-export').onclick = exportDialog;
+  $('b-undo').onclick = () => step(undo, redo); $('b-redo').onclick = () => step(redo, undo);
+  $('b-panel').onclick = () => openPanel(!$('panel').classList.contains('open'));
+  $('b-library').onclick = () => $('b-library').setAttribute('aria-expanded', $('library').classList.toggle('open'));
+  $('t-arrow').onclick = () => { picking = null; setLink(link ? null : { from: null }); draw(); };
+  $('t-container').onclick = () => addContainer(sel.size > 1);
+  $('t-text').onclick = addText;
+  $('t-in').onclick = () => zoom(1.2); $('t-out').onclick = () => zoom(1 / 1.2); $('t-fit').onclick = fitView;
+  addEventListener('keydown', e => {
+    if (dlg.open) return;
+    const typing = e.target.closest?.('input,textarea,select'), box = typing?.type === 'checkbox', k = e.key.toLowerCase(), cmd = e.ctrlKey || e.metaKey;
+    if (cmd && k === 's') { e.preventDefault(); $('b-save').click(); return; }
+    if (typing && !(box && (cmd || k === 'escape'))) return;
+    if (cmd && k === 'z') { e.preventDefault(); if (e.shiftKey) step(redo, undo); else step(undo, redo); }
+    else if (cmd && k === 'y') { e.preventDefault(); step(redo, undo); }
+    else if (cmd && k === 'd') { e.preventDefault(); paste(copySelected()); }
+    else if (cmd && k === 'c') { const c = copySelected(); if (c) V.store.set('clip', c); }
+    else if (cmd && k === 'x') { const c = copySelected(); if (c) { V.store.set('clip', c); removeSelected(); } }
+    else if (cmd && k === 'v') paste(V.store.get('clip', null));
+    else if (cmd && k === 'a') { e.preventDefault(); select([...doc.nodes.filter(n => !n.on), ...doc.containers, ...doc.texts].map(x => x.id), 'pick'); }
+    else if (cmd) return;
+    else if (k === 'delete' || k === 'backspace') { e.preventDefault(); removeSelected(); }
+    else if (k === 'escape') { if (picking) { picking = null; hint(''); draw(); } else if (link) { setLink(null); draw(); } else if (pop) { closePop(); draw(); } else { replacing = null; hint(''); select([]); } }
+    else if (k === 'a') $('t-arrow').click();
+    else if (k === 't') { e.preventDefault(); addText(); }
+    else if (k.startsWith('arrow') && sel.size && document.activeElement === svg) {
+      e.preventDefault(); const s = e.shiftKey ? 1 : 10, dx = k === 'arrowleft' ? -s : k === 'arrowright' ? s : 0, dy = k === 'arrowup' ? -s : k === 'arrowdown' ? s : 0;
+      change(() => { for (const id of sel) { const f = find(id); if (f && (f.kind === 'box' || f.kind === 'text' || (f.kind === 'node' && !f.o.on))) { f.o.x += dx; f.o.y += dy; } } }, 'nudge');
+    }
+  });
+  addEventListener('dragover', e => e.preventDefault());
+  addEventListener('drop', e => { e.preventDefault(); if (!dlg.open && e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]); });
+  addEventListener('pagehide', saveNow);
+  new ResizeObserver(() => draw()).observe($('stage'));
+  $('attack-types').innerHTML = V.ATTACK_TYPES.map(t => `<option value="${esc(t)}">`).join('');
+
+  // ---------- Start ----------
+  let first = null;
+  try { first = V.clean(V.store.get('doc:' + V.store.get('last', ''), null)); } catch { /* nothing saved yet */ }
+  load(first || V.EXAMPLES[0][1]()); library(); advise();
+  if (!first) hint('This is an example. Change it, or choose New to start your own.');
+  document.fonts?.ready.then(draw);
+  V.app = { get doc() { return doc; }, load }; // for tests and the browser console
+}
