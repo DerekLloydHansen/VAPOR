@@ -208,7 +208,7 @@
   }
   const isThing = key => { const c = V.icon(doc, key).cat; return key !== 'cia-triangle' && ['thing', 'extra', 'custom'].includes(c); };
   function askRole(id) {
-    const f = find(id), now = f.kind === 'ann' ? 'component' : 'thing', name = V.icon(doc, f.o.icon).name;
+    const f = find(id), now = f.kind === 'ann' || f.o.on ? 'component' : 'thing', name = V.icon(doc, f.o.icon).name;
     const alone = now === 'thing' && !doc.nodes.some(n => n.id !== id);
     openPop(id, 'ask', `<b>What is this ${esc(name)}?</b><button type="button" class="line" id="q-thing"><b>Thing</b>The primary item</button><button type="button" class="line" id="q-comp" ${alone ? 'disabled' : ''}><b>Component</b>${alone ? 'Needs another item on the canvas to modify' : 'Modifier of a thing'}</button>`, () => {
       $('q-thing').onclick = () => { closePop(); if (now === 'component') makeThing(id); };
@@ -227,9 +227,12 @@
   }
   function makeThing(id) {
     change(() => {
-      const f = find(id), h = f.host, p = G.pos[h.id]; h.ann = h.ann.filter(a => a !== f.o);
-      if (h.on) newNode(f.o.icon, 0, 0, { id, on: h.on, size: 44, text: f.o.text, color: f.o.color });
-      else { const q = freeSpot(p); newNode(f.o.icon, q.x, q.y, { id, text: f.o.text, color: f.o.color }); }
+      const f = find(id), on = (f.host || f.o).on;
+      let p = G.pos[f.host ? f.host.id : id];
+      if (on) { const m = G.edges[on].at(.5), d = Math.hypot(p.x - m.x, p.y - m.y) || 1; p = { x: m.x + (p.x - m.x) / d * 130, y: m.y + (p.y - m.y) / d * 130 }; } // clear of the arrow
+      const q = freeSpot(p);
+      if (f.host) { f.host.ann = f.host.ann.filter(a => a !== f.o); newNode(f.o.icon, q.x, q.y, { id, text: f.o.text, color: f.o.color }); }
+      else { for (const k of ['on', 'dx', 'dy']) delete f.o[k]; Object.assign(f.o, q, { size: 64 }); }
     });
     select([id], 'pick');
   }
@@ -420,12 +423,13 @@
     $('advice').innerHTML = ic ? `<b>${esc(ic.name)}</b><p>${esc(ic.use || (ic.named ? 'A general icon that fills in the product name as its label. It is not the product\'s logo.' : ic.cat === 'extra' ? 'Not part of VAPOR, so give it a label. From ' + (ic.from || 'an extra library') + '.' : 'Your own image. Give it a label so that readers know what it means.'))}</p>${ic.not ? `<p class="soft">${esc(ic.not)}</p>` : ''}` : '<b>Not sure which icon to use?</b><p class="soft">Describe what you want to show in the search box, or point at an icon to see when to use it.</p>';
   }
   // The extra libraries load the first time somebody uses the search box.
+  const version = document.currentScript?.src.match(/\?.*$/)?.[0] || '';
   let loading = 0, asked = false, failed = false;
   function loadExtra() {
     if (asked) return; asked = true;
     for (const f of ['products', 'tabler', 'material', 'carbon']) {
       const el = document.createElement('script'), done = () => { loading--; if ($('find').value.trim()) library(); };
-      loading++; el.src = `js/extra/${f}.js`; el.onload = done; el.onerror = () => { failed = true; done(); }; document.head.append(el);
+      loading++; el.src = `js/extra/${f}.js${version}`; el.onload = done; el.onerror = () => { failed = true; done(); }; document.head.append(el);
     }
   }
   let typed;
@@ -455,7 +459,7 @@
       if (V.isAnnotation(ic) && key !== 'cia-triangle') { hint(`${ic.name} describes something else. Drop it onto an object or an arrow.`); return; }
       change(() => { id = newNode(own(key), p.x, p.y, { label: ic.named ? ic.name : '' }).id; });
     }
-    if (id) { paint(); select([id], 'pick'); if (target?.kind !== 'node' && isThing(find(id).o.icon)) askRole(id); if (ic.named && target?.kind === 'node') { library(); hint(`Components have no label. Add "${ic.name}" to the label of the object it sits on.`); } else if (key.startsWith('extra:')) { library(); const m = V.sameAs(ic.name); if (m) hint(`VAPOR already has "${m.name}". Use that one if it fits.`); } }
+    if (id) { paint(); select([id], 'pick'); if (!['node', 'edge'].includes(target?.kind) && isThing(find(id).o.icon)) askRole(id); if (ic.named && target?.kind === 'node') { library(); hint(`Components have no label. Add "${ic.name}" to the label of the object it sits on.`); } else if (key.startsWith('extra:')) { library(); const m = V.sameAs(ic.name); if (m) hint(`VAPOR already has "${m.name}". Use that one if it fits.`); } }
   }
   let carry = null;
   $('icons').addEventListener('pointerdown', e => { const t = e.target.closest('[data-icon]'); if (!t || e.button) return; carry = { key: t.dataset.icon, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', el: t }; if (!carry.touch) e.preventDefault(); t.setPointerCapture(e.pointerId); t.focus(); });
@@ -523,9 +527,10 @@
       return;
     }
     const { kind, o } = f, ic = o.icon && V.icon(doc, o.icon);
+    const arrowName = id => { const e = doc.edges.find(x => x.id === id), n = k => esc(V.nameOf(doc, doc.nodes.find(x => x.id === e[k]))); return `${n('from')} to ${n('to')}`; };
     let h = '';
     if (kind === 'node' || kind === 'ann') {
-      h += `<p class="sum">${esc(ic.name)}</p>${kind === 'ann' ? `<p class="soft">On ${esc(V.nameOf(doc, f.host))}</p>` : ''}`;
+      h += `<p class="sum">${esc(ic.name)}</p>${kind === 'ann' ? `<p class="soft">On ${esc(V.nameOf(doc, f.host))}</p>` : o.on ? `<p class="soft">On the arrow from ${arrowName(o.on)}</p>` : ''}`;
       if (o.icon === 'cia-triangle') h += `<label id="l-tri">What is breached here?</label><div class="cia" role="group" aria-labelledby="l-tri">${['C', 'I', 'A'].map(c => `<label><input type="checkbox" data-tri="${c}" ${o.text.includes(c) ? 'checked' : ''}>${V.CIA_NAMES[c]}</label>`).join('')}</div>`;
       else if (V.TEXT_SPOT[o.icon]) h += field('p-inside', 'Text inside the icon', o.text, 'text', 'maxlength="12"');
       if (kind === 'node') h += field('p-label', 'Label under the icon', o.label, 'text', 'maxlength="80"');
@@ -559,8 +564,10 @@
     on('p-role', 'click', () => askRole(o.id));
     for (const k of ['corner', 'dash']) on('p-' + k, 'change', e => change(() => {
       o[k] = e.target.checked;
+      if (k === 'corner' && !o.corner) delete o.bend;
       if (k === 'corner' && o.corner && !o.bend) { const a = G.pos[o.from], b = G.pos[o.to]; o.bend = { x: (b.x - a.x) / 2, y: (a.y - b.y) / 2 }; if (Math.abs(b.x - a.x) < 30 || Math.abs(b.y - a.y) < 30) o.bend = Math.abs(b.x - a.x) < 30 ? { x: 90, y: 0 } : { x: 0, y: -90 }; }
     }));
+    on('p-corner', 'change', () => { showPane(); $('p-corner').focus(); });
     on('p-straight', 'click', redo2(() => { delete o.bend; o.corner = false; }));
     on('p-reset', 'click', redo2(() => { delete o.dx; delete o.dy; }));
     on('p-del', 'click', removeSelected); on('p-copy', 'click', () => paste(copySelected()));

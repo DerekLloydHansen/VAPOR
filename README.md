@@ -18,6 +18,10 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 
 Point at an object and drag one of its blue arrows to another object to connect them, or use Draw arrow and click the two objects. Drag a corner to resize an icon. Double-click a text box to type in it.
 
+## Publishing a change
+
+Browsers keep a copy of each file for a while. When you change any file, also change the `v=` number on every line of `index.html` that has one, so that visitors get all the new files together.
+
 ## Trademarks
 
 Docker is a trademark or registered trademark of Docker, Inc. in the United States and/or other countries. Windows is a trademark of the Microsoft group of companies. VAPOR uses these names only to refer to the products. It does not include their logos and is not affiliated with or endorsed by either company.
