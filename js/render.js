@@ -52,10 +52,10 @@ window.VAPOR = window.VAPOR || {};
           G.edges[e.id] = finish(pts.slice(5, 116), side, 'curve');
           return;
         }
-        // One shared normal per pair, so that parallel arrows fan out instead of crossing.
-        const flip = e.from > e.to, L = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+        // One shared normal per pair, pointing up, so that parallel arrows fan out with the first one on top.
+        const L = Math.hypot(B.x - A.x, B.y - A.y) || 1;
         let nx = -(B.y - A.y) / L, ny = (B.x - A.x) / L;
-        if (flip) { nx = -nx; ny = -ny; }
+        if (Math.abs(ny) > .05 ? ny > 0 : nx < 0) { nx = -nx; ny = -ny; }
         if (e.bend) {
           const M = { x: (A.x + B.x) / 2 + e.bend.x, y: (A.y + B.y) / 2 + e.bend.y };
           const C = { x: 2 * M.x - (A.x + B.x) / 2, y: 2 * M.y - (A.y + B.y) / 2 };
@@ -67,7 +67,7 @@ window.VAPOR = window.VAPOR || {};
           const s = Math.sign(e.bend.x * nx + e.bend.y * ny) || 1;
           side = { x: nx * s, y: ny * s };
         } else {
-          const k = plain.indexOf(e), m = plain.length, gap = m > 1 ? Math.min(40, 60 / (m - 1)) : 0, o = (k - (m - 1) / 2) * gap;
+          const k = plain.indexOf(e), m = plain.length, gap = m > 1 ? Math.min(40, 60 / (m - 1)) : 0, o = ((m - 1) / 2 - k) * gap;
           for (let i = 0; i <= 160; i++) { const t = i / 160; pts.push({ x: A.x + (B.x - A.x) * t + nx * o, y: A.y + (B.y - A.y) * t + ny * o }); }
           let s = Math.sign(o);
           if (!s) s = Math.abs(ny) > .25 ? (ny < 0 ? 1 : -1) : (nx > 0 ? 1 : -1); // a single arrow carries things above it

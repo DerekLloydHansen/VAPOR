@@ -185,11 +185,18 @@
     const el = $('pop'), f = pop && find(pop.id);
     if (!f || (drag && drag.moved) || link || picking) { el.hidden = true; if (pop && !f) pop = null; return; }
     el.hidden = false;
-    let b;
-    if (f.kind === 'edge') { const g = G.edges[pop.id], c = g.at(.5), s = g.sideAt(.5); b = { x: c.x - s.x * 16, y: c.y - s.y * 16, w: 0, h: 0 }; } else b = bounds(f);
-    const W = svg.clientWidth, H = svg.clientHeight, w = el.offsetWidth, h = el.offsetHeight, gap = f.kind === 'edge' ? 8 : f.kind === 'node' && !f.o.on ? 46 : 14;
+    let b, steep = false;
+    if (f.kind === 'edge') {
+      // Keep clear of this arrow, of the arrows that run beside it, and of the things they carry.
+      const near = doc.edges.filter(e => e.id === pop.id || (e.from === f.o.from && e.to === f.o.to) || (e.from === f.o.to && e.to === f.o.from)), ids = new Set(near.map(e => e.id));
+      const all = [...near.map(e => { const c = G.edges[e.id].at(.5); return { x: c.x - 8, y: c.y - 8, w: 16, h: 16 }; }), ...doc.nodes.filter(n => ids.has(n.on)).flatMap(n => G.boxes[n.id])];
+      const x = Math.min(...all.map(q => q.x)), y = Math.min(...all.map(q => q.y)), s = G.edges[pop.id].sideAt(.5);
+      b = { x, y, w: Math.max(...all.map(q => q.x + q.w)) - x, h: Math.max(...all.map(q => q.y + q.h)) - y }; steep = Math.abs(s.x) > .6;
+    } else b = bounds(f);
+    const W = svg.clientWidth, H = svg.clientHeight, w = el.offsetWidth, h = el.offsetHeight, gap = f.kind === 'edge' ? 10 : f.kind === 'node' && !f.o.on ? 46 : 14;
     let x = view.x + (b.x + b.w / 2) * view.k - w / 2, y = view.y + (b.y + b.h) * view.k + gap;
     if (y + h > H - 74) y = view.y + b.y * view.k - gap - h;
+    if (steep) { x = view.x + (b.x + b.w) * view.k + gap + 14; const left = view.x + b.x * view.k - gap - 14 - w; if (x + w > W - 8) x = left >= 8 ? left : W - w - 8; y = view.y + (b.y + b.h / 2) * view.k - h / 2; }
     el.style.left = Math.max(8, Math.min(W - w - 8, x)) + 'px'; el.style.top = Math.max(8, Math.min(H - h - 8, y)) + 'px';
   }
   function askCIA(id) {
@@ -383,11 +390,13 @@
   // ---------- Icon library ----------
   const pic = ic => ic.img ? `<svg viewBox="0 0 24 24"><image href="${esc(ic.img)}" width="24" height="24"/></svg>` : ic.strokes ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ic.strokes.map(p => `<path d="${esc(p)}"/>`).join('')}</svg>`
     : `<svg viewBox="0 0 ${ic.vb} ${ic.vb}" fill="currentColor">${ic.paths.map(p => `<path d="${p[0]}"${p[1] ? ' fill-rule="evenodd"' : ''}/>`).join('')}</svg>`;
-  const extra = i => { const [n, , strokes] = V.EXTRA[i]; const s = n.replace(/-/g, ' '); return { name: s[0].toUpperCase() + s.slice(1), cat: 'extra', vb: 24, strokes }; };
-  const lookup = key => key.startsWith('extra:') ? extra(+key.slice(6)) : V.icon(doc, key);
+  const cap = t => t[0].toUpperCase() + t.slice(1);
+  // Extra icons are named "extra:<library>:<number>" until somebody uses one.
+  const extra = key => { const [, lib, i] = key.split(':'), L = V.EXTRA.find(l => l.key === lib), [n, , shapes] = L.icons[+i], base = { name: cap(n.replace(/-/g, ' ')), cat: 'extra', vb: L.vb, from: L.label, named: !!L.named }; return L.stroke ? { ...base, strokes: shapes } : { ...base, paths: shapes.map(d => Array.isArray(d) ? d : [d]) }; };
+  const lookup = key => key.startsWith('extra:') ? extra(key) : V.icon(doc, key);
   // Extra icons are copied into the diagram the first time they are used, so files stay self-contained.
-  const own = key => { if (!key.startsWith('extra:')) return key; const id = 'x-' + V.EXTRA[+key.slice(6)][0]; doc.icons[id] = extra(+key.slice(6)); return id; };
-  let wantExtra = false;
+  const own = key => { if (!key.startsWith('extra:')) return key; const { from, named, ...ic } = extra(key), id = `x-${key.split(':')[1]}-${ic.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`; doc.icons[id] = ic; return id; };
+  let moreVapor = false, moreExtra = false;
   const tile = (key, ic) => `<button type="button" class="tile" data-icon="${esc(key)}" aria-label="${esc(ic.name)}" title="${esc(ic.name)}">${pic(ic)}</button>`;
   function library() {
     const q = $('find').value.trim(), entries = Object.entries(V.ICONS), mine = Object.entries(doc.icons);
@@ -398,24 +407,35 @@
       if (mine.length) h += group('added', 'Added to this diagram', mine);
       for (const [cat, name] of [['actor', 'Actors'], ['thing', 'Things and Components'], ['action', 'Actions'], ['state', 'States']]) h += group(cat, name, entries.filter(([, ic]) => ic.cat === cat));
     } else {
-      const hits = V.findIcons(q).slice(0, 7);
-      h += hits.length ? `<h3>${hits[0].score >= 1.3 ? 'Best matches' : 'Closest matches'}</h3><div class="list">${hits.map(({ id }) => `<button type="button" class="tile" data-icon="${id}">${pic(V.ICONS[id])}<span><b>${esc(V.ICONS[id].name)}</b>${esc(V.ICONS[id].use)}</span></button>`).join('')}</div>` : '<h3>No VAPOR icon matches</h3><p class="soft">Try another word, or look through the extra icons.</p>';
-      if (wantExtra && V.EXTRA) { const ex = V.findExtra(q); h += `<h3>Extra icons</h3>${ex.length ? `<div class="grid">${ex.map(({ i }) => tile('extra:' + i, extra(i))).join('')}</div>` : '<p class="soft">No extra icon matches either.</p>'}`; }
-      else h += '<div class="row"><button type="button" class="line" id="more">Search extra icons</button></div>';
+      const hits = V.findIcons(q), few = moreVapor ? hits : hits.slice(0, 4);
+      h += hits.length ? `<h3>VAPOR icons</h3><div class="list">${few.map(({ id }) => `<button type="button" class="tile" data-icon="${id}">${pic(V.ICONS[id])}<span><b>${esc(V.ICONS[id].name)}</b>${esc(V.ICONS[id].use)}</span></button>`).join('')}</div>${few.length < hits.length ? `<div class="row"><button type="button" class="line" id="more-vapor">Show ${hits.length - few.length} more</button></div>` : ''}` : '<h3>VAPOR icons</h3><p class="soft">None match. Try another word, or use an extra icon with a label.</p>';
+      const ex = V.findExtra(q), n = moreExtra ? 240 : 40;
+      h += `<h3>Extra icons</h3>${ex.length ? `<div class="grid">${ex.slice(0, n).map(({ key }) => tile(key, extra(key))).join('')}</div>${ex.length > n && !moreExtra ? `<div class="row"><button type="button" class="line" id="more-extra">Show ${Math.min(ex.length, 240) - n} more</button></div>` : ''}` : loading ? '' : '<p class="soft">None match.</p>'}${loading ? '<p class="soft">Loading extra icons...</p>' : failed ? '<p class="soft">Some extra icons could not be loaded. Check your connection and reload the page.</p>' : ''}`;
     }
     h += '<div class="row"><button type="button" class="line" id="mine">Add your own image</button></div>';
     $('icons').innerHTML = h;
   }
   function advise(key) {
     const ic = key && lookup(key);
-    $('advice').innerHTML = ic ? `<b>${esc(ic.name)}</b><p>${esc(ic.use || (ic.cat === 'extra' ? 'Not part of VAPOR. Readers may not know it, so give it a label.' : 'Your own image. Give it a label so that readers know what it means.'))}</p>${ic.not ? `<p class="soft">${esc(ic.not)}</p>` : ''}` : '<b>Not sure which icon to use?</b><p class="soft">Describe what you want to show in the search box, or point at an icon to see when to use it.</p>';
+    $('advice').innerHTML = ic ? `<b>${esc(ic.name)}</b><p>${esc(ic.use || (ic.named ? 'A general icon that fills in the product name as its label. It is not the product\'s logo.' : ic.cat === 'extra' ? 'Not part of VAPOR, so give it a label. From ' + (ic.from || 'an extra library') + '.' : 'Your own image. Give it a label so that readers know what it means.'))}</p>${ic.not ? `<p class="soft">${esc(ic.not)}</p>` : ''}` : '<b>Not sure which icon to use?</b><p class="soft">Describe what you want to show in the search box, or point at an icon to see when to use it.</p>';
   }
-  $('find').addEventListener('input', library);
-  const loadExtra = () => new Promise((ok, no) => { if (V.EXTRA) return ok(); const s = document.createElement('script'); s.src = 'js/extra-icons.js'; s.onload = ok; s.onerror = () => no(new Error('The extra icons could not be loaded.')); document.head.append(s); });
-  $('icons').addEventListener('click', async e => {
+  // The extra libraries load the first time somebody uses the search box.
+  let loading = 0, asked = false, failed = false;
+  function loadExtra() {
+    if (asked) return; asked = true;
+    for (const f of ['products', 'tabler', 'material', 'carbon']) {
+      const el = document.createElement('script'), done = () => { loading--; if ($('find').value.trim()) library(); };
+      loading++; el.src = `js/extra/${f}.js`; el.onload = done; el.onerror = () => { failed = true; done(); }; document.head.append(el);
+    }
+  }
+  let typed;
+  $('find').addEventListener('focus', loadExtra);
+  $('find').addEventListener('input', () => { loadExtra(); moreVapor = moreExtra = false; clearTimeout(typed); typed = setTimeout(() => { library(); $('icons').scrollTop = 0; }, 90); });
+  $('icons').addEventListener('click', e => {
     const fold = e.target.closest('[data-fold]')?.dataset.fold;
     if (fold) { const shut = V.store.get('shut', []); V.store.set('shut', shut.includes(fold) ? shut.filter(x => x !== fold) : [...shut, fold]); library(); $('icons').querySelector(`[data-fold=${fold}]`).focus(); return; }
-    if (e.target.id === 'more') { try { await loadExtra(); wantExtra = true; library(); } catch (err) { hint(err.message); } }
+    if (e.target.id === 'more-vapor') { moreVapor = true; library(); }
+    if (e.target.id === 'more-extra') { moreExtra = true; library(); }
     if (e.target.id === 'mine') $('file-icon').click();
   });
   $('file-icon').addEventListener('change', async e => {
@@ -427,15 +447,15 @@
   // Put an icon somewhere: onto an object, onto an arrow, or on the empty canvas.
   function place(key, p, target) {
     const ic = lookup(key);
-    if (replacing && find(replacing)) { const f = find(replacing); replacing = null; change(() => { f.o.icon = own(key); if (!V.TEXT_SPOT[f.o.icon]) f.o.text = ''; }); hint(''); showPane(); library(); return; }
+    if (replacing && find(replacing)) { const f = find(replacing); replacing = null; change(() => { f.o.icon = own(key); if (ic.named && f.kind === 'node' && !f.o.label) f.o.label = ic.name; if (!V.TEXT_SPOT[f.o.icon]) f.o.text = ''; }); hint(''); showPane(); library(); return; }
     let id;
     if (target?.kind === 'node') { if (ic.cat === 'actor') { hint('Actors stand on their own. Drop them on the empty canvas.'); return; } let k = key; if (key.startsWith('extra:')) k = own(key); id = attach(k, target.o); }
-    else if (target?.kind === 'edge') { change(() => { const s = V.isAnnotation(ic) ? 34 : 44; id = newNode(own(key), 0, 0, { on: target.id, size: s }).id; }); }
+    else if (target?.kind === 'edge') { change(() => { const s = V.isAnnotation(ic) ? 34 : 44; id = newNode(own(key), 0, 0, { on: target.id, size: s, label: ic.named ? ic.name : '' }).id; }); }
     else {
       if (V.isAnnotation(ic) && key !== 'cia-triangle') { hint(`${ic.name} describes something else. Drop it onto an object or an arrow.`); return; }
-      change(() => { id = newNode(own(key), p.x, p.y).id; });
+      change(() => { id = newNode(own(key), p.x, p.y, { label: ic.named ? ic.name : '' }).id; });
     }
-    if (id) { paint(); select([id], 'pick'); if (isThing(find(id).o.icon)) askRole(id); if (key.startsWith('extra:')) { library(); const m = V.findIcons(ic.name)[0]; if (m && m.score >= 1.8) hint(`VAPOR already has "${V.ICONS[m.id].name}". Use that one if it fits.`); } }
+    if (id) { paint(); select([id], 'pick'); if (target?.kind !== 'node' && isThing(find(id).o.icon)) askRole(id); if (ic.named && target?.kind === 'node') { library(); hint(`Components have no label. Add "${ic.name}" to the label of the object it sits on.`); } else if (key.startsWith('extra:')) { library(); const m = V.sameAs(ic.name); if (m) hint(`VAPOR already has "${m.name}". Use that one if it fits.`); } }
   }
   let carry = null;
   $('icons').addEventListener('pointerdown', e => { const t = e.target.closest('[data-icon]'); if (!t || e.button) return; carry = { key: t.dataset.icon, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', el: t }; if (!carry.touch) e.preventDefault(); t.setPointerCapture(e.pointerId); t.focus(); });

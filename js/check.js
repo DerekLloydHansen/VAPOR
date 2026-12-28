@@ -56,8 +56,8 @@ window.VAPOR = window.VAPOR || {};
     for (const i of icons) {
       const ic = V.icon(d, i.icon);
       if (ic.cat !== 'extra') continue;
-      const m = V.findIcons(ic.name)[0];
-      if (m && m.score >= 1.8) add('look', COMP, `You used the extra icon ${q(ic.name)}. VAPOR already has ${q(V.ICONS[m.id].name)}, which readers will know.`, [i.id]);
+      const m = V.sameAs(ic.name);
+      if (m) add('look', COMP, `You used the extra icon ${q(ic.name)}. VAPOR already has ${q(m.name)}, which readers will know.`, [i.id]);
     }
     const byPair = {};
     d.edges.forEach(e => { if (e.from !== e.to) (byPair[[e.from, e.to].sort().join('|')] ||= []).push(e); });

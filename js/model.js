@@ -45,9 +45,10 @@ window.VAPOR = window.VAPOR || {};
     d.attackType = str(raw.attackType, 300); d.description = str(raw.description, 8000);
     d.cia = ['C', 'I', 'A'].filter(c => Array.isArray(raw.cia) && raw.cia.includes(c));
     for (const [k, ic] of Object.entries(raw.icons && typeof raw.icons === 'object' ? raw.icons : {}).slice(0, 200)) {
-      if (!/^x-[\w-]{1,60}$/.test(k) || !ic) continue;
+      if (!/^x-[\w-]{1,80}$/.test(k) || !ic) continue;
       if (typeof ic.img === 'string' && IMG.test(ic.img) && ic.img.length < 700000) d.icons[k] = { name: str(ic.name, 60) || 'Custom icon', cat: 'custom', img: ic.img };
       else if (Array.isArray(ic.strokes) && ic.strokes.every(p => typeof p === 'string' && PATH.test(p))) d.icons[k] = { name: str(ic.name, 60) || 'Extra icon', cat: 'extra', vb: 24, strokes: ic.strokes.slice(0, 60) };
+      else if (Array.isArray(ic.paths) && ic.paths.length < 80 && ic.paths.every(p => Array.isArray(p) && typeof p[0] === 'string' && PATH.test(p[0]))) d.icons[k] = { name: str(ic.name, 60) || 'Extra icon', cat: 'extra', vb: ic.vb === 32 ? 32 : 24, paths: ic.paths.map(p => p[1] ? [p[0], 1] : [p[0]]) };
     }
     const icon = v => (Object.hasOwn(V.ICONS, v) || Object.hasOwn(d.icons, v)) ? v : null;
     d.steps = arr(raw.steps, 100).map(s => ({ id: id(s.id), text: str(s.text, 1000), marks: arr(s.marks, 40).map(m => off({ id: id(m.id), on: str(m.on, 40) }, m)) }));

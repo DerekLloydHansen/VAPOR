@@ -11,9 +11,13 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 | `js/render.js` | Layout and drawing, shared by the editor and the exports |
 | `js/files.js` | Export and import of PNG, SVG and VAPOR files |
 | `js/examples.js` | The worked examples from the slides |
-| `js/extra-icons.js` | Extra icons from Tabler Icons (MIT License, see `js/extra-icons.LICENSE.txt`) |
+| `js/extra/` | Extra icons that show up in searches: Tabler Icons (MIT), and technical selections from Material Design Icons and IBM Carbon (both Apache 2.0). See `js/extra/LICENSES.txt`. `products.js` holds products by name, drawn with general icons. |
 | `js/app.js` | The editor itself |
 
 ## Editing
 
 Point at an object and drag one of its blue arrows to another object to connect them, or use Draw arrow and click the two objects. Drag a corner to resize an icon. Double-click a text box to type in it.
+
+## Trademarks
+
+Docker is a trademark or registered trademark of Docker, Inc. in the United States and/or other countries. Windows is a trademark of the Microsoft group of companies. VAPOR uses these names only to refer to the products. It does not include their logos and is not affiliated with or endorsed by either company.

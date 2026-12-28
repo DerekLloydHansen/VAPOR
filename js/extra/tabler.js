@@ -1,8 +1,7 @@
-// Extra icons people can search when VAPOR has no match. Loaded only on demand.
-// From Tabler Icons 3.34.0 (https://tabler.io/icons), MIT License, Copyright (c) 2020-2024 Pawel Kuna.
-// Each entry is [name, search tags, stroke paths on a 24 x 24 grid].
+// From Tabler Icons 3.34.0 (https://tabler.io/icons), MIT License, Copyright (c) 2020-2024 Pawel Kuna. See LICENSES.txt.
+// Each entry is [name, search words, stroke paths on a 24 x 24 grid].
 window.VAPOR = window.VAPOR || {};
-VAPOR.EXTRA = [
+(VAPOR.EXTRA ||= []).push({ key: "tabler", label: 'Tabler Icons', vb: 24, stroke: true, icons: [
 ["a-b","test visual user",["M3 16v-5.5a2.5 2.5 0 0 1 5 0v5.5m0 -4h-5","M12 6l0 12","M16 16v-8h3a2 2 0 0 1 0 4h-3m3 0a2 2 0 0 1 0 4h-3"]],
 ["abc","letters alphabet latin",["M3 16v-6a2 2 0 1 1 4 0v6","M3 13h4","M10 8v6a2 2 0 1 0 4 0v-1a2 2 0 1 0 -4 0v1","M20.732 12a2 2 0 0 0 -3.732 1v1a2 2 0 0 0 3.726 1.01"]],
 ["access-point","device hosts airwaves wireless network",["M12 12l0 .01","M14.828 9.172a4 4 0 0 1 0 5.656","M17.657 6.343a8 8 0 0 1 0 11.314","M9.168 14.828a4 4 0 0 1 0 -5.656","M6.337 17.657a8 8 0 0 1 0 -11.314"]],
@@ -1289,4 +1288,4 @@ VAPOR.EXTRA = [
 ["zoom-scan","magnify enlarge analyze focus enhance view magnification zoom-in scan-zoom magnify-scan",["M4 8v-2a2 2 0 0 1 2 -2h2","M4 16v2a2 2 0 0 0 2 2h2","M16 4h2a2 2 0 0 1 2 2v2","M16 20h2a2 2 0 0 0 2 -2v-2","M8 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0","M16 16l-2.5 -2.5"]],
 ["zoom","find magnifier magnifying glass",["M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0","M21 21l-6 -6"]],
 ["zzz","sleep sleeping bed dream snooze rest",["M4 12h6l-6 8h6","M14 4h6l-6 8h6"]]
-];
+] });

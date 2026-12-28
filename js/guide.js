@@ -99,14 +99,22 @@ window.VAPOR = window.VAPOR || {};
       return { id, score: score / Math.sqrt(qs.length) };
     }).filter(r => r.score >= .7).sort((a, b) => b.score - a.score);
   };
+  // Search the extra icon libraries. The search words of each icon are split once and kept.
+  const index = new Map();
   VAPOR.findExtra = query => {
-    const qs = words(query);
-    if (!qs.length || !VAPOR.EXTRA) return [];
-    return VAPOR.EXTRA.map((e, i) => {
-      let score = 0;
-      const nm = words(e[0]), tags = words(e[1]);
-      for (const q of qs) score += Math.max(3 * Math.max(0, ...nm.map(w => hit(q, w))) - nm.length * .15, 1.5 * Math.max(0, ...tags.map(w => hit(q, w))));
-      return { i, score };
-    }).filter(r => r.score > .6).sort((a, b) => b.score - a.score).slice(0, 48);
+    const qs = words(query), all = [];
+    if (!qs.length) return all;
+    for (const lib of VAPOR.EXTRA || []) {
+      if (!index.has(lib)) index.set(lib, lib.icons.map(e => ({ name: words(e[0]), tags: [...new Set(words(e[1]))] })));
+      index.get(lib).forEach((w, i) => {
+        let score = 0, met = 0;
+        for (const q of qs) { const s = Math.max(3 * Math.max(0, ...w.name.map(x => hit(q, x))), 1.5 * Math.max(0, ...w.tags.map(x => hit(q, x)))); score += s; if (s) met++; }
+        if (score) all.push({ key: `extra:${lib.key}:${i}`, score: score * met / qs.length - w.name.length * .15 });
+      });
+    }
+    const top = Math.max(0, ...all.map(r => r.score));
+    return all.filter(r => r.score > .6 && r.score >= top * .4).sort((a, b) => b.score - a.score);
   };
+  // The VAPOR icon that already means the same as an extra icon, if there is one.
+  VAPOR.sameAs = name => { const m = VAPOR.findIcons(name)[0]; return m && m.score >= (words(name).length > 1 ? 2.6 : 1.8) ? VAPOR.ICONS[m.id] : null; };
 }
