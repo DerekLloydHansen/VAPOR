@@ -516,7 +516,17 @@
 
   // ---------- Right-hand panel ----------
   const field = (id, label, value, type = 'text', attrs = '') => `<label for="${id}">${label}</label>` + (type === 'area' ? `<textarea id="${id}" ${attrs}>${esc(value)}</textarea>` : `<input id="${id}" type="text" value="${esc(value)}" autocomplete="off" ${attrs}>`);
-  function openPanel(on) { $('panel').classList.toggle('open', on); $('b-panel').setAttribute('aria-expanded', on); }
+  // The sidebar opens and closes. On a small window it lies over the canvas and starts closed.
+  const slim = matchMedia('(max-width:900px)'), main = document.querySelector('main');
+  function openPanel(on, keep) {
+    const was = svg.clientWidth, b = $('b-side');
+    main.classList.toggle('shut', !on);
+    b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Close the sidebar' : 'Open the sidebar'); b.title = b.getAttribute('aria-label');
+    if (keep && !slim.matches) V.store.set('side', on);
+    const now = svg.clientWidth; if (doc && was && now !== was) { view.x += (now - was) / 2; draw(); } // keep the diagram in the middle
+  }
+  const fitPanel = () => openPanel(!slim.matches && V.store.get('side', true) !== false);
+  slim.addEventListener('change', fitPanel);
   function showPane() {
     for (const t of ['write', 'pick', 'check']) $('tab-' + t).setAttribute('aria-selected', t === tab);
     if (tab === 'write') writePane(); else if (tab === 'pick') pickPane(); else checkPane();
@@ -596,7 +606,7 @@
     on('p-straight', 'click', redo2(() => { delete o.bend; o.corner = false; }));
     on('p-reset', 'click', redo2(() => { delete o.dx; delete o.dy; }));
     on('p-del', 'click', removeSelected); on('p-copy', 'click', () => paste(copySelected()));
-    on('p-swap', 'click', () => { replacing = o.id; hint('Click an icon in the library to use it here.', true); $('library').classList.add('open'); });
+    on('p-swap', 'click', () => { replacing = o.id; hint('Click an icon in the library to use it here.', true); $('library').classList.add('open'); if (slim.matches) openPanel(false); });
     pane.querySelectorAll('[data-color]').forEach(b => { b.onclick = redo2(() => { o.color = b.dataset.color; }); });
     pane.querySelectorAll('[data-tri]').forEach(b => { b.onchange = () => change(() => { o.text = ['C', 'I', 'A'].filter(c => pane.querySelector(`[data-tri=${c}]`).checked).join(''); }); });
     pane.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => select([b.dataset.go], 'pick'); });
@@ -614,7 +624,7 @@
     pane.querySelectorAll('[data-fb]').forEach(b => { b.onclick = () => { const x = found[+b.dataset.fb]; if (x.ids.length) { sel = new Set(x.ids); draw(); } else if (!x.ids.length && ['Scenario description', 'Steps', 'Attack classification'].includes(x.group) && x.level !== 'ok') { tab = 'write'; showPane(); const id = /title/.test(x.msg) ? 'w-title' : /objective/i.test(x.msg) ? 'w-objective' : /attack type/.test(x.msg) ? 'w-type' : /description/.test(x.msg) ? 'w-desc' : /CIA/.test(x.msg) ? 'w-C' : ''; if (id) $(id)?.focus(); } }; });
     pane.querySelectorAll('[data-fix]').forEach(b => { b.onclick = () => { change(() => { doc.cia = found[+b.dataset.fix].fix.cia; }); paint(); checkPane(); }; });
   }
-  for (const t of ['write', 'pick', 'check']) $('tab-' + t).onclick = () => { tab = t; showPane(); };
+  for (const t of ['write', 'pick', 'check']) $('tab-' + t).onclick = () => { tab = t; showPane(); if (main.classList.contains('shut')) openPanel(true, true); };
 
   // ---------- Dialogs ----------
   const dlg = $('dlg'), body = $('dlg-body');
@@ -722,7 +732,7 @@
   $('b-save').onclick = async () => { saveNow(); try { await V.save(V.fileName(doc) + '.vapor.json', V.toFile(doc), 'application/json'); } catch (e) { hint(e?.message || 'The file was not saved.'); } };
   $('b-export').onclick = exportDialog;
   $('b-undo').onclick = () => step(undo, redo); $('b-redo').onclick = () => step(redo, undo);
-  $('b-panel').onclick = () => openPanel(!$('panel').classList.contains('open'));
+  $('b-side').onclick = () => openPanel(main.classList.contains('shut'), true);
   $('b-library').onclick = () => $('b-library').setAttribute('aria-expanded', $('library').classList.toggle('open'));
   $('t-arrow').onclick = () => { picking = null; setLink(link ? null : { from: null }); draw(); };
   $('t-container').onclick = () => addContainer(sel.size > 1);
@@ -759,7 +769,7 @@
   // ---------- Start ----------
   let first = null;
   try { first = V.clean(V.store.get('doc:' + V.store.get('last', ''), null)); } catch { /* nothing saved yet */ }
-  load(first || V.EXAMPLES[0][1]()); library(); advise();
+  fitPanel(); load(first || V.EXAMPLES[0][1]()); library(); advise();
   if (!first) hint('This is an example. Change it, or choose New to start your own.');
   document.fonts?.ready.then(draw);
   V.app = { get doc() { return doc; }, load }; // for tests and the browser console

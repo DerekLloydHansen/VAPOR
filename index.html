@@ -25,7 +25,6 @@
   </nav>
   <span id="saved" role="status"></span>
   <button id="b-library" class="narrow" type="button" aria-expanded="false">Icons</button>
-  <button id="b-panel" class="narrow" type="button" aria-expanded="false">Details</button>
   <button id="b-export" class="primary" type="button">Export</button>
 </header>
 <main>
@@ -50,7 +49,8 @@
     <textarea id="edit" aria-label="Text box" maxlength="2000" hidden></textarea>
     <div id="pop" role="group" hidden></div>
   </section>
-  <aside id="panel" aria-label="Details">
+  <aside id="panel" aria-label="Write-up, selection and feedback">
+    <button id="b-side" type="button" aria-controls="pane"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l5 5-5 5M8.5 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="tabs" role="tablist">
       <button id="tab-write" role="tab" type="button" aria-controls="pane">Write-up</button>
       <button id="tab-pick" role="tab" type="button" aria-controls="pane">Selection</button>
