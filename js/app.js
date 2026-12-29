@@ -23,12 +23,14 @@
     fn(); touched();
   }
   function touched() { doc.edits++; doc.modified = new Date().toISOString(); V.prune(doc); persist(); draw(); }
-  let timer;
-  function persist() { clearTimeout(timer); timer = setTimeout(saveNow, 300); }
+  let timer, unsaved = false;
+  const blank = () => !doc.nodes.length && !doc.containers.length && !doc.texts.length && !doc.title && !doc.edits && !V.store.get('doc:' + doc.id, null); // a new diagram that nobody has touched
+  function persist() { unsaved = true; clearTimeout(timer); timer = setTimeout(saveNow, 300); drawTabs(); }
   function saveNow() {
     clearTimeout(timer);
-    if (!doc.nodes.length && !doc.title && !doc.description && !V.store.get('doc:' + doc.id, null)) return;
-    const ok = V.store.set('doc:' + doc.id, doc);
+    if (!unsaved) return;
+    if (blank()) { $('saved').textContent = ''; return; }
+    const ok = V.store.set('doc:' + doc.id, doc); unsaved = !ok;
     const idx = V.store.get('index', []).filter(x => x.id !== doc.id);
     idx.unshift({ id: doc.id, title: doc.title, modified: doc.modified });
     V.store.set('index', idx.slice(0, 200)); V.store.set('last', doc.id);
@@ -40,11 +42,54 @@
     doc = Object.assign(JSON.parse(from.pop()), keep); lastKey = ''; sel = new Set([...sel].filter(find));
     touched(); showPane();
   }
-  function load(d, { fit = true } = {}) {
-    if (doc) saveNow();
-    doc = d; sel.clear(); undo = []; redo = []; lastKey = ''; setLink(null); picking = null; pop = null; replacing = null;
-    persist(); draw(); if (fit) fitView(); tab = 'write'; showPane();
+  function load(d, { fit = true, stay = false } = {}) {
+    if (doc) {
+      saveNow();
+      if (doc.id !== d.id && blank()) opened = opened.filter(x => x.id !== doc.id);
+      else left.set(doc.id, { at: doc.modified, undo, redo, view: { ...view }, copy: unsaved ? snap() : null });
+    }
+    const was = left.get(d.id), same = was && was.at === d.modified; left.delete(d.id);
+    doc = d; sel.clear(); undo = same ? was.undo : []; redo = same ? was.redo : []; lastKey = ''; setLink(null); picking = null; pop = null; replacing = null; hint('');
+    persist(); draw(); if (same && stay) { view = was.view; G = V.layout(doc); draw(); } else if (fit) fitView();
+    if (!stay || tab === 'pick') tab = 'write';
+    showPane();
   }
+
+  // ---------- Diagram tabs ----------
+  // "opened" lists the tabs. Closing a tab keeps the diagram, which stays in the Open window.
+  // "left" remembers the undo steps and the view of a diagram while another one is showing, and a copy if the browser could not save it.
+  const left = new Map(), tabRow = $('opened');
+  let opened = (V.store.get('tabs', null) || V.store.get('index', [])).map(x => ({ id: x.id, title: x.title })), tabHtml = '';
+  function drawTabs() {
+    const mine = opened.find(x => x.id === doc.id);
+    if (mine) mine.title = doc.title; else opened.push({ id: doc.id, title: doc.title });
+    const html = opened.map(x => { const t = esc(x.title || 'Untitled diagram'), on = x.id === doc.id; return `<div${on ? ' class="on"' : ''}><button type="button" data-tab="${esc(x.id)}" title="${t}"${on ? ' aria-current="page"' : ''}>${t}</button><button type="button" data-shut="${esc(x.id)}" aria-label="Close ${t}" title="Close this tab"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>`; }).join('');
+    if (html === tabHtml) return;
+    const focused = tabRow.contains(document.activeElement);
+    tabHtml = tabRow.innerHTML = html; tabRow.hidden = opened.length < 2; V.store.set('tabs', opened);
+    const on = tabRow.querySelector('.on'); on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (focused) on.firstChild.focus();
+  }
+  function showTab(id) {
+    if (id === doc.id) return true;
+    const copy = left.get(id)?.copy;
+    let d;
+    try { d = V.clean(copy ? JSON.parse(copy) : V.store.get('doc:' + id, null)); } catch { /* deleted in another window */ }
+    if (d) { load(d, { stay: true }); return true; }
+    opened = opened.filter(x => x.id !== id); drawTabs(); hint('That diagram is no longer saved in this browser.'); return false;
+  }
+  function closeTab(id) {
+    if (opened.length < 2) return;
+    if (id === doc.id) saveNow();
+    if (id === doc.id ? unsaved && !blank() : left.get(id)?.copy) { hint('This diagram is not saved, because browser storage is full or blocked. Export it before you close it.'); return; }
+    const empty = id === doc.id && blank(), i = opened.findIndex(x => x.id === id);
+    if (id === doc.id && !showTab((opened[i + 1] || opened[i - 1]).id)) return;
+    opened = opened.filter(x => x.id !== id); left.delete(id); drawTabs();
+    if (!empty) hint('The tab is closed. The diagram is still saved, under Open.');
+  }
+  tabRow.addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.tab) showTab(b.dataset.tab); else if (b) closeTab(b.dataset.shut); });
+  tabRow.addEventListener('auxclick', e => { const b = e.target.closest('div')?.querySelector('[data-shut]'); if (b && e.button === 1) { e.preventDefault(); closeTab(b.dataset.shut); } });
+  tabRow.addEventListener('wheel', e => { if (!e.deltaX) tabRow.scrollLeft += e.deltaY; }, { passive: true });
+  addEventListener('storage', e => { if (e.key === 'vapor:tabs') { opened = V.store.get('tabs', []); drawTabs(); } }); // changed in another window
 
   const uniqueStep = on => { const s = { id: V.uid(), text: '', marks: [{ id: V.uid(), on }] }; doc.steps.push(s); return s; };
   const newNode = (icon, x, y, extra = {}) => { const n = { id: V.uid(), icon, x: Math.round(x / 10) * 10, y: Math.round(y / 10) * 10, size: 64, label: '', text: '', color: '', ann: [], ...extra }; doc.nodes.push(n); return n; };
@@ -687,7 +732,7 @@
     $('d-pick').onclick = () => { $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); }; $('file').click(); };
     body.querySelectorAll('[data-ex]').forEach(b => { b.onclick = () => { load(V.EXAMPLES[+b.dataset.ex][1]()); dlg.close(); }; });
     body.querySelectorAll('[data-doc]').forEach(b => { b.onclick = () => { try { load(V.clean(V.store.get('doc:' + list[+b.dataset.doc].id))); dlg.close(); } catch { openDialog('That diagram could not be opened.'); } }; });
-    body.querySelectorAll('[data-del]').forEach(b => { b.onclick = () => { if (b.dataset.sure) { const x = list[+b.dataset.del]; V.store.del('doc:' + x.id); V.store.set('index', V.store.get('index', []).filter(y => y.id !== x.id)); openDialog(); } else { b.dataset.sure = 1; b.textContent = 'Really delete?'; } }; });
+    body.querySelectorAll('[data-del]').forEach(b => { b.onclick = () => { if (b.dataset.sure) { const x = list[+b.dataset.del]; V.store.del('doc:' + x.id); left.delete(x.id); opened = opened.filter(y => y.id !== x.id); drawTabs(); V.store.set('index', V.store.get('index', []).filter(y => y.id !== x.id)); openDialog(); } else { b.dataset.sure = 1; b.textContent = 'Really delete?'; } }; });
   }
   function dropZone(el, fn) {
     el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); }); el.addEventListener('dragleave', () => el.classList.remove('over'));
@@ -738,7 +783,7 @@
       else await V.save(name, V.toSVG(doc, parts()), 'image/svg+xml');
     });
     $('x-start').onclick = run(() => V.save(V.fileName(doc) + '-starter.vapor.json', V.toFile({ ...doc, starter: true }), 'application/json'));
-    $('x-dup').onclick = () => { const d = JSON.parse(snap()); Object.assign(d, { parent: d.id, id: V.newDiagramId(), edits: 0, created: new Date().toISOString(), title: d.title ? d.title + ' (copy)' : '' }); load(d); dlg.close(); hint('This is a new diagram. The original is still under Open.'); };
+    $('x-dup').onclick = () => { const d = JSON.parse(snap()); Object.assign(d, { parent: d.id, id: V.newDiagramId(), edits: 0, created: new Date().toISOString(), title: d.title ? d.title + ' (copy)' : '' }); load(d); dlg.close(); hint('This is a new diagram. The original has its own tab.'); };
   }
   function addContainer(wrap) {
     paint();
