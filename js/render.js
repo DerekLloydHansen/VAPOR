@@ -83,20 +83,51 @@ window.VAPOR = window.VAPOR || {};
       });
     }
 
+    // Icons on an arrow normally sit in a level row beside its middle. On a sloped or upright arrow a row would take
+    // some of them far from the line, so there they follow the line instead, each one right next to it.
+    const ground = free.flatMap(n => G.boxes[n.id]);
     d.edges.forEach(e => {
-      const g = G.edges[e.id], cargo = d.nodes.filter(n => n.on === e.id);
+      const g = G.edges[e.id], cargo = d.nodes.filter(n => n.on === e.id); if (!cargo.length) return;
       const right = n => n.ann.reduce((s, a) => s + (a.dx == null ? a.size + 2 : 0), 0);
       const width = cargo.reduce((s, n) => s + n.size + right(n) + 8, -8);
       const tall = Math.max(0, ...cargo.map(n => n.size)), c = g.at(.5), s = g.sideAt(.5);
       const dist = Math.abs(s.x) * width / 2 + Math.abs(s.y) * tall / 2 + 9;
       let x = c.x + s.x * dist - width / 2;
-      cargo.forEach(n => {
-        x += n.size / 2;
-        const auto = { x, y: c.y + s.y * dist };
-        const p = n.dx == null ? auto : { x: c.x + n.dx, y: c.y + n.dy };
-        x += n.size / 2 + right(n) + 8;
-        placeAnnotations(G, n, p);
-      });
+      const row = new Map();
+      cargo.forEach(n => { row.set(n, { x: x + n.size / 2, y: c.y + s.y * dist }); x += n.size + right(n) + 8; });
+
+      const loose = cargo.filter(n => n.dx == null), hand = cargo.filter(n => n.dx != null);
+      const box = (n, p) => ({ x: p.x - n.size / 2, y: p.y - n.size / 2, w: n.size + right(n), h: n.size });
+      const solid = [...ground, ...hand.map(n => box(n, { x: c.x + n.dx, y: c.y + n.dy }))];
+      const cost = at => {
+        let far = 0, hits = 0;
+        for (const n of loose) { const b = box(n, at.get(n)); let m = Infinity; for (const p of g.pts) m = Math.min(m, boxGap(b, { ...p, w: 0, h: 0 })); far = Math.max(far, m); hits += solid.filter(q => !boxGap(b, q)).length; }
+        return Math.max(0, far - 24) + hits * 60;
+      };
+      // Puts each icon next to the line, going along it from "mid", which is a distance from its start.
+      const along = (mid, flip) => {
+        const a = g.pts[0], z = g.pts.at(-1), back = Math.abs(z.x - a.x) > g.len * .2 ? z.x < a.x : z.y < a.y;
+        const run = from => {
+          const at = new Map(), last = [null, null]; let t = [from, from];
+          loose.forEach((n, i) => {
+            const k = flip && i % 2 ? 1 : 0, w = n.size + right(n);
+            for (;; t[k] += 3) {
+              const u = Math.min(1, Math.max(0, (back ? g.len - t[k] : t[k]) / g.len)), p = g.at(u), q = g.sideAt(u), m = (Math.abs(q.x) * w / 2 + Math.abs(q.y) * n.size / 2 + 9) * (k ? -1 : 1);
+              const o = { x: p.x + q.x * m - right(n) / 2, y: p.y + q.y * m }, b = box(n, o);
+              if (!last[k] || boxGap(b, last[k]) >= 7 || t[k] > g.len) { last[k] = b; at.set(n, o); break; }
+            }
+          });
+          return { at, end: Math.max(...t) };
+        };
+        const first = run(0), start = (back ? g.len - mid : mid) - first.end / 2;
+        return start < 0 || start + first.end > g.len ? null : run(start).at;
+      };
+      let best = row, low = loose.length ? cost(row) : 0;
+      if (low) for (const flip of loose.length > 1 ? [false, true] : [false]) for (const off of [0, 30, -30, 60, -60, 90, -90]) {
+        const at = along(g.len / 2 + off, flip); if (!at) continue;
+        const v = cost(at) + Math.abs(off) * .05 + (flip ? 12 : 0); if (v < low - 1) { low = v; best = at; }
+      }
+      cargo.forEach(n => placeAnnotations(G, n, n.dx == null ? best.get(n) : { x: c.x + n.dx, y: c.y + n.dy }));
     });
 
     // A step number goes near the start of its arrow, far enough from every icon to read as part of the arrow.
