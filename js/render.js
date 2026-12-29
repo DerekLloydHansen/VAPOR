@@ -169,8 +169,10 @@ window.VAPOR = window.VAPOR || {};
 
   V.scene = (d, G) => {
     let o = '';
-    for (const c of d.containers) {
-      o += `<g data-id="${esc(c.id)}"><rect x="${r1(c.x)}" y="${r1(c.y)}" width="${r1(c.w)}" height="${r1(c.h)}" fill="none" stroke="${INK}" stroke-width="1.5"${c.dash ? ' stroke-dasharray="7 5"' : ''}/>`;
+    // Larger containers go first, so that a container inside another one can still be clicked.
+    for (const c of [...d.containers].sort((a, b) => b.w * b.h - a.w * a.h)) {
+      const box = `x="${r1(c.x)}" y="${r1(c.y)}" width="${r1(c.w)}" height="${r1(c.h)}"`;
+      o += `<g data-id="${esc(c.id)}"><rect class="in" ${box} fill="#fff" fill-opacity="0"/><rect class="hit rim" ${box} fill="none" stroke="#000" stroke-opacity="0" stroke-width="18"/><rect x="${r1(c.x)}" y="${r1(c.y)}" width="${r1(c.w)}" height="${r1(c.h)}" fill="none" stroke="${INK}" stroke-width="1.5"${c.dash ? ' stroke-dasharray="7 5"' : ''}/>`;
       if (c.label) o += `<text x="${r1(c.x + 10)}" y="${r1(c.y + 19)}" font-size="14" font-weight="bold" fill="${INK}">${esc(c.label)}</text>`;
       o += '</g>';
     }

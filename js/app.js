@@ -114,7 +114,9 @@
     const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
     return [[cx, y0, -90], [x1, cy, 0], [cx, y1, 90], [x0, cy, 180]].map(([x, y, a]) => `<g data-h="connect" data-from="${esc(n.id)}" transform="translate(${x} ${y}) rotate(${a}) scale(${r / 11})" style="cursor:crosshair" ${faint ? 'opacity=".55"' : ''}><title>Drag to another object to draw an arrow</title><circle r="15" fill="#fff" fill-opacity="0"/><circle r="11" fill="${SEL}"/><path d="M-5 0H4M0-4.5L4.5 0L0 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`).join('');
   }
-  const corner = (x, y, c) => { const s = 10 / view.k; return `<rect data-h="scale" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" fill="#fff" stroke="${SEL}" stroke-width="${2 / view.k}" style="cursor:${c}"/>`; };
+  const corner = (x, y, c, h = 'scale') => { const s = 10 / view.k; return `<rect data-h="${h}" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" fill="#fff" stroke="${SEL}" stroke-width="${2 / view.k}" style="cursor:${c}"/>`; };
+  // Containers have a handle on every side and corner, named after the compass.
+  const boxHandles = b => [['nw', 0, 0], ['n', .5, 0], ['ne', 1, 0], ['e', 1, .5], ['se', 1, 1], ['s', .5, 1], ['sw', 0, 1], ['w', 0, .5]].map(([k, x, y]) => corner(b.x + b.w * x, b.y + b.h * y, { n: 'ns', s: 'ns', e: 'ew', w: 'ew', nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw' }[k] + '-resize', 'box-' + k)).join('');
   const ring = (id, extra) => { const b = G.boxes[id][0]; return `<rect x="${b.x - 8}" y="${b.y - 8}" width="${b.w + 16}" height="${b.h + 16}" rx="8" fill="none" stroke="${SEL}" pointer-events="none" ${extra}/>`; };
   function overlay() {
     let o = '';
@@ -134,7 +136,11 @@
           o += corner(x0, y0, 'nwse-resize') + corner(x1, y0, 'nesw-resize') + corner(x0, y1, 'nesw-resize') + corner(x1, y1, 'nwse-resize');
           if (f.kind === 'node' && !f.o.on && !(drag && drag.moved)) o += starters(f.o);
         }
-        if (sel.size === 1 && (f.kind === 'box' || f.kind === 'text')) o += dot('size', b.x + b.w, b.y + b.h);
+        if (sel.size === 1 && f.kind === 'text') o += dot('size', b.x + b.w, b.y + b.h);
+        if (sel.size === 1 && f.kind === 'box') {
+          if (drag?.type.startsWith('box-')) for (const n of doc.nodes) if (inBox(n, f.o)) o += ring(n.id, 'stroke-width="1.5" stroke-dasharray="4 4"'); // what it holds now
+          o += boxHandles(b);
+        }
       }
     }
     if (link?.from && find(link.from)) { const b = G.boxes[link.from][0]; o += ring(link.from, 'stroke-width="3"') + `<text x="${b.x + b.w / 2}" y="${b.y - 14}" text-anchor="middle" font-size="${13 / view.k}" font-weight="bold" fill="${SEL}">Start</text>`; }
@@ -145,6 +151,8 @@
     }
     return o;
   }
+  // A container holds the items whose middle is inside it.
+  const inBox = (n, c) => !n.on && n.x > c.x && n.x < c.x + c.w && n.y > c.y && n.y < c.y + c.h;
   const toDoc = e => { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left - view.x) / view.k, y: (e.clientY - r.top - view.y) / view.k }; };
   function fitView() {
     G = V.layout(doc);
@@ -315,7 +323,8 @@
     touches.set(e.pointerId, e);
     if (touches.size === 2) { endDrag(); const [a, b] = [...touches.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); return; }
     svg.setPointerCapture(e.pointerId);
-    const p = toDoc(e), h = e.target.closest('[data-h]')?.dataset.h, id = e.target.closest('[data-id]')?.dataset.id, f = id && find(id);
+    const p = toDoc(e), h = e.target.closest('[data-h]')?.dataset.h, id = e.target.closest('[data-id]')?.dataset.id;
+    let f = id && find(id);
     const before = snap();
     if (picking) {
       const t = under(p, picking), who = picking;
@@ -334,8 +343,11 @@
       return;
     }
     if (h === 'connect') { const from = e.target.closest('[data-h]').dataset.from; closePop(); drag = { type: 'connect', from, p }; return; }
-    if (h) { const f1 = only(); drag = { type: h, f: f1, before, p, c: f1.kind === 'ann' ? G.ann[f1.o.id] : G.pos[f1.o.id] }; return; }
-    if (e.button === 1 || !f) { drag = e.shiftKey && e.button !== 1 ? { type: 'marquee', p } : { type: 'pan', cx: e.clientX, cy: e.clientY, vx: view.x, vy: view.y }; if (drag.type === 'pan') svg.classList.add('pan'); return; }
+    if (h) { const f1 = only(); drag = { type: h, f: f1, was: { ...f1.o }, before, p, c: f1.kind === 'ann' ? G.ann[f1.o.id] : G.pos[f1.o.id] }; return; }
+    // Inside a container, a click selects it. A drag moves the view, unless the container is already selected.
+    const inside = e.target.classList.contains('in') && e.button !== 1 ? id : null;
+    if (inside && (e.shiftKey || !sel.has(id))) f = null;
+    if (e.button === 1 || !f) { drag = e.shiftKey && e.button !== 1 ? { type: 'marquee', p } : { type: 'pan', inside, cx: e.clientX, cy: e.clientY, vx: view.x, vy: view.y }; if (drag.type === 'pan') svg.classList.add('pan'); return; }
     if (e.shiftKey) { if (sel.has(id)) sel.delete(id); else sel.add(id); draw(); showPane(); return; }
     if (!sel.has(id)) select([id], 'pick'); else if (sel.size === 1 && tab !== 'pick') { tab = 'pick'; showPane(); }
     const items = [], push = (o, kind, base) => { if (!items.some(i => i.o === o)) items.push({ o, kind, ...base }); };
@@ -350,7 +362,7 @@
       if (q.kind === 'mark') push(q.o, 'd', { x: q.o.dx || 0, y: q.o.dy || 0 });
       if (q.kind === 'box') {
         push(q.o, 'xy', { x: q.o.x, y: q.o.y });
-        const c = q.o; for (const n of doc.nodes) if (!n.on && n.x > c.x && n.x < c.x + c.w && n.y > c.y && n.y < c.y + c.h) push(n, 'xy', { x: n.x, y: n.y });
+        const c = q.o; for (const n of doc.nodes) if (inBox(n, c)) push(n, 'xy', { x: n.x, y: n.y });
         for (const t of doc.texts) { const b = G.texts[t.id], tx = b.x + b.w / 2, ty = b.y + b.h / 2; if (tx > c.x && tx < c.x + c.w && ty > c.y && ty < c.y + c.h) push(t, 'xy', { x: t.x, y: t.y }); }
       }
     }
@@ -372,7 +384,7 @@
     }
     const p = toDoc(e); let dx = p.x - (drag.p?.x || 0), dy = p.y - (drag.p?.y || 0);
     if (drag.type === 'pan') { view.x = drag.vx + e.clientX - drag.cx; view.y = drag.vy + e.clientY - drag.cy; draw(); return; }
-    if (['move', 'size', 'scale', 'bend', 'from', 'to'].includes(drag.type) && !drag.moved) { if (Math.hypot(dx, dy) * view.k < 4) return; drag.moved = true; }
+    if ((['move', 'size', 'scale', 'bend', 'from', 'to'].includes(drag.type) || drag.type.startsWith('box-')) && !drag.moved) { if (Math.hypot(dx, dy) * view.k < 4) return; drag.moved = true; }
     if (drag.type === 'move') {
       const lead = drag.items.find(i => i.kind === 'xy'); guides = '';
       if (lead) {
@@ -386,7 +398,14 @@
       }
       for (const i of drag.items) if (i.kind === 'xy') { i.o.x = i.x + dx; i.o.y = i.y + dy; } else { i.o.dx = i.x + dx; i.o.dy = i.y + dy; }
     }
-    if (drag.type === 'size') { const c = drag.f.o, small = drag.f.kind === 'text'; c.w = Math.max(small ? 40 : 80, Math.round((p.x - c.x) / 10) * 10); c.h = Math.max(small ? 20 : 60, Math.round((p.y - c.y) / 10) * 10); }
+    if (drag.type === 'size') { const c = drag.f.o; c.w = Math.max(40, Math.round((p.x - c.x) / 10) * 10); c.h = Math.max(20, Math.round((p.y - c.y) / 10) * 10); }
+    if (drag.type.startsWith('box-')) { // only the sides that were grabbed move
+      const c = drag.f.o, w = drag.was, k = drag.type.slice(4), s = v => Math.round(v / 10) * 10, right = w.x + w.w, foot = w.y + w.h;
+      if (k.includes('w')) { c.x = Math.min(s(w.x + dx), right - 80); c.w = right - c.x; }
+      if (k.includes('e')) c.w = Math.max(s(right + dx) - w.x, 80);
+      if (k.includes('n')) { c.y = Math.min(s(w.y + dy), foot - 60); c.h = foot - c.y; }
+      if (k.includes('s')) c.h = Math.max(s(foot + dy) - w.y, 60);
+    }
     if (drag.type === 'scale') { const small = drag.f.kind === 'ann', v = 2 * Math.max(Math.abs(p.x - drag.c.x), Math.abs(p.y - drag.c.y)) - 8; drag.f.o.size = Math.round(Math.max(small ? 16 : 28, Math.min(small ? 100 : 200, v)) / 2) * 2; }
     if (drag.type === 'bend') {
       const ed = drag.f.o, a = G.pos[ed.from], b = G.pos[ed.to], q = { ...p };
@@ -419,7 +438,7 @@
     }
     if (d.type === 'marquee' && d.r) { const r = d.r; select([...doc.nodes.filter(n => !n.on).filter(n => n.x > r.x && n.x < r.x + r.w && n.y > r.y && n.y < r.y + r.h), ...doc.containers.filter(c => c.x > r.x && c.y > r.y && c.x + c.w < r.x + r.w && c.y + c.h < r.y + r.h), ...doc.texts.filter(t => { const b = G.texts[t.id]; return b.x > r.x && b.y > r.y && b.x + b.w < r.x + r.w && b.y + b.h < r.y + r.h; })].map(x => x.id), 'pick'); }
     if (d.type === 'move' && !d.moved && sel.size === 1) tapped([...sel][0]);
-    if (d.type === 'pan' && Math.hypot(e.clientX - d.cx, e.clientY - d.cy) < 4) { replacing = null; select([]); }
+    if (d.type === 'pan' && Math.hypot(e.clientX - d.cx, e.clientY - d.cy) < 4) { replacing = null; select(d.inside ? [d.inside] : [], d.inside && 'pick'); if (d.inside) lastTap = { id: d.inside, t: performance.now() }; }
   }
   svg.addEventListener('pointerup', pointerDone); svg.addEventListener('pointercancel', pointerDone);
   svg.addEventListener('pointerleave', () => { if (hover && !drag) { hover = null; draw(); } });
@@ -609,7 +628,7 @@
       <h3>Carries</h3>${cargo.map(a => `<div class="part">${pic(V.icon(doc, a.icon))}<button type="button" data-go="${esc(a.id)}">${esc(V.nameOf(doc, a))}</button><button type="button" data-rm="${esc(a.id)}">Remove</button></div>`).join('')}<p class="soft">Drag an icon onto the arrow to show what is sent. Drag the middle dot to bend the arrow.</p>${swatches(o)}
       <div class="row">${o.bend ? '<button type="button" class="line" id="p-straight">Straighten</button>' : ''}<button type="button" class="line" id="p-del">Delete</button></div>`;
     }
-    if (kind === 'box') h += `<p class="sum">Container</p>${field('p-label', 'Label', o.label, 'text', 'maxlength="100"')}<label class="check" style="margin-top:12px"><input type="checkbox" id="p-dash" ${o.dash ? 'checked' : ''}>Dashed border</label><p class="soft">Moving a container moves everything inside it. Use containers for stages, for places, or for a problem and its solution.</p><div class="row"><button type="button" class="line" id="p-del">Delete</button></div>`;
+    if (kind === 'box') h += `<p class="sum">Container</p>${field('p-label', 'Label', o.label, 'text', 'maxlength="100"')}<label class="check" style="margin-top:12px"><input type="checkbox" id="p-dash" ${o.dash ? 'checked' : ''}>Dashed border</label><p class="soft">Drag any side or corner to resize it. Moving a container moves everything inside it. Use containers for stages, for places, or for a problem and its solution.</p><div class="row"><button type="button" class="line" id="p-del">Delete</button></div>`;
     if (kind === 'text') h += `<p class="sum">Text box</p>${field('p-words', 'Text', o.text, 'area', 'maxlength="2000"')}<label for="p-size">Text size</label><input id="p-size" type="range" min="10" max="60" step="1" value="${o.size}"><label for="p-align">Alignment</label><select id="p-align">${['left', 'center', 'right'].map(a => `<option value="${a}" ${o.align === a ? 'selected' : ''}>${a[0].toUpperCase() + a.slice(1)}</option>`).join('')}</select><label class="check" style="margin-top:12px"><input type="checkbox" id="p-bold" ${o.bold ? 'checked' : ''}>Bold</label><label class="check"><input type="checkbox" id="p-border" ${o.border ? 'checked' : ''}>Border</label>${swatches(o)}<p class="soft" style="margin-top:12px">Drag the corner dot to resize the box. Double-click it to type.</p><div class="row"><button type="button" class="line" id="p-copy">Duplicate</button><button type="button" class="line" id="p-del">Delete</button></div>`;
     if (kind === 'mark') h += `<p class="sum">Step ${doc.steps.indexOf(f.step) + 1}</p>${field('p-text', 'What happens in this step?', f.step.text, 'area')}<p class="soft">Drag the number to move it. Change the order in the write-up.</p><div class="row">${o.dx != null ? '<button type="button" class="line" id="p-reset">Reset position</button>' : ''}<button type="button" class="line" id="p-del">Remove number</button></div>`;
     pane.innerHTML = h;
