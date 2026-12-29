@@ -8,6 +8,8 @@ window.VAPOR = window.VAPOR || {};
   const ctx = document.createElement('canvas').getContext('2d');
   const measure = (s, size, bold) => { ctx.font = `${bold ? 'bold ' : ''}${size}px ${FONT}`; return ctx.measureText(s).width; };
   const inBox = (p, b, pad) => p.x > b.x - pad && p.x < b.x + b.w + pad && p.y > b.y - pad && p.y < b.y + b.h + pad;
+  const boxGap = (a, b) => Math.hypot(Math.max(0, a.x - b.x - b.w, b.x - a.x - a.w), Math.max(0, a.y - b.y - b.h, b.y - a.y - a.h));
+  const lineGap = (q, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.min(1, Math.max(0, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a.x + dx * t - q.x, a.y + dy * t - q.y); };
   const SLOTS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
   function placeAnnotations(G, n, p) {
@@ -97,20 +99,45 @@ window.VAPOR = window.VAPOR || {};
       });
     });
 
+    // A step number goes near the start of its arrow, far enough from every icon to read as part of the arrow.
+    const things = free.flatMap(n => G.boxes[n.id]);
+    const parts = pts => pts.slice(1).map((b, i) => [pts[i], b]);
+    const lines = d.edges.map(e => ({ id: e.id, gap: 18, parts: parts(G.edges[e.id].pts.filter((_, i, a) => i % 8 === 0 || i === a.length - 1)) }));
+    for (const c of d.containers) lines.push({ gap: 15, parts: parts([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]].map(([x, y]) => ({ x: c.x + c.w * x, y: c.y + c.h * y }))) });
+    const names = d.containers.filter(c => c.label).map(c => ({ x: c.x + 10, y: c.y + 6, w: measure(c.label, 14, true), h: 16 }));
+    function numberSpot(on) {
+      const g = G.edges[on], want = Math.min(64, g.len * .45), carried = [], others = [...names], spots = [];
+      for (const n of d.nodes) if (n.on) (n.on === on ? carried : others).push(...G.boxes[n.id]);
+      const placed = Object.values(G.marks).map(m => ({ x: m.x - 11, y: m.y - 8, w: 22, h: 16 }));
+      for (let at = Math.min(12, want); at <= Math.max(want, g.len * .6); at += 4) for (const k of [14, -14]) spots.push([Math.abs(at - want) + (k < 0 ? 24 : 0), at / g.len, k]); // 14 is the side that the carried icons are on
+      let best, low = Infinity;
+      for (const [start, t, k] of spots.sort((a, b) => a[0] - b[0])) {
+        if (start >= low) break;
+        const p = g.at(t), s = g.sideAt(t), q = { x: p.x + s.x * k, y: p.y + s.y * k }, me = { x: q.x - 11, y: q.y - 8, w: 22, h: 16 };
+        const near = (list, gap, cost) => { let m = gap; for (const b of list) m = Math.min(m, boxGap(me, b)); return cost * (gap - m); };
+        let cost = start + near(things, 28, 5) + near(carried, 6, 20) + near(others, 10, 12) + near(placed, 6, 30);
+        for (const l of lines) if (cost < low && l.id !== on) { let m = l.gap; for (const [a, b] of l.parts) m = Math.min(m, lineGap(q, a, b)); cost += 10 * (l.gap - m); }
+        if (cost < low) { low = cost; best = q; }
+      }
+      return best;
+    }
     d.steps.forEach((st, i) => {
       st.marks.forEach(m => {
-        let base;
+        let base, auto;
         if (G.edges[m.on]) {
+          // A number that somebody moved is measured from this fixed point near the start of the arrow.
           const g = G.edges[m.on], t = Math.min(.42, Math.max(.12, 20 / g.len)), p = g.at(t), s = g.sideAt(t);
           // The number sits on the same side as the icons on the arrow, unless they need the space.
           const spot = k => ({ x: p.x + s.x * k, y: p.y + s.y * k }), hits = q => d.nodes.filter(n => n.on === m.on).some(n => G.boxes[n.id].some(b => q.x + 11 > b.x && q.x - 11 < b.x + b.w && q.y + 8 > b.y && q.y - 8 < b.y + b.h));
           base = hits(spot(14)) && !hits(spot(-14)) ? spot(-14) : spot(14);
+          if (m.dx == null) auto = numberSpot(m.on);
         } else {
           const n = d.nodes.find(q => q.id === m.on), p = G.pos[m.on];
           const k = d.steps.slice(0, i).filter(q => q.marks.some(w => w.on === m.on)).length;
           base = { x: p.x - n.size / 2 - 13, y: p.y - n.size / 2 + 8 + k * 19 };
         }
-        G.marks[m.id] = { base, x: base.x + (m.dx || 0), y: base.y + (m.dy || 0) };
+        G.marks[m.id] = auto || { x: base.x + (m.dx || 0), y: base.y + (m.dy || 0) };
+        G.marks[m.id].base = base;
       });
     });
 

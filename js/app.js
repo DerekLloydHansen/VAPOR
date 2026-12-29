@@ -406,7 +406,7 @@
       }
       if (q.kind === 'ann') { const g = G.ann[s], c = G.pos[q.host.id]; push(q.o, 'd', { x: g.x - c.x, y: g.y - c.y }); }
       if (q.kind === 'text') push(q.o, 'xy', { x: q.o.x, y: q.o.y });
-      if (q.kind === 'mark') push(q.o, 'd', { x: q.o.dx || 0, y: q.o.dy || 0 });
+      if (q.kind === 'mark') { const g = G.marks[s]; push(q.o, 'd', { x: g.x - g.base.x, y: g.y - g.base.y }); }
       if (q.kind === 'box') {
         push(q.o, 'xy', { x: q.o.x, y: q.o.y });
         const c = q.o; for (const n of doc.nodes) if (inBox(n, c)) push(n, 'xy', { x: n.x, y: n.y });
