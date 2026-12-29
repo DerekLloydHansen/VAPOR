@@ -623,7 +623,7 @@
   function openDialog(err = '') {
     saveNow();
     const list = V.store.get('index', []).filter(x => x.id !== doc.id);
-    dialog('Open a diagram', `<div class="drop" id="d-drop"><p>Drop a VAPOR file, PNG or SVG here.</p><button type="button" class="line" id="d-pick">Choose a file</button></div>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
+    dialog('Open a diagram', `<div class="drop" id="d-drop"><p>Drop a VAPOR file, PNG, SVG or PDF here.</p><button type="button" class="line" id="d-pick">Choose a file</button></div>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
       ${list.length ? `<h3>Saved in this browser</h3><div class="docs">${list.map((x, i) => `<div><button type="button" data-doc="${i}">${esc(x.title || 'Untitled diagram')}<small>${esc(when(x.modified))}</small></button><button type="button" data-del="${i}" aria-label="Delete ${esc(x.title || 'untitled diagram')}">Delete</button></div>`).join('')}</div>` : ''}
       <h3>Examples</h3><div class="docs">${V.EXAMPLES.map(([n], i) => `<div><button type="button" data-ex="${i}">${esc(n)}</button></div>`).join('')}</div>`);
     dropZone($('d-drop'), fs => openFile(fs[0]));
@@ -648,21 +648,29 @@
     } catch (e) { openDialog(e.message); }
   }
 
-  let choice = { kind: 'png', writeup: true };
+  let choice = 'full';
   function exportDialog() {
     saveNow();
     const need = V.check(doc).filter(x => x.level === 'need').length;
     dialog('Export', `${need ? `<p>There ${need === 1 ? 'is 1 thing' : `are ${need} things`} to fix in Feedback. You can still export.</p>` : ''}
-      <div class="cia"><label><input type="radio" name="w" id="x-full" ${choice.writeup ? 'checked' : ''}>Diagram and write-up</label><label><input type="radio" name="w" id="x-only" ${choice.writeup ? '' : 'checked'}>Diagram only</label></div>
-      <div class="preview"><img id="x-img" alt="Preview of the export"></div>
-      <div class="row"><button type="button" class="primary" id="x-png">Export PNG</button><button type="button" class="line" id="x-svg">Export SVG</button></div><p class="err" id="x-err" role="alert"></p>
+      <div class="cia" role="radiogroup" aria-label="What to export">${[['full', 'Image with write-up'], ['only', 'Image of the diagram only'], ['pdf', 'PDF page (portrait)']].map(([k, t]) => `<label><input type="radio" name="w" value="${k}" ${choice === k ? 'checked' : ''}>${t}</label>`).join('')}</div>
+      <div class="preview" id="x-view"></div>
+      <div class="row"><button type="button" class="primary" id="x-pdf">Export PDF</button><button type="button" class="primary" id="x-png">Export PNG</button><button type="button" class="line" id="x-svg">Export SVG</button></div><p class="err" id="x-err" role="alert"></p>
       <p><b>Diagram ID ${doc.id}</b></p><p class="soft">Each export includes this ID and the diagram itself, so you can open it here again and keep working.</p>
       <h3>Reuse this diagram</h3><p class="soft">A starter file opens as a new diagram for everyone who uses it.</p><div class="row"><button type="button" class="line" id="x-start">Save as starter file</button><button type="button" class="line" id="x-dup">Duplicate this diagram</button></div>`);
-    const show = () => { choice.writeup = $('x-full').checked; $('x-img').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(V.page(doc, choice).svg); };
-    $('x-full').onchange = $('x-only').onchange = show; show();
+    const parts = () => ({ writeup: choice !== 'only' });
+    const show = () => {
+      const pdf = choice === 'pdf', list = pdf ? V.portrait(doc) : [V.page(doc, parts()).svg];
+      $('x-view').innerHTML = list.map((_, i) => `<img alt="Preview of the export${list.length > 1 ? `, page ${i + 1} of ${list.length}` : ''}">`).join('');
+      $('x-view').classList.toggle('pages', pdf); $('x-view').scrollTop = 0;
+      $('x-view').querySelectorAll('img').forEach((el, i) => { el.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(list[i]); });
+      $('x-pdf').hidden = !pdf; $('x-png').hidden = $('x-svg').hidden = pdf;
+    };
+    body.querySelectorAll('[name=w]').forEach(r => { r.onchange = () => { choice = r.value; show(); }; }); show();
     const run = fn => async () => { $('x-err').textContent = ''; try { await fn(); } catch (e) { $('x-err').textContent = e?.message || 'The file was not saved.'; } };
-    $('x-png').onclick = run(async () => V.save(V.fileName(doc) + '.png', await V.toPNG(doc, choice)));
-    $('x-svg').onclick = run(() => V.save(V.fileName(doc) + '.svg', V.toSVG(doc, choice), 'image/svg+xml'));
+    $('x-png').onclick = run(async () => V.save(V.fileName(doc) + '.png', await V.toPNG(doc, parts())));
+    $('x-pdf').onclick = run(async () => V.save(V.fileName(doc) + '.pdf', await V.toPDF(doc)));
+    $('x-svg').onclick = run(() => V.save(V.fileName(doc) + '.svg', V.toSVG(doc, parts()), 'image/svg+xml'));
     $('x-start').onclick = run(() => V.save(V.fileName(doc) + '-starter.vapor.json', V.toFile({ ...doc, starter: true }), 'application/json'));
     $('x-dup').onclick = () => { const d = JSON.parse(snap()); Object.assign(d, { parent: d.id, id: V.newDiagramId(), edits: 0, created: new Date().toISOString(), title: d.title ? d.title + ' (copy)' : '' }); load(d); dlg.close(); hint('This is a new diagram. The original is still under Open.'); };
   }

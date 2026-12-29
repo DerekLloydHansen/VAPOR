@@ -208,23 +208,24 @@ window.VAPOR = window.VAPOR || {};
     return o;
   };
 
-  function wrap(text, size, width, bold) {
+  function wrap(text, size, width, bold, wide = measure) {
     const out = [];
     for (const para of String(text).split('\n')) {
       let line = '';
       for (let w of para.split(/\s+/)) {
-        while (measure(w, size, bold) > width && w.length > 1) { // break a word that is wider than the column
-          let k = w.length; while (k > 1 && measure(w.slice(0, k), size, bold) > width) k--;
+        while (wide(w, size, bold) > width && w.length > 1) { // break a word that is wider than the column
+          let k = w.length; while (k > 1 && wide(w.slice(0, k), size, bold) > width) k--;
           if (line) { out.push(line); line = ''; }
           out.push(w.slice(0, k)); w = w.slice(k);
         }
         const next = line ? line + ' ' + w : w;
-        if (measure(next, size, bold) > width) { out.push(line); line = w; } else line = next;
+        if (wide(next, size, bold) > width) { out.push(line); line = w; } else line = next;
       }
       out.push(line);
     }
     return out;
   }
+  V.wrap = wrap;
 
   V.stamp = d => { const t = new Date(d.modified), z = n => String(n).padStart(2, '0'); return `VAPOR diagram ${d.id}   ${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())} ${z(t.getHours())}:${z(t.getMinutes())}`; };
 

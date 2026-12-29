@@ -92,6 +92,8 @@ dialog::backdrop{background:#0007}
 .close{float:right;margin:-6px -8px 0 8px}
 .preview{border:1px solid var(--line);background:#fff;max-height:300px;overflow:auto;margin:10px 0}
 .preview img{display:block;width:100%}
+.preview.pages{max-height:420px;background:var(--rail);padding:12px;display:grid;gap:12px;justify-items:center}
+.preview.pages img{width:min(100%,460px);box-shadow:0 1px 6px #0004}
 .docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:8px 0 4px}
 .docs>div{border:1px solid var(--line);border-radius:8px;padding:6px;display:flex;align-items:start}
 .docs button:first-child{flex:1;text-align:left;line-height:1.3}

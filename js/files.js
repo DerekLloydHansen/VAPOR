@@ -5,6 +5,7 @@ window.VAPOR = window.VAPOR || {};
   const b64 = s => { let o = ''; for (const b of enc.encode(s)) o += String.fromCharCode(b); return btoa(o); };
   const unb64 = s => dec.decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
   const pack = d => JSON.stringify({ seal: V.seal(d), diagram: d });
+  V.packed = d => b64(pack(d));
   const MAX = 30e6;
 
   const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
@@ -51,6 +52,10 @@ window.VAPOR = window.VAPOR || {};
       const t = readPngText(u);
       if (!t) throw new Error('This image has no VAPOR data. It may be a screenshot, or another program may have saved it again.');
       text = unb64(t);
+    } else if (u[0] === 0x25 && u[1] === 0x50 && u[2] === 0x44 && u[3] === 0x46) {
+      const m = dec.decode(u).match(/vapor-diagram:([A-Za-z0-9+/=]+);/);
+      if (!m) throw new Error('This PDF has no VAPOR data. Another program may have made it or saved it again.');
+      text = unb64(m[1]);
     } else {
       text = dec.decode(u);
       if (/^\s*(<\?xml[^>]*>\s*)?<svg/i.test(text)) {
