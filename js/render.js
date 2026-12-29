@@ -10,10 +10,25 @@ window.VAPOR = window.VAPOR || {};
   const inBox = (p, b, pad) => p.x > b.x - pad && p.x < b.x + b.w + pad && p.y > b.y - pad && p.y < b.y + b.h + pad;
   const boxGap = (a, b) => Math.hypot(Math.max(0, a.x - b.x - b.w, b.x - a.x - a.w), Math.max(0, a.y - b.y - b.h, b.y - a.y - a.h));
   const lineGap = (q, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.min(1, Math.max(0, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a.x + dx * t - q.x, a.y + dy * t - q.y); };
+  const span = (a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) });
+  // The distance between a box and a piece of line, 0 when they touch.
+  function segGap(b, p, q) {
+    if (boxGap(b, span(p, q)) > 60) return 60;
+    let t0 = 0, t1 = 1; const dx = q.x - p.x, dy = q.y - p.y;
+    for (const [v, lo, hi, s] of [[dx, b.x, b.x + b.w, p.x], [dy, b.y, b.y + b.h, p.y]]) {
+      if (!v) { if (s < lo || s > hi) t1 = -1; continue; }
+      const u = (lo - s) / v, w = (hi - s) / v; t0 = Math.max(t0, Math.min(u, w)); t1 = Math.min(t1, Math.max(u, w));
+    }
+    if (t0 <= t1) return 0;
+    let m = Math.min(boxGap(b, { ...p, w: 0, h: 0 }), boxGap(b, { ...q, w: 0, h: 0 }));
+    for (const x of [b.x, b.x + b.w]) for (const y of [b.y, b.y + b.h]) m = Math.min(m, lineGap({ x, y }, p, q));
+    return m;
+  }
+  const nearest = (g, p) => { let best = 0, m = Infinity; for (let i = 1; i < 40; i++) { const q = g.at(i / 40), v = Math.hypot(q.x - p.x, q.y - p.y); if (v < m) { m = v; best = i / 40; } } return best; };
   const SLOTS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
-  function placeAnnotations(G, n, p) {
-    const boxes = [{ x: p.x - n.size / 2, y: p.y - n.size / 2, w: n.size, h: n.size }];
+  function placeAnnotations(G, n, p, boxes = []) {
+    boxes.push({ x: p.x - n.size / 2, y: p.y - n.size / 2, w: n.size, h: n.size });
     if (n.label) { const w = measure(n.label, 13) + 4; boxes.push({ x: p.x - w / 2, y: p.y + n.size / 2 + 2, w, h: 17 }); }
     let rowX = n.size / 2 + 2;
     n.ann.forEach((a, i) => {
@@ -83,97 +98,144 @@ window.VAPOR = window.VAPOR || {};
       });
     }
 
-    // Icons on an arrow normally sit in a level row beside its middle. On a sloped or upright arrow a row would take
-    // some of them far from the line, so there they follow the line instead, each one right next to it.
-    const ground = free.flatMap(n => G.boxes[n.id]);
-    d.edges.forEach(e => {
-      const g = G.edges[e.id], cargo = d.nodes.filter(n => n.on === e.id); if (!cargo.length) return;
-      const right = n => n.ann.reduce((s, a) => s + (a.dx == null ? a.size + 2 : 0), 0);
-      const width = cargo.reduce((s, n) => s + n.size + right(n) + 8, -8);
-      const tall = Math.max(0, ...cargo.map(n => n.size)), c = g.at(.5), s = g.sideAt(.5);
-      const dist = Math.abs(s.x) * width / 2 + Math.abs(s.y) * tall / 2 + 9;
-      let x = c.x + s.x * dist - width / 2;
-      const row = new Map();
-      cargo.forEach(n => { row.set(n, { x: x + n.size / 2, y: c.y + s.y * dist }); x += n.size + right(n) + 8; });
-
-      const loose = cargo.filter(n => n.dx == null), hand = cargo.filter(n => n.dx != null);
-      const box = (n, p) => ({ x: p.x - n.size / 2, y: p.y - n.size / 2, w: n.size + right(n), h: n.size });
-      const solid = [...ground, ...hand.map(n => box(n, { x: c.x + n.dx, y: c.y + n.dy }))];
-      const cost = at => {
-        let far = 0, hits = 0;
-        for (const n of loose) { const b = box(n, at.get(n)); let m = Infinity; for (const p of g.pts) m = Math.min(m, boxGap(b, { ...p, w: 0, h: 0 })); far = Math.max(far, m); hits += solid.filter(q => !boxGap(b, q)).length; }
-        return Math.max(0, far - 24) + hits * 60;
-      };
-      // Puts each icon next to the line, going along it from "mid", which is a distance from its start.
-      const along = (mid, flip) => {
-        const a = g.pts[0], z = g.pts.at(-1), back = Math.abs(z.x - a.x) > g.len * .2 ? z.x < a.x : z.y < a.y;
-        const run = from => {
-          const at = new Map(), last = [null, null]; let t = [from, from];
-          loose.forEach((n, i) => {
-            const k = flip && i % 2 ? 1 : 0, w = n.size + right(n);
-            for (;; t[k] += 3) {
-              const u = Math.min(1, Math.max(0, (back ? g.len - t[k] : t[k]) / g.len)), p = g.at(u), q = g.sideAt(u), m = (Math.abs(q.x) * w / 2 + Math.abs(q.y) * n.size / 2 + 9) * (k ? -1 : 1);
-              const o = { x: p.x + q.x * m - right(n) / 2, y: p.y + q.y * m }, b = box(n, o);
-              if (!last[k] || boxGap(b, last[k]) >= 7 || t[k] > g.len) { last[k] = b; at.set(n, o); break; }
-            }
-          });
-          return { at, end: Math.max(...t) };
-        };
-        const first = run(0), start = (back ? g.len - mid : mid) - first.end / 2;
-        return start < 0 || start + first.end > g.len ? null : run(start).at;
-      };
-      let best = row, low = loose.length ? cost(row) : 0;
-      if (low) for (const flip of loose.length > 1 ? [false, true] : [false]) for (const off of [0, 30, -30, 60, -60, 90, -90]) {
-        const at = along(g.len / 2 + off, flip); if (!at) continue;
-        const v = cost(at) + Math.abs(off) * .05 + (flip ? 12 : 0); if (v < low - 1) { low = v; best = at; }
-      }
-      cargo.forEach(n => placeAnnotations(G, n, n.dx == null ? best.get(n) : { x: c.x + n.dx, y: c.y + n.dy }));
-    });
-
-    // A step number goes near the start of its arrow, far enough from every icon to read as part of the arrow.
-    const things = free.flatMap(n => G.boxes[n.id]);
-    const parts = pts => pts.slice(1).map((b, i) => [pts[i], b]);
-    const lines = d.edges.map(e => ({ id: e.id, gap: 18, parts: parts(G.edges[e.id].pts.filter((_, i, a) => i % 8 === 0 || i === a.length - 1)) }));
-    for (const c of d.containers) lines.push({ gap: 15, parts: parts([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]].map(([x, y]) => ({ x: c.x + c.w * x, y: c.y + c.h * y }))) });
-    const names = d.containers.filter(c => c.label).map(c => ({ x: c.x + 10, y: c.y + 6, w: measure(c.label, 14, true), h: 16 }));
-    function numberSpot(on) {
-      const g = G.edges[on], want = Math.min(64, g.len * .45), carried = [], others = [...names], spots = [];
-      for (const n of d.nodes) if (n.on) (n.on === on ? carried : others).push(...G.boxes[n.id]);
-      const placed = Object.values(G.marks).map(m => ({ x: m.x - 11, y: m.y - 8, w: 22, h: 16 }));
-      for (let at = Math.min(12, want); at <= Math.max(want, g.len * .6); at += 4) for (const k of [14, -14]) spots.push([Math.abs(at - want) + (k < 0 ? 24 : 0), at / g.len, k]); // 14 is the side that the carried icons are on
-      let best, low = Infinity;
-      for (const [start, t, k] of spots.sort((a, b) => a[0] - b[0])) {
-        if (start >= low) break;
-        const p = g.at(t), s = g.sideAt(t), q = { x: p.x + s.x * k, y: p.y + s.y * k }, me = { x: q.x - 11, y: q.y - 8, w: 22, h: 16 };
-        const near = (list, gap, cost) => { let m = gap; for (const b of list) m = Math.min(m, boxGap(me, b)); return cost * (gap - m); };
-        let cost = start + near(things, 28, 5) + near(carried, 6, 20) + near(others, 10, 12) + near(placed, 6, 30);
-        for (const l of lines) if (cost < low && l.id !== on) { let m = l.gap; for (const [a, b] of l.parts) m = Math.min(m, lineGap(q, a, b)); cost += 10 * (l.gap - m); }
-        if (cost < low) { low = cost; best = q; }
-      }
-      return best;
-    }
-    d.steps.forEach((st, i) => {
-      st.marks.forEach(m => {
-        let base, auto;
-        if (G.edges[m.on]) {
-          // A number that somebody moved is measured from this fixed point near the start of the arrow.
-          const g = G.edges[m.on], t = Math.min(.42, Math.max(.12, 20 / g.len)), p = g.at(t), s = g.sideAt(t);
-          // The number sits on the same side as the icons on the arrow, unless they need the space.
-          const spot = k => ({ x: p.x + s.x * k, y: p.y + s.y * k }), hits = q => d.nodes.filter(n => n.on === m.on).some(n => G.boxes[n.id].some(b => q.x + 11 > b.x && q.x - 11 < b.x + b.w && q.y + 8 > b.y && q.y - 8 < b.y + b.h));
-          base = hits(spot(14)) && !hits(spot(-14)) ? spot(-14) : spot(14);
-          if (m.dx == null) auto = numberSpot(m.on);
-        } else {
-          const n = d.nodes.find(q => q.id === m.on), p = G.pos[m.on];
-          const k = d.steps.slice(0, i).filter(q => q.marks.some(w => w.on === m.on)).length;
-          base = { x: p.x - n.size / 2 - 13, y: p.y - n.size / 2 + 8 + k * 19 };
-        }
-        G.marks[m.id] = auto || { x: base.x + (m.dx || 0), y: base.y + (m.dy || 0) };
-        G.marks[m.id].base = base;
-      });
-    });
-
     // A text box is at least as tall as its text.
     d.texts.forEach(t => { const lines = wrap(t.text, t.size, t.w - 12, t.bold); G.texts[t.id] = { x: t.x, y: t.y, w: t.w, h: Math.max(t.h, Math.ceil(lines.length * t.size * 1.3 + 12)), lines }; });
+
+    // ---------- What an arrow carries: its icons and its step number ----------
+    // They stay together, close to their own arrow and near its middle. They slide towards one end, or change sides,
+    // when that takes them away from another arrow or object that they could seem to belong to.
+    // Anything that somebody moved by hand (it has a dx) stays where it was put.
+    const beside = n => n.ann.reduce((s, a) => s + (a.dx == null ? a.size + 2 : 0), 0); // the row of annotations to its right
+    const reach = n => { const h = n.size / 2, w = n.label ? measure(n.label, 13) / 2 + 2 : 0; return { l: Math.max(h, w), r: Math.max(h + beside(n), w), t: h, b: h + (n.label ? 19 : 0) }; };
+    const ofBox = (o, p) => ({ x: p.x - o.l, y: p.y - o.t, w: o.l + o.r, h: o.t + o.b });
+    const markBox = (p, w = 11) => ({ x: p.x - w, y: p.y - 8, w: 2 * w, h: 16 });
+    const parts = pts => pts.slice(1).map((b, i) => [pts[i], b]);
+    const loads = new Map(d.edges.map(e => [e.id, { e, g: G.edges[e.id], icons: [], fixed: [], marks: [], boxes: [], parts: parts(G.edges[e.id].pts.filter((_, i, a) => i % 10 === 0 || i === a.length - 1)) }]));
+    for (const n of d.nodes) if (n.on) {
+      const l = loads.get(n.on); if (!l) continue;
+      if (n.dx == null) l.icons.push({ n, o: reach(n) });
+      else { const c = l.g.at(.5), p = { x: c.x + n.dx, y: c.y + n.dy }; placeAnnotations(G, n, p); l.fixed.push(ofBox(reach(n), p)); }
+    }
+    const onThing = new Map();
+    d.steps.forEach((st, i) => st.marks.forEach(m => {
+      const l = loads.get(m.on);
+      if (l) {
+        const base = markAnchor(l);
+        if (m.dx == null) l.marks.push({ m, base, w: i > 8 ? 15 : 11 });
+        else { G.marks[m.id] = { base, x: base.x + m.dx, y: base.y + m.dy }; l.fixed.push(markBox(G.marks[m.id])); }
+        return;
+      }
+      const n = d.nodes.find(q => q.id === m.on), p = G.pos[m.on]; if (!p) return;
+      const k = d.steps.slice(0, i).filter(q => q.marks.some(w => w.on === m.on)).length;
+      const base = { x: p.x - n.size / 2 - 13, y: p.y - n.size / 2 + 8 + k * 19 };
+      G.marks[m.id] = { base, x: base.x + (m.dx || 0), y: base.y + (m.dy || 0) };
+      if (m.dx == null) { if (!onThing.has(n)) onThing.set(n, []); onThing.get(n).push(G.marks[m.id]); }
+    }));
+    // A number on an object goes to its upper left, or to another corner if an arrow or something else is in the way.
+    for (const [n, list] of onThing) {
+      const p = G.pos[n.id], h = n.size / 2, side = h + 13, up = -h + 8, low = h - 8 - (list.length - 1) * 19, first = list[0];
+      const things = free.flatMap(q => G.boxes[q.id]), lines = [...loads.values()].flatMap(l => l.parts).filter(([a, b]) => boxGap(span(a, b), { x: p.x - side - 20, y: p.y - side - 20, w: 2 * side + 40, h: 2 * side + 40 }) === 0);
+      let best = 0, least = Infinity, spots = [[first.x, first.y], [p.x + side, p.y + up], [p.x - side, p.y + low], [p.x + side, p.y + low], [p.x, p.y - h - 12 - (list.length - 1) * 19]];
+      spots.forEach(([x, y], i) => {
+        const b = { x: x - 11, y: y - 8, w: 22, h: 16 + (list.length - 1) * 19 }; let v = i * 4, m = 6;
+        for (const q of things) if (!boxGap(b, q)) v += 60;
+        for (const [a, z] of lines) m = Math.min(m, segGap(b, a, z)); v += (6 - m) * 6 + (m ? 0 : 40);
+        if (v < least) { least = v; best = i; }
+      });
+      list.forEach((q, i) => { q.x = spots[best][0]; q.y = spots[best][1] + i * 19; });
+    }
+
+    // A number that somebody moved is measured from this point near the start of the arrow. Saved diagrams depend on it, so it must not change.
+    function markAnchor({ e, g }) {
+      const cargo = d.nodes.filter(n => n.on === e.id), width = cargo.reduce((s, n) => s + n.size + beside(n) + 8, -8), c = g.at(.5), s = g.sideAt(.5);
+      const dist = Math.abs(s.x) * width / 2 + Math.abs(s.y) * Math.max(0, ...cargo.map(n => n.size)) / 2 + 9, boxes = [];
+      let x = c.x + s.x * dist - width / 2;
+      for (const n of cargo) { const p = n.dx == null ? { x: x + n.size / 2, y: c.y + s.y * dist } : { x: c.x + n.dx, y: c.y + n.dy }; x += n.size + beside(n) + 8; placeAnnotations({ pos: {}, boxes: { [n.id]: 0 }, ann: {} }, n, p, boxes); }
+      const t = Math.min(.42, Math.max(.12, 20 / g.len)), p = g.at(t), q = g.sideAt(t), spot = k => ({ x: p.x + q.x * k, y: p.y + q.y * k });
+      const hits = q => boxes.some(b => q.x + 11 > b.x && q.x - 11 < b.x + b.w && q.y + 8 > b.y && q.y - 8 < b.y + b.h);
+      return hits(spot(14)) && !hits(spot(-14)) ? spot(-14) : spot(14);
+    }
+
+    const objects = [...free.flatMap(n => G.boxes[n.id])], writing = [...Object.values(G.texts), ...d.containers.filter(c => c.label).map(c => ({ x: c.x + 10, y: c.y + 6, w: measure(c.label, 14, true), h: 16 })), ...d.steps.flatMap(s => s.marks).filter(m => !loads.has(m.on) && G.marks[m.id]).map(m => markBox(G.marks[m.id]))];
+    const frames = d.containers.flatMap(c => parts([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]].map(([x, y]) => ({ x: c.x + c.w * x, y: c.y + c.h * y }))));
+
+    function settle(l) {
+      const { g, icons } = l, len = g.len, mid = g.at(.5), F = 170;
+      if (!icons.length && !l.marks.length) return;
+      // Only what is near this arrow matters.
+      const xs = g.pts.map(p => p.x), ys = g.pts.map(p => p.y), area = { x: Math.min(...xs) - F, y: Math.min(...ys) - F }; area.w = Math.max(...xs) + F - area.x; area.h = Math.max(...ys) + F - area.y;
+      const close = b => !boxGap(area, b), others = [...loads.values()].filter(o => o !== l);
+      const lines = others.flatMap(o => o.parts).filter(([a, b]) => close(span(a, b))), solid = objects.filter(close), text = writing.filter(close), rim = frames.filter(([a, b]) => close(span(a, b)));
+      const strange = others.flatMap(o => [...o.boxes, ...o.fixed]).filter(close);
+      const short = (gap, want) => Math.max(0, want - gap);
+      // How bad it is to have something at b. "stop" is the most that is still worth counting.
+      const badness = (b, stop) => {
+        let v = 0, m = 26; for (const q of solid) m = Math.min(m, boxGap(b, q)); v += short(m, 26) * 2 + (m ? 0 : 150);
+        m = 30; for (const q of strange) m = Math.min(m, boxGap(b, q)); v += short(m, 30) * 1.5 + (m ? 0 : 150);
+        m = 8; for (const q of text) m = Math.min(m, boxGap(b, q)); v += short(m, 8) * 6 + (m ? 0 : 60);
+        m = 8; for (const [p, q] of rim) m = Math.min(m, segGap(b, p, q)); v += short(m, 8) * 3;
+        if (v < stop) { m = 44; for (const [p, q] of lines) { m = Math.min(m, segGap(b, p, q)); if (!m) break; } v += short(m, 44) * 1.5 + (m ? 0 : 120); }
+        return v;
+      };
+      // The spot for a box beside the line at distance u from its start. k is 1 for the usual side and -1 for the other one.
+      const next = (o, u, k, gap) => {
+        const t = Math.min(1, Math.max(0, u / len)), p = g.at(t), q = g.sideAt(t), W = (o.l + o.r) / 2, H = (o.t + o.b) / 2, far = (Math.abs(q.x) * W + Math.abs(q.y) * H + gap) * k;
+        return { x: p.x + q.x * far - (o.r - o.l) / 2, y: p.y + q.y * far - (o.b - o.t) / 2 };
+      };
+      const a = g.pts[0], z = g.pts.at(-1), back = Math.abs(z.x - a.x) > len * .2 ? z.x < a.x : z.y < a.y;
+      const sum = f => icons.reduce((s, c) => s + f(c.o), 0), top = f => Math.max(0, ...icons.map(c => f(c.o)));
+      const whole = icons.length && { l: 0, r: sum(o => o.l + o.r) + 8 * (icons.length - 1), t: top(o => o.t), b: top(o => o.b) };
+      whole && (whole.l = whole.r = whole.r / 2);
+      const row = (u, k) => { const c = next(whole, u, k, 9); let x = c.x - whole.l; return icons.map(({ o }) => { const p = { x: x + o.l, y: c.y }; x += o.l + o.r + 8; return p; }); };
+      const along = (u, k, both) => {
+        const run = from => {
+          const last = [], t = [from, from];
+          const at = icons.map(({ o }, i) => { const s = both && i % 2 ? 1 : 0; for (;; t[s] += 3) { const p = next(o, back ? len - t[s] : t[s], s ? -k : k, 9), b = ofBox(o, p); if (!last[s] || boxGap(b, last[s]) >= 7 || t[s] > len) { last[s] = b; return p; } } });
+          return { at, end: Math.max(...t) };
+        };
+        const first = run(0).end, start = (back ? len - u : u) - first / 2;
+        return start < 0 || start + first > len ? null : run(start).at;
+      };
+      const M = l.marks.reduce((s, m) => s + m.w, 0), num = l.marks.length && { l: M, r: M, t: 8, b: 8 };
+      const offs = [0]; for (let o = 12; o < len * .42; o += 12) offs.push(o, -o);
+      const plans = [];
+      for (const o of offs) for (const k of [1, -1]) {
+        const start = Math.abs(o) * .22 + (k < 0 ? 16 : 0);
+        if (!icons.length) plans.push([start, o, k, 0]);
+        else { plans.push([start, o, k, 1]); if (Math.abs(g.sideAt(.5).x) > .12 || g.kind !== 'line') { plans.push([start + 1, o, k, 2]); if (icons.length > 1) plans.push([start + 45, o, k, 3]); } }
+      }
+      let best = null, low = Infinity;
+      for (const [start, o, k, how] of plans.sort((p, q) => p[0] - q[0])) {
+        if (start >= low) break;
+        const u = len / 2 + o, at = how === 0 ? [] : how === 1 ? row(u, k) : along(u, k, how === 3); if (!at) continue;
+        const boxes = at.map((p, i) => ofBox(icons[i].o, p)); let v = start;
+        if (how === 1) { let far = 0; for (const b of boxes) { let m = 99; for (const [p, q] of l.parts) m = Math.min(m, segGap(b, p, q)); far = Math.max(far, m); if (!m) v += 60; } v += short(-far, -16) * 2; }
+        for (const b of [...boxes]) { for (const f of l.fixed) if (!boxGap(b, f)) v += 120; if (v < low) v += badness(b, low); }
+        if (v >= low) continue;
+        if (!num) { low = v; best = { at }; continue; }
+        // The number goes right beside the icons, on the side where the arrow starts if it can, or across the line from them.
+        const own = [...boxes, ...l.fixed], spots = [];
+        if (!own.length) spots.push([0, u, k]);
+        else {
+          const hub = own.map(b => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 })).reduce((s, p) => ({ x: s.x + p.x / own.length, y: s.y + p.y / own.length }), { x: 0, y: 0 });
+          const from = boxes.length ? u : l.parts.length && nearest(g, hub) * len;
+          for (const dir of [-1, 1]) for (const side of [k, -k]) for (let t = from; t > 8 && t < len - 8; t += dir * 4) if (own.every(b => boxGap(ofBox(num, next(num, t, side, 5)), b) >= 5)) { spots.push([(dir > 0 ? 4 : 0) + (side === k ? 0 : 14), t, side]); break; }
+        }
+        for (const [extra, t, side] of spots) {
+          const p = next(num, t, side, 5), b = ofBox(num, p), gap = own.length ? Math.min(...own.map(q => boxGap(b, q))) : 0, w = v + extra + Math.max(0, gap - 8) + (own.length ? Math.abs((t + u) / 2 - len / 2) * .12 : 0);
+          if (w >= low) continue;
+          const c = w + badness(b, low); if (c < low) { low = c; best = { at, number: p }; }
+        }
+        if (!spots.length && v + 200 < low) { low = v + 200; best = { at, number: next(num, 14, -k, 5) }; }
+      }
+      best ||= { at: icons.length ? row(len / 2, 1) : [], number: num && next(num, len / 2, -1, 5) };
+      icons.forEach((c, i) => placeAnnotations(G, c.n, best.at[i]));
+      l.boxes = icons.map((c, i) => ofBox(c.o, best.at[i]));
+      if (num) { let x = best.number.x - M; for (const m of l.marks) { G.marks[m.m.id] = { x: x + m.w, y: best.number.y, base: m.base }; x += 2 * m.w; } l.boxes.push(ofBox(num, best.number)); }
+    }
+    // The first time round, the later arrows have nothing on them yet, so everything is placed twice.
+    if (d.edges.length > 1) for (const l of loads.values()) settle(l);
+    for (const l of loads.values()) settle(l);
 
     const all = [...Object.values(G.texts), ...Object.values(G.boxes).flat(), ...d.containers, ...Object.values(G.marks).map(m => ({ x: m.x - 12, y: m.y - 10, w: 24, h: 20 })), ...Object.values(G.edges).flatMap(g => g.pts.map(p => ({ x: p.x, y: p.y, w: 0, h: 0 })))];
     if (all.length) {
