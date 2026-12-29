@@ -648,29 +648,34 @@
     } catch (e) { openDialog(e.message); }
   }
 
-  let choice = 'full';
+  let choice = 'pdf', withText = true;
   function exportDialog() {
     saveNow();
     const need = V.check(doc).filter(x => x.level === 'need').length;
     dialog('Export', `${need ? `<p>There ${need === 1 ? 'is 1 thing' : `are ${need} things`} to fix in Feedback. You can still export.</p>` : ''}
-      <div class="cia" role="radiogroup" aria-label="What to export">${[['full', 'Image with write-up'], ['only', 'Image of the diagram only'], ['pdf', 'PDF page (portrait)']].map(([k, t]) => `<label><input type="radio" name="w" value="${k}" ${choice === k ? 'checked' : ''}>${t}</label>`).join('')}</div>
+      <div class="cia" role="radiogroup" aria-label="File type">${[['pdf', 'PDF page (portrait)'], ['png', 'PNG image'], ['svg', 'SVG image']].map(([k, t]) => `<label><input type="radio" name="w" value="${k}" ${choice === k ? 'checked' : ''}>${t}</label>`).join('')}</div>
+      <label class="check" id="x-row"><input type="checkbox" id="x-text" ${withText ? 'checked' : ''}>Include the write-up</label>
       <div class="preview" id="x-view"></div>
-      <div class="row"><button type="button" class="primary" id="x-pdf">Export PDF</button><button type="button" class="primary" id="x-png">Export PNG</button><button type="button" class="line" id="x-svg">Export SVG</button></div><p class="err" id="x-err" role="alert"></p>
+      <div class="row"><button type="button" class="primary" id="x-go"></button></div><p class="err" id="x-err" role="alert"></p>
       <p><b>Diagram ID ${doc.id}</b></p><p class="soft">Each export includes this ID and the diagram itself, so you can open it here again and keep working.</p>
       <h3>Reuse this diagram</h3><p class="soft">A starter file opens as a new diagram for everyone who uses it.</p><div class="row"><button type="button" class="line" id="x-start">Save as starter file</button><button type="button" class="line" id="x-dup">Duplicate this diagram</button></div>`);
-    const parts = () => ({ writeup: choice !== 'only' });
+    const parts = () => ({ writeup: withText });
     const show = () => {
       const pdf = choice === 'pdf', list = pdf ? V.portrait(doc) : [V.page(doc, parts()).svg];
       $('x-view').innerHTML = list.map((_, i) => `<img alt="Preview of the export${list.length > 1 ? `, page ${i + 1} of ${list.length}` : ''}">`).join('');
       $('x-view').classList.toggle('pages', pdf); $('x-view').scrollTop = 0;
       $('x-view').querySelectorAll('img').forEach((el, i) => { el.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(list[i]); });
-      $('x-pdf').hidden = !pdf; $('x-png').hidden = $('x-svg').hidden = pdf;
+      $('x-row').hidden = pdf; $('x-go').textContent = 'Export ' + choice.toUpperCase();
     };
-    body.querySelectorAll('[name=w]').forEach(r => { r.onchange = () => { choice = r.value; show(); }; }); show();
+    body.querySelectorAll('[name=w]').forEach(r => { r.onchange = () => { choice = r.value; show(); }; });
+    $('x-text').onchange = e => { withText = e.target.checked; show(); }; show();
     const run = fn => async () => { $('x-err').textContent = ''; try { await fn(); } catch (e) { $('x-err').textContent = e?.message || 'The file was not saved.'; } };
-    $('x-png').onclick = run(async () => V.save(V.fileName(doc) + '.png', await V.toPNG(doc, parts())));
-    $('x-pdf').onclick = run(async () => V.save(V.fileName(doc) + '.pdf', await V.toPDF(doc)));
-    $('x-svg').onclick = run(() => V.save(V.fileName(doc) + '.svg', V.toSVG(doc, parts()), 'image/svg+xml'));
+    $('x-go').onclick = run(async () => {
+      const name = V.fileName(doc) + '.' + choice;
+      if (choice === 'pdf') await V.save(name, await V.toPDF(doc));
+      else if (choice === 'png') await V.save(name, await V.toPNG(doc, parts()));
+      else await V.save(name, V.toSVG(doc, parts()), 'image/svg+xml');
+    });
     $('x-start').onclick = run(() => V.save(V.fileName(doc) + '-starter.vapor.json', V.toFile({ ...doc, starter: true }), 'application/json'));
     $('x-dup').onclick = () => { const d = JSON.parse(snap()); Object.assign(d, { parent: d.id, id: V.newDiagramId(), edits: 0, created: new Date().toISOString(), title: d.title ? d.title + ' (copy)' : '' }); load(d); dlg.close(); hint('This is a new diagram. The original is still under Open.'); };
   }
