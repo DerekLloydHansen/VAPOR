@@ -199,10 +199,12 @@
   // A container holds the items whose middle is inside it.
   const inBox = (n, c) => !n.on && n.x > c.x && n.x < c.x + c.w && n.y > c.y && n.y < c.y + c.h;
   const toDoc = e => { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left - view.x) / view.k, y: (e.clientY - r.top - view.y) / view.k }; };
+  let fitted = ''; // the view right after the last fit
   function fitView() {
     G = V.layout(doc);
     const r = svg.getBoundingClientRect(), b = G.bbox, k = b.w ? Math.min(1.4, (r.width - 80) / b.w, (r.height - 150) / b.h) : 1;
     view.k = Math.max(.2, k); view.x = r.width / 2 - (b.x + b.w / 2) * view.k; view.y = (r.height - 40) / 2 - (b.y + b.h / 2) * view.k;
+    fitted = JSON.stringify(view);
     draw();
   }
   function zoom(f, cx, cy) {
@@ -604,15 +606,34 @@
   const field = (id, label, value, type = 'text', attrs = '') => `<label for="${id}">${label}</label>` + (type === 'area' ? `<textarea id="${id}" ${attrs}>${esc(value)}</textarea>` : `<input id="${id}" type="text" value="${esc(value)}" autocomplete="off" ${attrs}>`);
   // The sidebar opens and closes. On a small window it lies over the canvas and starts closed.
   const slim = matchMedia('(max-width:900px)'), main = document.querySelector('main');
+  // Keeps the diagram in place when the canvas changes size: it fits again if it was fitted, and otherwise stays in the middle.
+  function reshape(fn) {
+    const w = svg.clientWidth, h = svg.clientHeight; fn();
+    const dx = svg.clientWidth - w, dy = svg.clientHeight - h; if (!doc || !w || !(dx || dy)) return;
+    if (JSON.stringify(view) === fitted) fitView(); else { view.x += dx / 2; view.y += dy / 2; draw(); }
+  }
   function openPanel(on, keep) {
-    const was = svg.clientWidth, b = $('b-side');
-    main.classList.toggle('shut', !on);
+    const b = $('b-side');
+    reshape(() => main.classList.toggle('shut', !on));
     b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Close the sidebar' : 'Open the sidebar'); b.title = b.getAttribute('aria-label');
     if (keep && !slim.matches) V.store.set('side', on);
-    const now = svg.clientWidth; if (doc && was && now !== was) { view.x += (now - was) / 2; draw(); } // keep the diagram in the middle
   }
   const fitPanel = () => openPanel(!slim.matches && V.store.get('side', true) !== false);
   slim.addEventListener('change', fitPanel);
+  // The icons sit on the left or under the diagram, and can be closed in both places. A phone only has room for them underneath, where they start closed.
+  const phone = matchMedia('(max-width:700px)');
+  let low = false, tucked = false;
+  function placeIcons(open, under, keep) {
+    low = under; tucked = !open;
+    reshape(() => { main.classList.toggle('low', low); main.classList.toggle('tucked', tucked); });
+    const b = $('b-icons'), d = $('b-dock');
+    b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', open ? 'Close the icons' : 'Open the icons'); b.title = $('tab-icons').title = b.getAttribute('aria-label');
+    d.title = low ? 'Move the icons to the left of the diagram' : 'Move the icons under the diagram'; d.setAttribute('aria-label', d.title);
+    d.querySelector('path').setAttribute('d', low ? 'M2 3h4.5v10H2z' : 'M2 9h12v4H2z');
+    if (keep && !phone.matches) V.store.set('icons', { open, low });
+  }
+  const fitIcons = () => { const s = V.store.get('icons', null) || {}; placeIcons(!phone.matches && s.open !== false, phone.matches || s.low === true); };
+  phone.addEventListener('change', fitIcons);
   function showPane() {
     for (const t of ['write', 'pick', 'check']) $('tab-' + t).setAttribute('aria-selected', t === tab);
     if (tab === 'write') writePane(); else if (tab === 'pick') pickPane(); else checkPane();
@@ -698,7 +719,7 @@
     on('p-straight', 'click', redo2(() => { delete o.bend; o.corner = false; }));
     on('p-reset', 'click', redo2(() => { delete o.dx; delete o.dy; }));
     on('p-del', 'click', removeSelected); on('p-copy', 'click', () => paste(copySelected()));
-    on('p-swap', 'click', () => { replacing = o.id; hint('Click an icon in the library to use it here.', true); $('library').classList.add('open'); if (slim.matches) openPanel(false); });
+    on('p-swap', 'click', () => { replacing = o.id; hint('Click an icon in the library to use it here.', true); placeIcons(true, low, true); if (slim.matches) openPanel(false); });
     pane.querySelectorAll('[data-color]').forEach(b => { b.onclick = redo2(() => { o.color = b.dataset.color; }); });
     pane.querySelectorAll('[data-tri]').forEach(b => { b.onchange = () => change(() => { o.text = ['C', 'I', 'A'].filter(c => pane.querySelector(`[data-tri=${c}]`).checked).join(''); }); });
     pane.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => select([b.dataset.go], 'pick'); });
@@ -828,7 +849,8 @@
   $('b-export').onclick = exportDialog;
   $('b-undo').onclick = () => step(undo, redo); $('b-redo').onclick = () => step(redo, undo);
   $('b-side').onclick = () => openPanel(main.classList.contains('shut'), true);
-  $('b-library').onclick = () => $('b-library').setAttribute('aria-expanded', $('library').classList.toggle('open'));
+  $('b-icons').onclick = () => placeIcons(tucked, low, true); $('b-dock').onclick = () => placeIcons(true, !low, true);
+  $('tab-icons').onclick = () => { placeIcons(true, low, true); if (!phone.matches) $('find').focus(); };
   $('t-arrow').onclick = () => { picking = null; setLink(link ? null : { from: null }); draw(); };
   $('t-container').onclick = () => addContainer(sel.size > 1);
   $('t-text').onclick = addText;
@@ -864,7 +886,7 @@
   // ---------- Start ----------
   let first = null;
   try { first = V.clean(V.store.get('doc:' + V.store.get('last', ''), null)); } catch { /* nothing saved yet */ }
-  fitPanel(); load(first || V.EXAMPLES[0][1]()); library(); advise();
+  fitPanel(); fitIcons(); load(first || V.EXAMPLES[0][1]()); library(); advise();
   if (!first) hint('This is an example. Change it, or choose New to start your own.');
   document.fonts?.ready.then(draw);
   V.app = { get doc() { return doc; }, load }; // for tests and the browser console
