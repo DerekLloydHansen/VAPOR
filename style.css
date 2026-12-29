@@ -80,11 +80,13 @@ main.shut{grid-template-columns:264px minmax(0,1fr) 50px}
 .cia label,.check{display:flex;align-items:center;gap:7px;font-weight:400;margin:0;min-height:34px}
 input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--sel);margin:0;flex:none}
 input[type=range]{width:100%;accent-color:var(--sel)}
-.step{display:grid;grid-template-columns:26px minmax(0,1fr) 32px;gap:4px;margin-bottom:8px;align-items:start}
+.step{display:grid;grid-template-columns:26px minmax(0,1fr) 26px 28px;gap:4px;margin-bottom:8px;align-items:start}
 .step>b{padding-top:9px}
 .step textarea{min-height:44px}
 .step.on textarea{border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}
 .step div{display:grid}
+.step .cut{padding:0;min-height:44px;display:grid;place-items:center;color:var(--soft)}
+.step .cut:hover{color:var(--need)}
 .step div button{padding:0;min-height:22px;line-height:1;font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .swatches{display:flex;gap:6px;flex-wrap:wrap}

@@ -535,7 +535,7 @@
     pane.innerHTML = field('w-title', 'Title', doc.title) + field('w-author', 'Your name (optional)', doc.author) + field('w-objective', 'Objective', doc.objective, 'area', 'placeholder="One sentence on what the attacker wants"')
       + `<label id="l-cia">CIA violation</label><div class="cia" role="group" aria-labelledby="l-cia">${['C', 'I', 'A'].map(c => `<label><input type="checkbox" id="w-${c}" ${doc.cia.includes(c) ? 'checked' : ''}>${V.CIA_NAMES[c]}</label>`).join('')}</div>`
       + field('w-type', 'Attack type', doc.attackType, 'text', 'list="attack-types" placeholder="CAPEC, ATT&amp;CK technique or CWE"')
-      + `<h3>Steps</h3>${doc.steps.length ? '' : '<p class="soft">Draw an arrow and its step appears here.</p>'}${doc.steps.map((s, i) => `<div class="step" data-step="${esc(s.id)}"><b>${i + 1}.</b><textarea id="s-${esc(s.id)}" aria-label="Step ${i + 1}" placeholder="What happens in this step?">${esc(s.text)}</textarea><div><button type="button" data-up aria-label="Move step ${i + 1} up" ${i ? '' : 'disabled'}>&uarr;</button><button type="button" data-down aria-label="Move step ${i + 1} down" ${i < doc.steps.length - 1 ? '' : 'disabled'}>&darr;</button></div></div>`).join('')}`
+      + `<h3>Steps</h3>${doc.steps.length ? '' : '<p class="soft">Draw an arrow and its step appears here.</p>'}${doc.steps.map((s, i) => `<div class="step" data-step="${esc(s.id)}"><b>${i + 1}.</b><textarea id="s-${esc(s.id)}" aria-label="Step ${i + 1}" placeholder="What happens in this step?">${esc(s.text)}</textarea><div><button type="button" data-up aria-label="Move step ${i + 1} up" ${i ? '' : 'disabled'}>&uarr;</button><button type="button" data-down aria-label="Move step ${i + 1} down" ${i < doc.steps.length - 1 ? '' : 'disabled'}>&darr;</button></div><button type="button" class="cut" data-cut aria-label="Delete step ${i + 1}" title="Delete step ${i + 1}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`).join('')}`
       + field('w-desc', 'Description', doc.description, 'area', 'style="min-height:150px" placeholder="A paragraph on who attacks, why, how, and what happens in the end"');
     const bind = (id, k) => $(id).addEventListener('input', e => change(() => { doc[k] = e.target.value; }, k));
     bind('w-title', 'title'); bind('w-author', 'author'); bind('w-objective', 'objective'); bind('w-type', 'attackType'); bind('w-desc', 'description');
@@ -545,6 +545,12 @@
       area.addEventListener('input', () => change(() => { get().text = area.value; }, 's' + el.dataset.step));
       area.addEventListener('focus', () => { sel = new Set(get().marks.map(m => find(m.on)?.kind === 'edge' ? m.on : m.id)); pane.querySelectorAll('.step').forEach(x => x.classList.toggle('on', x === el)); draw(); });
       const move = d => { change(() => { const i = doc.steps.indexOf(get()), [s] = doc.steps.splice(i, 1); doc.steps.splice(i + d, 0, s); }); showPane(); };
+      el.querySelector('[data-cut]').onclick = () => {
+        const s = get(), i = doc.steps.indexOf(s), shown = s.marks.length;
+        change(() => { doc.steps.splice(i, 1); sel.clear(); }); showPane();
+        hint(`Step ${i + 1} deleted${shown ? ', and its number is off the diagram' : ''}. Undo brings it back.`);
+        const rest = pane.querySelectorAll('[data-cut]'); (rest[Math.min(i, rest.length - 1)] || pane).focus();
+      };
       el.querySelector('[data-up]').onclick = () => move(-1); el.querySelector('[data-down]').onclick = () => move(1);
     });
   }
