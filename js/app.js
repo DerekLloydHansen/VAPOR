@@ -421,7 +421,7 @@
   const extra = key => { const [, lib, i] = key.split(':'), L = V.EXTRA.find(l => l.key === lib), [n, , shapes] = L.icons[+i], base = { name: cap(n.replace(/-/g, ' ')), cat: 'extra', vb: L.vb, from: L.label, named: !!L.named }; return L.stroke ? { ...base, strokes: shapes } : { ...base, paths: shapes.map(d => Array.isArray(d) ? d : [d]) }; };
   const lookup = key => key.startsWith('extra:') ? extra(key) : V.icon(doc, key);
   // Extra icons are copied into the diagram the first time they are used, so files stay self-contained.
-  const own = key => { if (!key.startsWith('extra:')) return key; const { from, named, ...ic } = extra(key), id = `x-${key.split(':')[1]}-${ic.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`; doc.icons[id] = ic; return id; };
+  const own = key => { if (!key.startsWith('extra:')) { const ic = doc.icons[key]; if (ic) { delete doc.icons[key]; doc.icons[key] = ic; } return key; } const { from, named, ...ic } = extra(key), id = `x-${key.split(':')[1]}-${ic.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`; delete doc.icons[id]; doc.icons[id] = ic; return id; };
   let moreVapor = false, moreExtra = false;
   const tile = (key, ic) => `<button type="button" class="tile" data-icon="${esc(key)}" aria-label="${esc(ic.name)}" title="${esc(ic.name)}">${pic(ic)}</button>`;
   function library() {
@@ -430,7 +430,9 @@
     if (!q) {
       const shut = V.store.get('shut', []);
       const group = (key, name, list) => { const open = !shut.includes(key); return `<h3><button type="button" class="fold" data-fold="${key}" aria-expanded="${open}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${name}</button></h3>${open ? `<div class="grid">${list.map(([k, ic]) => tile(k, ic)).join('')}</div>` : ''}`; };
-      if (mine.length) h += group('added', 'Added to this diagram', mine);
+      const images = mine.filter(([, ic]) => ic.cat === 'custom'), extras = mine.filter(([, ic]) => ic.cat !== 'custom').reverse();
+      if (images.length) h += group('images', 'Your own images', images);
+      if (extras.length) h += group('added', 'Recently used extra icons', extras);
       for (const [cat, name] of [['actor', 'Actors'], ['thing', 'Things and Components'], ['action', 'Actions'], ['state', 'States']]) h += group(cat, name, entries.filter(([, ic]) => ic.cat === cat));
     } else {
       const hits = V.findIcons(q), few = moreVapor ? hits : hits.slice(0, 4);
@@ -476,13 +478,13 @@
     const ic = lookup(key);
     if (replacing && find(replacing)) { const f = find(replacing); replacing = null; change(() => { f.o.icon = own(key); if (ic.named && f.kind === 'node' && !f.o.label) f.o.label = ic.name; if (!V.TEXT_SPOT[f.o.icon]) f.o.text = ''; }); hint(''); showPane(); library(); return; }
     let id;
-    if (target?.kind === 'node') { if (ic.cat === 'actor') { hint('Actors stand on their own. Drop them on the empty canvas.'); return; } let k = key; if (key.startsWith('extra:')) k = own(key); id = attach(k, target.o); }
+    if (target?.kind === 'node') { if (ic.cat === 'actor') { hint('Actors stand on their own. Drop them on the empty canvas.'); return; } id = attach(own(key), target.o); }
     else if (target?.kind === 'edge') { change(() => { const s = V.isAnnotation(ic) ? 34 : 44; id = newNode(own(key), 0, 0, { on: target.id, size: s, label: ic.named ? ic.name : '' }).id; }); }
     else {
       if (V.isAnnotation(ic) && key !== 'cia-triangle') { hint(`${ic.name} describes something else. Drop it onto an object or an arrow.`); return; }
       change(() => { id = newNode(own(key), p.x, p.y, { label: ic.named ? ic.name : '' }).id; });
     }
-    if (id) { paint(); select([id], 'pick'); if (!['node', 'edge'].includes(target?.kind) && isThing(find(id).o.icon)) askRole(id); if (ic.named && target?.kind === 'node') { library(); hint(`Components have no label. Add "${ic.name}" to the label of the object it sits on.`); } else if (key.startsWith('extra:')) { library(); const m = V.sameAs(ic.name); if (m) hint(`VAPOR already has "${m.name}". Use that one if it fits.`); } }
+    if (id) { paint(); select([id], 'pick'); if (!['node', 'edge'].includes(target?.kind) && isThing(find(id).o.icon)) askRole(id); if (ic.named && target?.kind === 'node') { library(); hint(`Components have no label. Add "${ic.name}" to the label of the object it sits on.`); } else if (key.startsWith('extra:')) { library(); const m = V.sameAs(ic.name); if (m) hint(`VAPOR already has "${m.name}". Use that one if it fits.`); } else if (doc.icons[key]) library(); }
   }
   let carry = null;
   $('icons').addEventListener('pointerdown', e => { const t = e.target.closest('[data-icon]'); if (!t || e.button) return; carry = { key: t.dataset.icon, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', el: t }; if (!carry.touch) e.preventDefault(); t.setPointerCapture(e.pointerId); t.focus(); });
