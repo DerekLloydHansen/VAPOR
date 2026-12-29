@@ -119,6 +119,7 @@
   function overlay() {
     let o = '';
     if (link || picking) for (const n of doc.nodes) if (picking ? canHost(n) : !n.on) o += ring(n.id, 'stroke-width="1.5" stroke-dasharray="4 4" stroke-opacity=".6"');
+    if (picking) for (const e of doc.edges) if (canCarry(e)) o += `<polyline points="${G.edges[e.id].pts.map(p => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="${SEL}" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="4 4" transform="translate(0 5)" pointer-events="none"/>`;
     if (hover && !link && !picking && !drag && !sel.has(hover) && find(hover)) o += starters(find(hover).o, true);
     for (const id of sel) {
       const f = find(id); if (!f) continue;
@@ -211,7 +212,7 @@
   function askRole(id) {
     const f = find(id), now = f.kind === 'ann' || f.o.on ? 'component' : 'thing', name = V.icon(doc, f.o.icon).name;
     const alone = now === 'thing' && !doc.nodes.some(n => n.id !== id);
-    openPop(id, 'ask', `<b>What is this ${esc(name)}?</b><button type="button" class="line" id="q-thing"><b>Thing</b>The primary item</button><button type="button" class="line" id="q-comp" ${alone ? 'disabled' : ''}><b>Component</b>${alone ? 'Needs another item on the canvas to modify' : arrowsOf(id).length ? 'Modifier of a thing. You will see what happens to its arrows first.' : 'Modifier of a thing'}</button>`, () => {
+    openPop(id, 'ask', `<b>What is this ${esc(name)}?</b><button type="button" class="line" id="q-thing"><b>Thing</b>The primary item</button><button type="button" class="line" id="q-comp" ${alone ? 'disabled' : ''}><b>Component</b>${alone ? 'Needs another item on the canvas to modify' : arrowsOf(id).length ? 'Modifier of a thing or an arrow. You will see what happens to its own arrows first.' : 'Modifier of a thing or an arrow'}</button>`, () => {
       $('q-thing').onclick = () => { closePop(); if (now === 'component') makeThing(id); };
       $('q-comp').onclick = () => { closePop(); if (now === 'thing') pickHost(id); };
       $(now === 'component' ? 'q-comp' : 'q-thing').focus({ preventScroll: true });
@@ -219,8 +220,33 @@
   }
   // Arrows cannot end on something that is carried by an arrow, so a thing with arrows needs a host that stands on its own.
   const canHost = n => n.id !== picking && n.ann.length < 3 && !(n.on && arrowsOf(picking).length);
-  function pickHost(id) { picking = id; hint('Click the item that this component modifies. Press Esc to keep it as a thing.', true); draw(); }
+  // An arrow can carry anything except the two items that it joins.
+  const canCarry = e => e.from !== picking && e.to !== picking;
+  function pickHost(id) { picking = id; hint(`Click the item${doc.edges.some(canCarry) ? ' or arrow' : ''} that this component belongs to. Press Esc to keep it as a thing.`, true); draw(); }
   // A component has no arrows, label or components of its own, so say what will happen to them first.
+  function checkCarried(id, arrow) {
+    const n = find(id).o, gone = arrowsOf(id), many = gone.length > 1, notes = [], name = k => esc(V.nameOf(doc, doc.nodes.find(x => x.id === arrow[k])));
+    if (gone.length) notes.push(`${many ? gone.length + ' arrows' : '1 arrow'} connected to it will be deleted${doc.nodes.some(q => gone.some(e => e.id === q.on)) ? ', along with the icons on ' + (many ? 'them' : 'it') : ''}.`);
+    if (doc.steps.some(s => s.marks.some(m => m.on === id))) notes.push('Its step number will come off the diagram. The written step stays.');
+    if (notes.length) warn(id, `the arrow from ${name('from')} to ${name('to')}`, notes, () => carryIt(id, arrow)); else carryIt(id, arrow);
+  }
+  function carryIt(id, arrow) {
+    change(() => {
+      const n = find(id).o; doc.edges = doc.edges.filter(e => e.from !== id && e.to !== id);
+      n.on = arrow.id; n.size = 44; delete n.dx; delete n.dy; for (const a of n.ann) { a.size = a.icon === 'cia-triangle' ? 30 : 24; delete a.dx; delete a.dy; }
+      for (const s of doc.steps) s.marks = s.marks.filter(m => m.on !== id);
+      V.prune(doc); doc.steps = doc.steps.filter(s => s.marks.length || s.text.trim());
+    });
+    select([id], 'pick');
+  }
+  function warn(id, to, notes, go) {
+    select([id], 'pick');
+    openPop(id, 'ask', `<b role="alert">Make this ${esc(V.icon(doc, find(id).o.icon).name)} a component of ${to}?</b><ul>${notes.map(t => `<li>${t}</li>`).join('')}</ul><button type="button" class="line" id="q-go">Make it a component</button><button type="button" class="line" id="q-no">Cancel</button>`, () => {
+      $('q-go').onclick = () => { closePop(); go(); };
+      $('q-no').onclick = () => { closePop(); draw(); };
+      $('q-no').focus({ preventScroll: true });
+    });
+  }
   function checkComponent(id, host) {
     const n = find(id).o, all = arrowsOf(id), gone = all.filter(e => e.from === host.id || e.to === host.id), moved = all.length - gone.length, to = esc(V.nameOf(doc, host)), notes = [];
     const arrows = k => k > 1 ? `${k} arrows` : '1 arrow';
@@ -228,13 +254,7 @@
     if (gone.length) notes.push(`${arrows(gone.length)} between it and ${to} will be deleted${doc.nodes.some(q => gone.some(e => e.id === q.on)) ? ', along with the icons on ' + (gone.length > 1 ? 'them' : 'it') : ''}.`);
     if (n.label.trim()) notes.push('Its label will be deleted.');
     if (n.ann.length) notes.push(`${n.ann.length > 1 ? n.ann.length + ' components' : '1 component'} on it will be deleted.`);
-    if (!notes.length) { makeComponent(id, host); return; }
-    select([id], 'pick');
-    openPop(id, 'ask', `<b role="alert">Make this ${esc(V.icon(doc, n.icon).name)} a component of ${to}?</b><ul>${notes.map(t => `<li>${t}</li>`).join('')}</ul><button type="button" class="line" id="q-go">Make it a component</button><button type="button" class="line" id="q-no">Cancel</button>`, () => {
-      $('q-go').onclick = () => { closePop(); makeComponent(id, host); };
-      $('q-no').onclick = () => { closePop(); draw(); };
-      $('q-no').focus({ preventScroll: true });
-    });
+    if (notes.length) warn(id, to, notes, () => makeComponent(id, host)); else makeComponent(id, host);
   }
   function makeComponent(id, host) {
     const n = find(id).o;
@@ -298,9 +318,11 @@
     const p = toDoc(e), h = e.target.closest('[data-h]')?.dataset.h, id = e.target.closest('[data-id]')?.dataset.id, f = id && find(id);
     const before = snap();
     if (picking) {
-      const t = under(p, picking), n = t?.kind === 'node' ? t.o : t?.kind === 'edge' ? doc.nodes.find(q => q.on === t.id && canHost(q)) : null, who = picking;
-      if (n && !canHost(n)) { hint('That item already has three annotations. Click another one.', true); return; }
-      picking = null; hint(''); if (n) checkComponent(who, n); else draw();
+      const t = under(p, picking), who = picking;
+      if (t?.kind === 'node' && !canHost(t.o)) { hint(t.o.ann.length >= 3 ? 'That item already has three annotations. Click another one.' : 'That item is on an arrow, so the arrows of this one could not move to it. Click another item, or the arrow itself.', true); return; }
+      if (t?.kind === 'edge' && !canCarry(t.o)) { hint('That arrow is connected to this item. Click another arrow or item.', true); return; }
+      picking = null; drop = null; hint('');
+      if (t?.kind === 'node') checkComponent(who, t.o); else if (t?.kind === 'edge') checkCarried(who, t.o); else draw();
       return;
     }
     if (link) {
@@ -342,7 +364,7 @@
     if (!drag) {
       const q = toDoc(e);
       if (link?.from) { rubber(link.from, q); draw(); return; }
-      if (link || picking) { const t = link ? objectAt(q) : under(q, picking), id = t && (link ? t.id : t.kind === 'node' && canHost(t.o) ? t.id : null); if ((id || null) !== drop) { drop = id || null; draw(); } return; }
+      if (link || picking) { const t = link ? objectAt(q) : under(q, picking), id = t && (link || (t.kind === 'node' ? canHost(t.o) : t.kind === 'edge' && canCarry(t.o)) ? t.id : null); if ((id || null) !== drop) { drop = id || null; draw(); } return; }
       if (e.pointerType === 'touch') return;
       const h = e.target.closest('[data-h=connect]')?.dataset.from || objectAt(q, 6)?.id || (hover && objectAt(q, 34 / view.k)?.id === hover ? hover : null);
       if (h !== hover) { hover = h; draw(); }

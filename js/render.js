@@ -102,7 +102,9 @@ window.VAPOR = window.VAPOR || {};
         let base;
         if (G.edges[m.on]) {
           const g = G.edges[m.on], t = Math.min(.42, Math.max(.12, 20 / g.len)), p = g.at(t), s = g.sideAt(t);
-          base = { x: p.x + s.x * 14, y: p.y + s.y * 14 };
+          // The number sits on the same side as the icons on the arrow, unless they need the space.
+          const spot = k => ({ x: p.x + s.x * k, y: p.y + s.y * k }), hits = q => d.nodes.filter(n => n.on === m.on).some(n => G.boxes[n.id].some(b => q.x + 11 > b.x && q.x - 11 < b.x + b.w && q.y + 8 > b.y && q.y - 8 < b.y + b.h));
+          base = hits(spot(14)) && !hits(spot(-14)) ? spot(-14) : spot(14);
         } else {
           const n = d.nodes.find(q => q.id === m.on), p = G.pos[m.on];
           const k = d.steps.slice(0, i).filter(q => q.marks.some(w => w.on === m.on)).length;
