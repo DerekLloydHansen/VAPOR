@@ -4,7 +4,7 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 
 | File | What it holds |
 | --- | --- |
-| `js/icons.js` | The 62 VAPOR icons, taken from the introduction slides |
+| `js/icons.js` | The 67 VAPOR icons. 62 come from the introduction slides. Camera, Door, Radio Tower and Prompt are adapted from Tabler Icons (MIT), and ID Badge is from Material Design Icons (Apache 2.0) |
 | `js/guide.js` | When to use each icon, the search words, and the attack type suggestions. Edit this to change the advice. |
 | `js/check.js` | The feedback rules |
 | `js/model.js` | The diagram file format |
