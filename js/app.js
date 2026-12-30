@@ -531,9 +531,18 @@
     h += '<div class="row"><button type="button" class="line" id="mine">Add your own image</button></div>';
     $('icons').innerHTML = h;
   }
+  // Icons from another library link to their credit. "src" is set in icons.js, and extra icons carry their library in their key.
+  const SOURCES = { tabler: 'Tabler Icons', mdi: 'Material Design Icons', carbon: 'IBM Carbon' };
+  function credit(key, ic) {
+    const from = ic.src || key.match(/^(?:extra:|x-)(tabler|mdi|carbon|product)[:-]/)?.[1], src = from === 'product' ? 'tabler' : from; if (!SOURCES[src]) return '';
+    const text = `Icon credit: ${SOURCES[src]}`;
+    return `<a class="credit" href="credits.html#${src}" target="_blank" rel="noopener" aria-label="${text} (opens in a new tab)" title="${text}"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="4.6" r="1.3" fill="currentColor"/><path d="M5.8 6.7h4.4v3.2H9.1v3H6.9v-3H5.8z" fill="currentColor"/></svg></a>`;
+  }
+  let shown;
   function advise(key) {
+    shown = key;
     const ic = key && lookup(key);
-    $('advice').innerHTML = ic ? `<b>${esc(ic.name)}</b><p>${esc(ic.use || (ic.named ? 'A general icon that fills in the product name as its label. It is not the product\'s logo.' : ic.cat === 'extra' ? 'Not part of VAPOR, so give it a label. From ' + (ic.from || 'an extra library') + '.' : 'Your own image. Give it a label so that readers know what it means.'))}</p>${ic.not ? `<p class="soft">${esc(ic.not)}</p>` : ''}` : '<b>Not sure which icon to use?</b><p class="soft">Describe what you want to show in the search box, or point at an icon to see when to use it.</p>';
+    $('advice').innerHTML = ic ? `<b>${esc(ic.name)}</b>${credit(shown, ic)}<p>${esc(ic.use || (ic.named ? 'A general icon that fills in the product name as its label. It is not the product\'s logo.' : ic.cat === 'extra' ? 'Not part of VAPOR, so give it a label. From ' + (ic.from || 'an extra library') + '.' : 'Your own image. Give it a label so that readers know what it means.'))}</p>${ic.not ? `<p class="soft">${esc(ic.not)}</p>` : ''}` : '<b>Not sure which icon to use?</b><p class="soft">Describe what you want to show in the search box, or point at an icon to see when to use it.</p>';
   }
   // The extra libraries load the first time somebody uses the search box.
   const version = document.currentScript?.src.match(/\?.*$/)?.[0] || '';
@@ -559,7 +568,41 @@
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try { const ic = await V.readIcon(f), id = 'x-' + V.uid(); change(() => { doc.icons[id] = ic; }); $('find').value = ''; library(); $('icons').scrollTop = 0; advise(id); hint('Your icon is at the top of the library. Drag it onto the canvas.'); } catch (err) { hint(err.message); }
   });
-  for (const ev of ['pointerover', 'focusin']) $('icons').addEventListener(ev, e => { const t = e.target.closest('[data-icon]'); if (t) advise(t.dataset.icon); });
+  // The description follows the mouse or the keyboard and goes back to the default message when they leave the icons.
+  // It stays while somebody is on it, or on the way to it, so that they can reach the credit link.
+  let settle, lastAt = null, nearing = false;
+  const later = (key, ms) => { clearTimeout(settle); if (ms) settle = setTimeout(() => advise(key), ms); else advise(key); };
+  const creditLink = () => $('advice').querySelector('a.credit');
+  // Whether a move from a to b points at the description.
+  function towards(a, b) {
+    const r = $('advice').getBoundingClientRect(), dx = b.x - a.x, dy = b.y - a.y;
+    const cross = (x, y) => dx * (y - a.y) - dy * (x - a.x), at = [[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom]];
+    const side = at.map(([x, y]) => cross(x, y)), ahead = at.some(([x, y]) => dx * (x - a.x) + dy * (y - a.y) > 0);
+    return ahead && Math.min(...side) <= 0 && Math.max(...side) >= 0;
+  }
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || carry) return;
+    const p = { x: e.clientX, y: e.clientY };
+    if (lastAt && Math.hypot(p.x - lastAt.x, p.y - lastAt.y) < 3) return;
+    nearing = !!lastAt && !!creditLink() && towards(lastAt, p); lastAt = p;
+    if (!e.target.closest?.('#library')) return;
+    if (e.target.closest('#advice')) { clearTimeout(settle); return; }
+    const key = e.target.closest('[data-icon]')?.dataset.icon;
+    if (key !== shown) later(key, nearing ? 350 : key ? 0 : 120); else clearTimeout(settle);
+  });
+  document.addEventListener('pointerover', e => { if (e.pointerType !== 'touch' && !carry && shown && !e.target.closest('#library')) later(undefined, 0); });
+  document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !carry) later(undefined, 0); });
+  document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !e.target.closest('#library')) later(undefined, 0); });
+  $('icons').addEventListener('focusin', e => { const t = e.target.closest('[data-icon]'); if (t) later(t.dataset.icon, 0); });
+  $('library').addEventListener('focusout', e => { const to = e.relatedTarget; if (to && !to.closest('#icons, #advice')) later(undefined, 0); });
+  // The credit link comes right after its icon in the Tab order.
+  let creditFor = null;
+  $('icons').addEventListener('keydown', e => { const t = e.target.closest('[data-icon]'), a = creditLink(); if (e.key === 'Tab' && !e.shiftKey && t && a && shown === t.dataset.icon) { e.preventDefault(); creditFor = shown; a.focus(); } });
+  $('advice').addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || !creditFor || !e.target.closest('a.credit')) return;
+    const all = [...$('icons').querySelectorAll('button')], i = all.findIndex(b => b.dataset.icon === creditFor), to = all[e.shiftKey ? i : i + 1];
+    creditFor = null; if (i >= 0 && to) { e.preventDefault(); to.focus(); }
+  });
 
   // Put an icon somewhere: onto an object, onto an arrow, or on the empty canvas.
   function place(key, p, target) {

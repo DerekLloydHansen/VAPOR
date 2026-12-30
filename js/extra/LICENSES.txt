@@ -1,3 +1,9 @@
+These licenses cover the extra icon lists in this folder and seven of the icons in js/icons.js:
+Camera, Door, Radio Tower and Prompt (Tabler Icons, resized for VAPOR), ID Badge (Material Design
+Icons), and AI Model and Building (IBM Carbon).
+
+============================================================
+
 TABLER ICONS
 
 MIT License

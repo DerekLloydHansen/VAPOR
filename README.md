@@ -5,6 +5,7 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 | File | What it holds |
 | --- | --- |
 | `about.html` | The About page: what VAPOR is, the articles and the contributors. Its picture is `images/example.svg` |
+| `credits.html` | The icon credits. The sidebar links to a section of this page for each icon that came from a library |
 | `js/icons.js` | The 70 VAPOR icons. 62 come from the introduction slides, one of them (DoS) redrawn. Wait was drawn for VAPOR. Camera, Door, Radio Tower and Prompt are adapted from Tabler Icons (MIT), ID Badge is from Material Design Icons, and AI Model and Building are from IBM Carbon (all Apache 2.0) |
 | `js/guide.js` | When to use each icon, the search words, and the attack type suggestions. Edit this to change the advice. |
 | `js/check.js` | The feedback rules |
@@ -24,9 +25,13 @@ Point at an object and drag one of its blue arrows to another object to connect 
 
 Add `?open=` and the path of a diagram file to the address, such as `https://dereklloydhansen.github.io/VAPOR/?open=/attack-pattern-lab/diagrams/json/26.json`. The file has to be on the same website as the app. Any file that the app exports works. Each person gets their own copy in a new tab beside the diagrams they already have, and opening the same link again returns to that copy.
 
+## Crediting an icon
+
+When you add an icon from a library, give it a `src` in `js/icons.js`, add that library's name to `SOURCES` in `js/app.js`, and add a section with the same `id` to `credits.html`. Put the license text in `js/extra/LICENSES.txt`.
+
 ## Publishing a change
 
-Browsers keep a copy of each file for a while. When you change any file, also change the `v=` number on every line of `index.html` and `about.html` that has one, so that visitors get all the new files together.
+Browsers keep a copy of each file for a while. When you change any file, also change the `v=` number on every line of `index.html`, `about.html` and `credits.html` that has one, so that visitors get all the new files together.
 
 ## Trademarks
 

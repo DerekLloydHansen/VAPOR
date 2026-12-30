@@ -100,6 +100,9 @@ main.shut{--right:50px}
 #advice{border-top:1px solid var(--line);margin:0 -14px;padding:12px 14px;min-height:112px;font-size:14px;line-height:1.4}
 #advice b{font-size:15px}
 #advice p{margin:3px 0 0}
+#advice .credit{display:inline-grid;place-items:center;width:28px;height:28px;margin:-5px 0 -5px 4px;vertical-align:middle;color:var(--soft);border-radius:6px}
+#advice .credit:hover{color:var(--sel);background:var(--sel-bg)}
+@media(pointer:coarse){#advice .credit{width:40px;height:40px;margin:-10px 0 -10px 2px}}
 
 #stage{position:relative;overflow:hidden;background:#fff}
 #canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;font-family:Arial,Helvetica,sans-serif;user-select:none;-webkit-user-select:none;display:block}
