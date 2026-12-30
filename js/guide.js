@@ -51,6 +51,7 @@ window.VAPOR = window.VAPOR || {};
     'dos': ['Traffic that overwhelms a target.', 'denial of service ddos flood flooding overwhelm crash syn', 'Use Ad Nauseam for repeated attempts that do not aim to overwhelm.'],
     'injection': ['Malicious input inserted into something.', 'inject sql xss command insert malicious input code syringe', ''],
     'stop': ['Something is halted or blocked.', 'halt block prevent denied end kill terminate', 'Use Remove for something deleted.'],
+    'wait': ['Time passes before the next step, or something is held back until later.', 'delay hourglass timer time pause sleep dormant later schedule scheduled pending postpone timeout time bomb countdown', 'Use Stop for something that is halted or blocked.'],
     'user-error': ['A person makes the mistake that lets the attack work.', 'mistake human error confused tricked fooled misconfiguration click falls for social engineering', 'Use Vulnerable for a weakness in a system.'],
     'investigate': ['Looking for information.', 'osint recon reconnaissance search scan research look up enumerate discover find', 'Use Monitored for ongoing watching.'],
     'remove': ['Something is deleted.', 'delete erase wipe trash destroy clear logs', 'Use Corrupted if it still exists but is damaged.'],
