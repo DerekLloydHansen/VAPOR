@@ -532,10 +532,10 @@
     $('icons').innerHTML = h;
   }
   // Icons from another library link to their credit. "src" is set in icons.js, and extra icons carry their library in their key.
-  const SOURCES = { tabler: 'Tabler Icons', mdi: 'Material Design Icons', carbon: 'IBM Carbon' };
+  const SOURCES = { tabler: 'Tabler Icons', mdi: 'Material Design Icons', carbon: 'IBM Carbon', 'noun-project': 'Noun Project' };
   function credit(key, ic) {
     const from = ic.src || key.match(/^(?:extra:|x-)(tabler|mdi|carbon|product)[:-]/)?.[1], src = from === 'product' ? 'tabler' : from; if (!SOURCES[src]) return '';
-    const text = `Icon credit: ${SOURCES[src]}`;
+    const text = `Icon credit: ${ic.by ? esc(ic.by) + ', ' : ''}${SOURCES[src]}`;
     return `<a class="credit" href="credits.html#${src}" target="_blank" rel="noopener" aria-label="${text} (opens in a new tab)" title="${text}"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="4.6" r="1.3" fill="currentColor"/><path d="M5.8 6.7h4.4v3.2H9.1v3H6.9v-3H5.8z" fill="currentColor"/></svg></a>`;
   }
   let shown;

@@ -27,7 +27,7 @@ Add `?open=` and the path of a diagram file to the address, such as `https://der
 
 ## Crediting an icon
 
-When you add an icon from a library, give it a `src` in `js/icons.js`, add that library's name to `SOURCES` in `js/app.js`, and add a section with the same `id` to `credits.html`. Put the license text in `js/extra/LICENSES.txt`.
+When you add an icon from a library, give it a `src` in `js/icons.js` (and a `by` with the creator's name if it is from Noun Project), add that library's name to `SOURCES` in `js/app.js`, and add a section with the same `id` to `credits.html`. Put the license text in `js/extra/LICENSES.txt`.
 
 ## Publishing a change
 
