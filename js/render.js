@@ -263,6 +263,27 @@ window.VAPOR = window.VAPOR || {};
     };
   }
 
+  // The letters in the CIA triangle are drawn as shapes, 100 units high, so they look the same on every computer and in every
+  // export. The I has bars, because a plain one looks like a line when it is alone.
+  const ROUND = [...Array(48).keys()].map(i => [50 + 50 * Math.cos(i * Math.PI / 24), 50 + 50 * Math.sin(i * Math.PI / 24)]);
+  const LETTERS = { // width, shape, and the points that reach furthest out
+    C: [90, 'M90.5 20.6A50 50 0 1 0 90.5 79.4L73.5 67A29 29 0 1 1 73.5 33Z', ROUND],
+    I: [58, 'M0 0H58V18H39V82H58V100H0V82H19V18H0Z', [[0, 0], [58, 0], [58, 100], [0, 100]]],
+    A: [100, 'M38 0H62L100 100H77.5L70 78H30L22.5 100H0ZM50 21L36 61H64Z', [[38, 0], [62, 0], [100, 100], [0, 100]]],
+  };
+  // The white inside of the triangle: its left, right and bottom sides, as the direction each one faces and its length. It depends on the drawing in icons.js.
+  const WHITE = { size: 32, x: 16, y: 20.66, r: 7.38, sides: [[-.879, -.477, 26], [.879, -.477, 26], [0, 1, 24.8]] };
+  // Makes the letters as large as fits and puts them at the same distance from all three sides.
+  const triangle = (text, x, y, size, col) => {
+    const gap = 1.9, most = .098; let at = 0; // the distance to keep from the sides, and the largest scale
+    const put = [...text].map(c => { const o = { c, at }; at += LETTERS[c][0] + 13; return o; });
+    const far = WHITE.sides.map(([a, b]) => Math.max(...put.flatMap(o => LETTERS[o.c][2].map(([u, v]) => a * (u + o.at) + b * v))));
+    const round = WHITE.sides.reduce((s, q) => s + q[2], 0), k = Math.min(most, (WHITE.r - gap) * round / WHITE.sides.reduce((s, q, i) => s + q[2] * far[i], 0));
+    const left = WHITE.r - k * WHITE.sides.reduce((s, q, i) => s + q[2] * far[i], 0) / round; // what is really left on each side
+    const X = WHITE.x + k * (far[0] - far[1]) / (2 * WHITE.sides[1][0]), Y = WHITE.y + WHITE.r - left - k * far[2], z = size / WHITE.size, r = v => Math.round(v * 1e4) / 1e4;
+    return `<g transform="translate(${r(x - size / 2 + X * z)} ${r(y - size / 2 + Y * z)}) scale(${r(k * z)})" fill="${col}">${put.map(o => `<g transform="translate(${o.at} 0)"><path d="${LETTERS[o.c][1]}" fill-rule="evenodd"/></g>`).join('')}</g>`;
+  };
+
   // One icon, centred on x, y.
   V.glyph = (d, key, x, y, size, color, text) => {
     const ic = V.icon(d, key), col = esc(color || INK);
@@ -274,8 +295,9 @@ window.VAPOR = window.VAPOR || {};
         : `<g transform="${t}" fill="${col}">${ic.paths.map(p => `<path d="${p[0]}"${p[1] ? ' fill-rule="evenodd"' : ''}/>`).join('')}</g>`;
     }
     const spot = V.TEXT_SPOT[key];
-    if (text && spot) {
-      const fs = Math.min(size * (key === 'cia-triangle' ? .36 : .27), 10 * spot[2] * size / measure(text, 10, true));
+    if (text && key === 'cia-triangle' && /^[CIA]+$/.test(text)) body += triangle(text.slice(0, 3), x, y, size, col);
+    else if (text && spot) {
+      const fs = Math.min(size * .27, 10 * spot[2] * size / measure(text, 10, true));
       body += `<text x="${r1(x + (spot[0] - .5) * size)}" y="${r1(y + (spot[1] - .5) * size + fs * .35)}" font-size="${r1(fs)}" font-weight="bold" text-anchor="middle" fill="${col}">${esc(text)}</text>`;
     }
     return body;
