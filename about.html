@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About VAPOR</title>
+<meta name="description" content="VAPOR (Visualizing Attack Patterns for Operational Risk) is a visual language for diagramming cybersecurity attack scenarios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="style.css?v=20261230-3">
+<style>
+/* style.css fixes the editor to the height of the window. This page scrolls instead. */
+html,body{height:auto}
+body{display:block;overflow:visible;font-size:17px;line-height:1.6}
+header{justify-content:space-between}
+header .mark{display:block;margin:0;padding:0;font-size:21px}
+main{display:block;max-width:720px;margin:0 auto;padding:40px 20px 72px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.12;font-weight:800;margin:0 0 18px;text-wrap:balance}
+h2{font-size:23px;margin:44px 0 12px}
+p,ul{margin:0 0 14px}
+ul{padding-left:22px}
+li{margin-bottom:6px}
+main a{color:var(--sel)}
+figure{margin:28px 0 0}
+figure img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+figcaption{color:var(--soft);font-size:15px;margin-top:8px}
+.people{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px 20px}
+.people li{margin:0;line-height:1.35}
+.people span{display:block;color:var(--soft);font-size:15px}
+.paper{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.paper h3{font-size:18px;line-height:1.35;margin:0 0 6px}
+.paper .soft{font-size:15px}
+.made{border-top:1px solid var(--line);margin:44px 0 0;padding-top:16px;color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="./">VAPOR</a>
+  <a href="./">Open the editor</a>
+</header>
+<main>
+  <h1>About VAPOR</h1>
+  <p>VAPOR stands for Visualizing Attack Patterns for Operational Risk. It is a visual language for describing cybersecurity attack scenarios. A diagram uses icons for the people and systems involved and numbered arrows for the steps of the attack. A short write-up explains the attacker's objective, the type of attack and its effect on confidentiality, integrity and availability.</p>
+  <figure>
+    <img src="images/example.svg?v=20261230-3" alt="A VAPOR diagram of an SQL injection. Arrow 1 carries a malicious SQL file from an attacker to a vulnerable database. Arrow 2 carries a file of private information back to the attacker, marked as a breach of confidentiality.">
+    <figcaption>An SQL injection in VAPOR: the attacker injects malicious SQL into a vulnerable database (1), and private customer information comes back (2).</figcaption>
+  </figure>
+
+  <h2>What VAPOR tries to achieve</h2>
+  <p>Many engineering and computing fields have a standard way to draw their ideas, such as UML in software engineering. Cybersecurity does not have one for attacks, and written catalogs of attack patterns can be difficult for students and non-specialists. VAPOR aims to fill that gap by helping people:</p>
+  <ul>
+    <li>visualize attack patterns drawn from MITRE's CAPEC, CWE and ATT&amp;CK Techniques, the OWASP Top 10 for web applications and the OWASP Top 10 for LLM applications</li>
+    <li>think like an adversary by planning an attack from start to finish</li>
+    <li>study common and historical attacks, and learn how to mitigate them</li>
+    <li>explain an attack clearly to classmates, instructors and other stakeholders</li>
+  </ul>
+
+  <h2>Example diagrams</h2>
+  <p>The <a href="https://dereklloydhansen.github.io/attack-pattern-lab/#diagrams">101 Attack Patterns</a> website has a collection of VAPOR diagrams, one for each of 101 common attack patterns.</p>
+
+  <h2>Using VAPOR in your teaching</h2>
+  <p>If you would like to use this tool in your teaching, please contact Derek Hansen at <a href="mailto:dlhansen@byu.edu">dlhansen@byu.edu</a>.</p>
+
+  <h2>Published research</h2>
+  <article class="paper">
+    <h3><a href="https://doi.org/10.1145/3769694.3771106">VAPOR: A Graphic Modeling Language for Cybersecurity Attack Scenarios</a></h3>
+    <p class="soft">Malaya Jordan Canite, Ethan James Richmond, Zac Maughan, Spencer Smith, Derek Hansen and Benjamin Schooley. ACM SIGCITE 2025.</p>
+    <p>Introduces VAPOR and reports how 48 cybersecurity students used it in a course on the adversarial mindset.</p>
+  </article>
+  <article class="paper">
+    <h3><a href="https://doi.org/10.1007/978-3-031-61379-1_19">Visualizing Cybersecurity Diagrams: An Empirical Analysis of Common Weakness Enumeration Images</a></h3>
+    <p class="soft">Benjamin Schooley, Derek Hansen, Ethan James Richmond, Malaya Jordan Canite and Nimrod Max Huaira Reyna. HCI International 2024.</p>
+    <p>This earlier study examined 500 publicly available diagrams of common software weaknesses. It found that they varied widely, even for the same weakness, which helped identify the need for a shared way to visualize attack patterns.</p>
+  </article>
+
+  <h2>Contributors</h2>
+  <p>The authors of the VAPOR article, with their affiliations at publication:</p>
+  <ul class="people">
+    <li>Malaya Jordan Canite <span>Brigham Young University</span></li>
+    <li>Ethan James Richmond <span>Brigham Young University</span></li>
+    <li>Zac Maughan <span>Utah State University</span></li>
+    <li>Spencer Smith <span>Brigham Young University</span></li>
+    <li><a href="https://scholar.google.com/citations?user=IpLkSvEAAAAJ">Derek Hansen</a> <span>Brigham Young University</span></li>
+    <li><a href="https://scholar.google.com/citations?user=IIiNJO0AAAAJ">Benjamin Schooley</a> <span>Brigham Young University</span></li>
+  </ul>
+  <p class="made">This website was created by Derek Hansen using Claude Opus 5.6.</p>
+</main>
+</body>
+</html>

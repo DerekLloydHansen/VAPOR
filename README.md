@@ -4,6 +4,7 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 
 | File | What it holds |
 | --- | --- |
+| `about.html` | The About page: what VAPOR is, the articles and the contributors. Its picture is `images/example.svg` |
 | `js/icons.js` | The 70 VAPOR icons. 62 come from the introduction slides, one of them (DoS) redrawn. Wait was drawn for VAPOR. Camera, Door, Radio Tower and Prompt are adapted from Tabler Icons (MIT), ID Badge is from Material Design Icons, and AI Model and Building are from IBM Carbon (all Apache 2.0) |
 | `js/guide.js` | When to use each icon, the search words, and the attack type suggestions. Edit this to change the advice. |
 | `js/check.js` | The feedback rules |
@@ -25,7 +26,7 @@ Add `?open=` and the path of a diagram file to the address, such as `https://der
 
 ## Publishing a change
 
-Browsers keep a copy of each file for a while. When you change any file, also change the `v=` number on every line of `index.html` that has one, so that visitors get all the new files together.
+Browsers keep a copy of each file for a while. When you change any file, also change the `v=` number on every line of `index.html` and `about.html` that has one, so that visitors get all the new files together.
 
 ## Trademarks
 
