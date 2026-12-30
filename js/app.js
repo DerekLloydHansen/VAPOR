@@ -771,6 +771,33 @@
     } catch (e) { openDialog(e.message); }
   }
 
+  // Opens a diagram file from this same website, named in the address: ?open=/folder/file.json
+  // Everyone gets a copy of their own. "links" remembers which copy belongs to which file, so opening the link again returns to it.
+  async function openLink(path, otherwise) {
+    hint('Opening the diagram...', true);
+    try {
+      let url, res;
+      try { url = new URL(path, location.href); } catch { /* not an address */ }
+      if (!url || url.origin !== location.origin) throw new Error('The link does not lead to a diagram on this website.');
+      try { res = await fetch(url, { cache: 'no-cache' }); } catch { throw new Error('The diagram in the link could not be loaded. Check your connection and try the link again.'); }
+      if (!res.ok) throw new Error('The diagram in the link was not found.');
+      const { doc: d } = await V.readFile(await res.blob()), from = d.id, links = V.store.get('links', {});
+      const fresh = () => { const mine = V.adopt({ ...structuredClone(d), starter: true }); V.store.set('links', { ...V.store.get('links', {}), [from]: mine.id }); return mine; };
+      let mine = null;
+      try { mine = V.clean(V.store.get('doc:' + links[from], null)); } catch { /* not opened before, or deleted */ }
+      if (mine?.edits) {
+        load(mine);
+        dialog('You have changed this diagram before', '<p>Your version is open. You can also open a new copy of the original. Your version stays in its own tab.</p><div class="row"><button type="button" class="line" id="v-old">Open a new copy</button><button type="button" class="primary" id="v-new">Keep my version</button></div>');
+        $('v-old').onclick = () => { load(fresh()); dlg.close(); }; $('v-new').onclick = () => dlg.close(); $('v-new').focus();
+      } else {
+        const copy = fresh();
+        if (mine) { copy.id = mine.id; V.store.set('links', { ...links, [from]: mine.id }); } // unchanged since last time, so use the same tab
+        load(copy); hint('This is your own copy. Change it as you like.');
+      }
+    } catch (e) { if (blank()) load(otherwise()); openDialog(e.message); }
+    history.replaceState(null, '', location.pathname + location.hash); // so that a reload does not open it again
+  }
+
   let choice = 'pdf', withText = true;
   function exportDialog() {
     saveNow();
@@ -886,8 +913,10 @@
   // ---------- Start ----------
   let first = null;
   try { first = V.clean(V.store.get('doc:' + V.store.get('last', ''), null)); } catch { /* nothing saved yet */ }
-  fitPanel(); fitIcons(); load(first || V.EXAMPLES[0][1]()); library(); advise();
-  if (!first) hint('This is an example. Change it, or choose New to start your own.');
+  const usual = () => first || V.EXAMPLES[0][1](), linked = new URLSearchParams(location.search).get('open');
+  fitPanel(); fitIcons(); load(linked ? V.newDoc() : usual()); library(); advise();
+  if (linked) openLink(linked, usual);
+  else if (!first) hint('This is an example. Change it, or choose New to start your own.');
   document.fonts?.ready.then(draw);
   V.app = { get doc() { return doc; }, load }; // for tests and the browser console
 }
