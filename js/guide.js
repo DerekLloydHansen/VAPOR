@@ -18,9 +18,8 @@ window.VAPOR = window.VAPOR || {};
     'firewall': ['A firewall or another filter on traffic.', 'filter waf block network rules acl perimeter', 'Use Shielded to say an object is protected in general.'],
     'custom-file': ['A file or code whose type matters. Type a short label inside it, such as SQL or JS.', 'sql js script code payload query html xml php python pdf document exe executable attachment command', 'Use File when the type does not matter.'],
     'file': ['Any file or piece of code whose type does not matter.', 'document code source data generic attachment', 'Use Custom File to name the type.'],
-    'hub': ['A network hub, which repeats traffic to every port.', 'network repeater lan broadcast', 'Use Switch if traffic goes to one port, and Router between networks.'],
-    'switch': ['A network switch, which forwards traffic to the right port.', 'network lan mac arp vlan layer 2', 'Use Router between networks.'],
-    'router': ['A router or a wireless access point.', 'access point wap gateway wifi network nat dns rogue evil twin', 'Use Switch inside one network.'],
+    'network-device': ['Hub, switch, or other network device. Use a label to specify if needed.', 'hub switch network repeater lan broadcast mac arp vlan layer 2 bridge', 'Use Router between networks.'],
+    'router': ['A router or a wireless access point.', 'access point wap gateway wifi network nat dns rogue evil twin', 'Use Network Device inside one network.'],
     'radio-tower': ['A cell tower or another transmitter that sends a radio signal, such as mobile or GPS.', 'cell cellular antenna transmitter broadcast signal gps mobile gsm lte 5g sms imsi stingray jamming', 'Use Router for an ordinary Wi-Fi network.'],
     'virus': ['Malware in general, or a virus that infects files.', 'malware ransomware infection infected keylogger spyware rootkit payload', 'Use Trojan if it hides in something wanted, and Worm if it spreads by itself.'],
     'token': ['An authentication, session or API token.', 'auth jwt api oauth access bearer mfa 2fa otp code credential ticket kerberos', 'Use Cookie if the browser stores it as one.'],
@@ -80,7 +79,7 @@ window.VAPOR = window.VAPOR || {};
   // Where text sits inside the icons that can hold it: x, y and width as a share of the icon.
   VAPOR.TEXT_SPOT = {
     'user': [.5, .8, .5], 'custom-file': [.6, .52, .32], 'webpage': [.5, .63, .84], 'cloud': [.5, .6, .6],
-    'computer': [.5, .43, .55], 'smartphone': [.5, .5, .46], 'cia-triangle': [.5, .73, .46], 'token': [.5, .37, .55], 'shielded': [.5, .45, .55],
+    'computer': [.5, .5, .55], 'smartphone': [.5, .5, .46], 'cia-triangle': [.5, .73, .42], 'token': [.5, .39, .55], 'shielded': [.5, .45, .55],
   };
 
   VAPOR.ATTACK_TYPES = ['Social engineering', 'CAPEC-66: SQL Injection', 'CAPEC-63: Cross-Site Scripting (XSS)', 'CAPEC-62: Cross Site Request Forgery', 'CAPEC-88: OS Command Injection', 'CAPEC-242: Code Injection',

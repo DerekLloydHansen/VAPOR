@@ -567,7 +567,7 @@
     $('icons').innerHTML = h;
   }
   // Icons from another library link to their credit. "src" is set in icons.js, and extra icons carry their library in their key.
-  const SOURCES = { tabler: 'Tabler Icons', mdi: 'Material Design Icons', carbon: 'IBM Carbon', 'noun-project': 'Noun Project' };
+  const SOURCES = { tabler: 'Tabler Icons', mdi: 'Material Design Icons', carbon: 'IBM Carbon', lucide: 'Lucide', phosphor: 'Phosphor Icons', hugeicons: 'Hugeicons', qingicon: 'QingIcon', 'fluent-emoji': 'Fluent Emoji', 'noun-project': 'Noun Project' };
   function credit(key, ic) {
     const from = ic.src || key.match(/^(?:extra:|x-)(tabler|mdi|carbon|product)[:-]/)?.[1], src = from === 'product' ? 'tabler' : from; if (!SOURCES[src]) return '';
     const text = `Icon credit: ${ic.by ? esc(ic.by) + ', ' : ''}${SOURCES[src]}`;

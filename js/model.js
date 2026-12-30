@@ -51,12 +51,14 @@ window.VAPOR = window.VAPOR || {};
       else if (Array.isArray(ic.strokes) && ic.strokes.every(p => typeof p === 'string' && PATH.test(p))) d.icons[k] = { name: str(ic.name, 60) || 'Extra icon', cat: 'extra', vb: 24, strokes: ic.strokes.slice(0, 60) };
       else if (Array.isArray(ic.paths) && ic.paths.length < 80 && ic.paths.every(p => Array.isArray(p) && typeof p[0] === 'string' && PATH.test(p[0]))) d.icons[k] = { name: str(ic.name, 60) || 'Extra icon', cat: 'extra', vb: ic.vb === 32 ? 32 : 24, paths: ic.paths.map(p => p[1] ? [p[0], 1] : [p[0]]) };
     }
+    // Network Device replaced the Hub and Switch icons. Diagrams made before that still open.
+    const now = v => v === 'hub' || v === 'switch' ? 'network-device' : v;
     const icon = v => (Object.hasOwn(V.ICONS, v) || Object.hasOwn(d.icons, v)) ? v : null;
     d.steps = arr(raw.steps, 100).map(s => ({ id: id(s.id), text: str(s.text, 1000), marks: arr(s.marks, 40).map(m => off({ id: id(m.id), on: str(m.on, 40) }, m)) }));
-    d.nodes = arr(raw.nodes, 400).filter(n => icon(n.icon)).map(n => {
-      const o = off({ id: id(n.id), icon: n.icon, x: num(n.x, 0, -20000, 20000), y: num(n.y, 0, -20000, 20000), size: num(n.size, 64, 16, 240), label: str(n.label, 80), text: str(n.text, 12), color: color(n.color), ann: [] }, n);
+    d.nodes = arr(raw.nodes, 400).filter(n => icon(now(n.icon))).map(n => {
+      const o = off({ id: id(n.id), icon: now(n.icon), x: num(n.x, 0, -20000, 20000), y: num(n.y, 0, -20000, 20000), size: num(n.size, 64, 16, 240), label: str(n.label, 80), text: str(n.text, 12), color: color(n.color), ann: [] }, n);
       if (typeof n.on === 'string' && n.on) o.on = str(n.on, 40);
-      o.ann = arr(n.ann, 3).filter(a => icon(a.icon)).map(a => off({ id: id(a.id), icon: a.icon, size: num(a.size, 28, 12, 120), text: str(a.text, 12), color: color(a.color) }, a));
+      o.ann = arr(n.ann, 3).filter(a => icon(now(a.icon))).map(a => off({ id: id(a.id), icon: now(a.icon), size: num(a.size, 28, 12, 120), text: str(a.text, 12), color: color(a.color) }, a));
       return o;
     });
     const has = new Set(d.nodes.map(n => n.id));

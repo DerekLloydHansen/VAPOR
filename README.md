@@ -6,7 +6,7 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 | --- | --- |
 | `about.html` | The About page: what VAPOR is, the articles and the contributors. Its picture is `images/example.svg` |
 | `credits.html` | The icon credits. The sidebar links to a section of this page for each icon that came from a library |
-| `js/icons.js` | The 70 VAPOR icons. 62 come from the introduction slides, one of them (DoS) redrawn. Wait was drawn for VAPOR. Camera, Door, Radio Tower and Prompt are adapted from Tabler Icons (MIT), ID Badge is from Material Design Icons, and AI Model and Building are from IBM Carbon (all Apache 2.0) |
+| `js/icons.js` | The 69 VAPOR icons. 31 come from the introduction slides, one of them (DoS) redrawn. Wait and Network Device were drawn for VAPOR. The other 36 come from open source libraries and are listed in `credits.html` |
 | `js/guide.js` | When to use each icon, the search words, and the attack type suggestions. Edit this to change the advice. |
 | `js/check.js` | The feedback rules |
 | `js/model.js` | The diagram file format |
