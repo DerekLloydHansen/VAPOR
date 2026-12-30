@@ -13,7 +13,7 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 | `js/render.js` | Layout and drawing, shared by the editor and the exports |
 | `js/files.js` | Export of PNG, SVG and VAPOR files, and opening any exported file |
 | `js/pdf.js` | The portrait PDF export |
-| `js/examples.js` | The worked examples from the slides |
+| `js/examples.js` | The examples in the Open window: four of the 101 attack patterns |
 | `js/extra/` | Extra icons that show up in searches: Tabler Icons (MIT), and technical selections from Material Design Icons and IBM Carbon (both Apache 2.0). See `js/extra/LICENSES.txt`. `products.js` holds products by name, drawn with general icons. |
 | `js/app.js` | The editor itself |
 
