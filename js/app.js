@@ -31,9 +31,7 @@
     if (!unsaved) return;
     if (blank()) { $('saved').textContent = ''; return; }
     const ok = V.store.set('doc:' + doc.id, doc); unsaved = !ok;
-    const idx = V.store.get('index', []).filter(x => x.id !== doc.id);
-    idx.unshift({ id: doc.id, title: doc.title, modified: doc.modified });
-    V.store.set('index', idx.slice(0, 200)); V.store.set('last', doc.id);
+    V.store.set('last', doc.id);
     $('saved').textContent = ok ? 'Saved in this browser' : 'Not saved: browser storage is full or blocked. Use Export to keep a copy.';
   }
   function step(from, to) {
@@ -45,51 +43,88 @@
   function load(d, { fit = true, stay = false } = {}) {
     if (doc) {
       saveNow();
-      if (doc.id !== d.id && blank()) opened = opened.filter(x => x.id !== doc.id);
-      else left.set(doc.id, { at: doc.modified, undo, redo, view: { ...view }, copy: unsaved ? snap() : null });
+      if (!blank()) left.set(doc.id, { at: doc.modified, undo, redo, view: { ...view }, copy: unsaved ? snap() : null });
     }
     const was = left.get(d.id), same = was && was.at === d.modified; left.delete(d.id);
     doc = d; sel.clear(); undo = same ? was.undo : []; redo = same ? was.redo : []; lastKey = ''; setLink(null); picking = null; pop = null; replacing = null; hint('');
-    persist(); draw(); if (same && stay) { view = was.view; G = V.layout(doc); draw(); } else if (fit) fitView();
+    if (JSON.stringify(V.store.get('doc:' + doc.id, null)) === snap()) { V.store.set('last', doc.id); $('saved').textContent = 'Saved in this browser'; drawTabs(); } else persist();
+    draw(); if (same && stay) { view = was.view; G = V.layout(doc); draw(); } else if (fit) fitView();
     if (!stay || tab === 'pick') tab = 'write';
     showPane();
   }
 
   // ---------- Diagram tabs ----------
-  // "opened" lists the tabs. Closing a tab keeps the diagram, which stays in the Open window.
+  // A diagram is in one place: in a tab, under "Saved for later" in the Open window, or deleted.
+  // "opened" lists the tabs. All windows of this browser share it, so it is read again before each change. A new diagram that nobody has touched gets a tab but is not stored.
   // "left" remembers the undo steps and the view of a diagram while another one is showing, and a copy if the browser could not save it.
   const left = new Map(), tabRow = $('opened');
-  let opened = (V.store.get('tabs', null) || V.store.get('index', [])).map(x => ({ id: x.id, title: x.title })), tabHtml = '';
+  let opened = [], tabHtml = '', stuck = false; // stuck: the browser did not store the list, so this window keeps its own
+  const readTabs = () => { if (!stuck) opened = V.store.get('tabs', opened); };
+  const writeTabs = () => { stuck = !V.store.set('tabs', opened); };
+  const nameOf = x => x.title || 'Untitled diagram';
+  const stored = id => { try { return V.clean(V.store.get('doc:' + id, null)); } catch { return null; } };
+  const recall = id => { const copy = left.get(id)?.copy; return copy ? V.clean(JSON.parse(copy)) : stored(id); };
   function drawTabs() {
-    const mine = opened.find(x => x.id === doc.id);
-    if (mine) mine.title = doc.title; else opened.push({ id: doc.id, title: doc.title });
-    const html = opened.map(x => { const t = esc(x.title || 'Untitled diagram'), on = x.id === doc.id; return `<div${on ? ' class="on"' : ''}><button type="button" data-tab="${esc(x.id)}" title="${t}"${on ? ' aria-current="page"' : ''}>${t}</button><button type="button" data-shut="${esc(x.id)}" aria-label="Close ${t}" title="Close this tab"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>`; }).join('');
+    readTabs();
+    const untouched = blank();
+    if (!untouched) {
+      const mine = opened.find(x => x.id === doc.id);
+      if (!mine || mine.title !== doc.title) { if (mine) mine.title = doc.title; else opened.push({ id: doc.id, title: doc.title }); writeTabs(); }
+    }
+    const shown = untouched ? [...opened, { id: doc.id, title: '' }] : opened, only = untouched && shown.length === 1;
+    const html = shown.map(x => { const t = esc(nameOf(x)), on = x.id === doc.id; return `<div${on ? ' class="on"' : ''}><button type="button" data-tab="${esc(x.id)}" title="${t}"${on ? ' aria-current="page"' : ''}>${t}</button>${only ? '' : `<button type="button" data-shut="${esc(x.id)}" aria-label="Close ${t}" title="Close this tab"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>`}</div>`; }).join('');
     if (html === tabHtml) return;
     const focused = tabRow.contains(document.activeElement);
-    tabHtml = tabRow.innerHTML = html; tabRow.hidden = opened.length < 2; V.store.set('tabs', opened);
+    tabHtml = tabRow.innerHTML = html;
     const on = tabRow.querySelector('.on'); on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (focused) on.firstChild.focus();
   }
   function showTab(id) {
-    if (id === doc.id) return true;
-    const copy = left.get(id)?.copy;
-    let d;
-    try { d = V.clean(copy ? JSON.parse(copy) : V.store.get('doc:' + id, null)); } catch { /* deleted in another window */ }
-    if (d) { load(d, { stay: true }); return true; }
-    opened = opened.filter(x => x.id !== id); drawTabs(); hint('That diagram is no longer saved in this browser.'); return false;
+    if (id === doc.id) return;
+    const d = recall(id);
+    if (d) load(d, { stay: true }); else leaveTab(id);
   }
+  // Takes a tab away and shows the one beside it, or a new diagram after the last one.
+  function leaveTab(id, erase) {
+    if (id === doc.id && !erase) saveNow();
+    readTabs();
+    const i = Math.max(0, opened.findIndex(x => x.id === id));
+    opened = opened.filter(x => x.id !== id); writeTabs(); left.delete(id);
+    if (erase) V.store.del('doc:' + id);
+    if (id !== doc.id) { drawTabs(); return; }
+    clearTimeout(timer); unsaved = false; doc = null;
+    for (const x of [...opened.slice(i), ...opened.slice(0, i).reverse()]) { const d = recall(x.id); if (d) { load(d, { stay: true }); return; } }
+    load(V.newDoc());
+  }
+  // Examples and linked diagrams can be opened again at any time, so closing one that nobody changed needs no question.
+  const isCopy = d => !d.edits && V.store.get('copies', []).includes(d.id);
+  const asCopy = d => { V.store.set('copies', [...V.store.get('copies', []).filter(x => x !== d.id), d.id].slice(-300)); return d; };
+  const nothingIn = d => !d.nodes.length && !d.containers.length && !d.texts.length && ![d.title, d.objective, d.description, d.attackType, ...d.steps.map(x => x.text)].some(x => x.trim());
   function closeTab(id) {
-    if (opened.length < 2) return;
     if (id === doc.id) saveNow();
-    if (id === doc.id ? unsaved && !blank() : left.get(id)?.copy) { hint('This diagram is not saved, because browser storage is full or blocked. Export it before you close it.'); return; }
-    const empty = id === doc.id && blank(), i = opened.findIndex(x => x.id === id);
-    if (id === doc.id && !showTab((opened[i + 1] || opened[i - 1]).id)) return;
-    opened = opened.filter(x => x.id !== id); left.delete(id); drawTabs();
-    if (!empty) hint('The tab is closed. The diagram is still saved, under Open.');
+    const d = id === doc.id ? doc : recall(id);
+    if (!d || nothingIn(d)) { leaveTab(id, true); return; }
+    if (isCopy(d)) { leaveTab(id, true); hint('Closed. You had not changed it, so there was nothing to save.'); return; }
+    const name = nameOf(d), safe = id === doc.id ? !unsaved : !left.get(id)?.copy;
+    dialog(`Close "${esc(name)}"?`, `<p>${safe ? 'If you save it for later, you can find it under Open. Deleting cannot be undone.' : 'This browser could not save this diagram, because its storage is full or blocked. Export it first if you want to keep it.'}</p>
+      <div class="row"><button type="button" class="primary" id="t-keep">${safe ? 'Save for later' : 'Export'}</button><button type="button" class="line danger" id="t-erase">Delete permanently</button></div>`, 'Cancel');
+    $('t-keep').onclick = () => { dlg.close(); if (safe) { leaveTab(id); hint('Saved for later. You can find it under Open.'); } else { showTab(id); exportDialog(); } };
+    $('t-erase').onclick = () => { dlg.close(); leaveTab(id, true); hint(`"${name}" is deleted.`); };
+    $('t-keep').focus();
   }
   tabRow.addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.tab) showTab(b.dataset.tab); else if (b) closeTab(b.dataset.shut); });
   tabRow.addEventListener('auxclick', e => { const b = e.target.closest('div')?.querySelector('[data-shut]'); if (b && e.button === 1) { e.preventDefault(); closeTab(b.dataset.shut); } });
   tabRow.addEventListener('wheel', e => { if (!e.deltaX) tabRow.scrollLeft += e.deltaY; }, { passive: true });
-  addEventListener('storage', e => { if (e.key === 'vapor:tabs') { opened = V.store.get('tabs', []); drawTabs(); } }); // changed in another window
+  // Follows what another window did: a tab that was closed or deleted there goes away here too, and a diagram that was changed there is shown as it is now.
+  function catchUp() {
+    if (stuck || unsaved || blank()) { drawTabs(); return; }
+    readTabs();
+    const now = opened.some(x => x.id === doc.id) && stored(doc.id);
+    if (!now) leaveTab(doc.id);
+    else if (now.modified !== doc.modified) { doc = now; undo = []; redo = []; lastKey = ''; sel = new Set([...sel].filter(find)); drawTabs(); draw(); showPane(); }
+    else drawTabs();
+  }
+  addEventListener('storage', e => { if (e.key === 'vapor:tabs' || e.key === 'vapor:doc:' + doc.id) catchUp(); });
+  addEventListener('pageshow', e => { if (e.persisted) catchUp(); });
 
   const uniqueStep = on => { const s = { id: V.uid(), text: '', marks: [{ id: V.uid(), on }] }; doc.steps.push(s); return s; };
   const newNode = (icon, x, y, extra = {}) => { const n = { id: V.uid(), icon, x: Math.round(x / 10) * 10, y: Math.round(y / 10) * 10, size: 64, label: '', text: '', color: '', ann: [], ...extra }; doc.nodes.push(n); return n; };
@@ -784,19 +819,20 @@
 
   // ---------- Dialogs ----------
   const dlg = $('dlg'), body = $('dlg-body');
-  function dialog(title, html) { body.innerHTML = `<button type="button" class="close" id="d-close">Close</button><h2>${title}</h2>${html}`; $('d-close').onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); }
+  function dialog(title, html, shut = 'Close') { body.innerHTML = `<button type="button" class="close" id="d-close">${shut}</button><h2>${title}</h2>${html}`; $('d-close').onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); }
   const when = s => new Date(s).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   function openDialog(err = '') {
     saveNow();
-    const list = V.store.get('index', []).filter(x => x.id !== doc.id);
+    readTabs();
+    const list = V.store.keys('doc:').filter(id => id !== doc.id && !opened.some(x => x.id === id)).map(stored).filter(Boolean).sort((a, b) => b.modified.localeCompare(a.modified));
     dialog('Open a diagram', `<div class="drop" id="d-drop"><p>Drop a VAPOR file, PNG, SVG or PDF here.</p><button type="button" class="line" id="d-pick">Choose a file</button></div>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
-      ${list.length ? `<h3>Saved in this browser</h3><div class="docs">${list.map((x, i) => `<div><button type="button" data-doc="${i}">${esc(x.title || 'Untitled diagram')}<small>${esc(when(x.modified))}</small></button><button type="button" data-del="${i}" aria-label="Delete ${esc(x.title || 'untitled diagram')}">Delete</button></div>`).join('')}</div>` : ''}
-      <h3>Examples</h3><div class="docs">${V.EXAMPLES.map(([n], i) => `<div><button type="button" data-ex="${i}">${esc(n)}</button></div>`).join('')}</div>`);
+      ${list.length ? `<h3>Saved for later</h3><p class="soft">These are saved in this browser. Diagrams that are open in a tab are not listed.</p><div class="docs">${list.map((x, i) => `<div><button type="button" data-doc="${i}">${esc(nameOf(x))}<small>${esc(when(x.modified))}</small></button><button type="button" data-del="${i}" aria-label="Delete ${esc(x.title || 'untitled diagram')}">Delete</button></div>`).join('')}</div>` : ''}
+      <h3>Examples</h3><div class="docs">${V.EXAMPLES.map(([n, , note], i) => `<div><button type="button" data-ex="${i}">${esc(n)}<small>${esc(note)}</small></button></div>`).join('')}</div>`);
     dropZone($('d-drop'), fs => openFile(fs[0]));
     $('d-pick').onclick = () => { $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); }; $('file').click(); };
-    body.querySelectorAll('[data-ex]').forEach(b => { b.onclick = () => { load(V.EXAMPLES[+b.dataset.ex][1]()); dlg.close(); }; });
-    body.querySelectorAll('[data-doc]').forEach(b => { b.onclick = () => { try { load(V.clean(V.store.get('doc:' + list[+b.dataset.doc].id))); dlg.close(); } catch { openDialog('That diagram could not be opened.'); } }; });
-    body.querySelectorAll('[data-del]').forEach(b => { b.onclick = () => { if (b.dataset.sure) { const x = list[+b.dataset.del]; V.store.del('doc:' + x.id); left.delete(x.id); opened = opened.filter(y => y.id !== x.id); drawTabs(); V.store.set('index', V.store.get('index', []).filter(y => y.id !== x.id)); openDialog(); } else { b.dataset.sure = 1; b.textContent = 'Really delete?'; } }; });
+    body.querySelectorAll('[data-ex]').forEach(b => { b.onclick = () => { load(asCopy(V.EXAMPLES[+b.dataset.ex][1]())); dlg.close(); }; });
+    body.querySelectorAll('[data-doc]').forEach(b => { b.onclick = () => { const d = stored(list[+b.dataset.doc].id); if (d) { load(d); dlg.close(); } else openDialog('That diagram is no longer saved in this browser.'); }; });
+    body.querySelectorAll('[data-del]').forEach(b => { b.onclick = () => { if (b.dataset.sure) { leaveTab(list[+b.dataset.del].id, true); openDialog(); } else { b.dataset.sure = 1; b.textContent = 'Really delete?'; } }; });
   }
   function dropZone(el, fn) {
     el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); }); el.addEventListener('dragleave', () => el.classList.remove('over'));
@@ -825,7 +861,7 @@
       try { res = await fetch(url, { cache: 'no-cache' }); } catch { throw new Error('The diagram in the link could not be loaded. Check your connection and try the link again.'); }
       if (!res.ok) throw new Error('The diagram in the link was not found.');
       const { doc: d } = await V.readFile(await res.blob()), from = d.id, links = V.store.get('links', {});
-      const fresh = () => { const mine = V.adopt({ ...structuredClone(d), starter: true }); V.store.set('links', { ...V.store.get('links', {}), [from]: mine.id }); return mine; };
+      const fresh = () => { const mine = V.adopt({ ...structuredClone(d), starter: true }); V.store.set('links', { ...V.store.get('links', {}), [from]: mine.id }); return asCopy(mine); };
       let mine = null;
       try { mine = V.clean(V.store.get('doc:' + links[from], null)); } catch { /* not opened before, or deleted */ }
       if (mine?.edits) {
@@ -834,7 +870,7 @@
         $('v-old').onclick = () => { load(fresh()); dlg.close(); }; $('v-new').onclick = () => dlg.close(); $('v-new').focus();
       } else {
         const copy = fresh();
-        if (mine) { copy.id = mine.id; V.store.set('links', { ...links, [from]: mine.id }); } // unchanged since last time, so use the same tab
+        if (mine) { copy.id = mine.id; asCopy(copy); V.store.set('links', { ...links, [from]: mine.id }); } // unchanged since last time, so use the same tab
         load(copy); hint('This is your own copy. Change it as you like.');
       }
     } catch (e) { if (blank()) load(otherwise()); openDialog(e.message); }
@@ -954,12 +990,16 @@
   $('attack-types').innerHTML = V.ATTACK_TYPES.map(t => `<option value="${esc(t)}">`).join('');
 
   // ---------- Start ----------
-  let first = null;
-  try { first = V.clean(V.store.get('doc:' + V.store.get('last', ''), null)); } catch { /* nothing saved yet */ }
-  const usual = () => first || V.EXAMPLES[0][1](), linked = new URLSearchParams(location.search).get('open');
+  // Diagrams from before there were tabs are all under "Saved for later", apart from the last one.
+  const ids = V.store.keys('doc:'), last = V.store.get('last', ''), fresh = !ids.length && !V.store.get('tabs', null);
+  opened = V.store.get('tabs', [{ id: last, title: '' }]).filter(x => ids.includes(x.id)).map(x => ({ id: x.id, title: x.title || stored(x.id)?.title || '' }));
+  if (!fresh) writeTabs();
+  const usual = () => { for (const x of [...opened.filter(x => x.id === last), ...opened]) { const d = stored(x.id); if (d) return d; } return fresh ? asCopy(V.EXAMPLES[0][1]()) : V.newDoc(); };
+  const linked = new URLSearchParams(location.search).get('open');
   fitPanel(); fitIcons(); load(linked ? V.newDoc() : usual()); library(); advise();
   if (linked) openLink(linked, usual);
-  else if (!first) hint('This is an example. Change it, or choose New to start your own.');
+  else if (fresh) hint('This is an example. Change it, or choose New to start your own.');
+  else if (blank() && ids.length) hint('This is a new diagram. The ones you saved for later are under Open.');
   document.fonts?.ready.then(draw);
   V.app = { get doc() { return doc; }, load }; // for tests and the browser console
 }

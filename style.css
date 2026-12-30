@@ -13,6 +13,7 @@ button:disabled{opacity:.4;cursor:default;background:none}
 button.primary{background:var(--ink);color:var(--bg);font-weight:600}
 button.primary:hover{background:var(--sel);color:light-dark(#fff,#111)}
 button.line{border-color:var(--line)}
+button.danger{color:var(--need)}
 button[aria-pressed=true]{background:var(--sel);color:light-dark(#fff,#111)}
 :focus-visible{outline:2px solid var(--sel);outline-offset:1px}
 #canvas:focus-visible{outline-offset:-3px}

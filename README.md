@@ -21,6 +21,8 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 
 Point at an object and drag one of its blue arrows to another object to connect them, or use Draw arrow and click the two objects. Drag a corner to resize an icon. Double-click a text box to type in it.
 
+Every diagram is saved in the browser as you work. Each one is either in a tab or under "Saved for later" in the Open window. Closing a tab asks whether to save the diagram for later or delete it. Several windows of the same browser stay in step.
+
 ## Linking to a diagram
 
 Add `?open=` and the path of a diagram file to the address, such as `https://dereklloydhansen.github.io/VAPOR/?open=/attack-pattern-lab/diagrams/json/26.json`. The file has to be on the same website as the app. Any file that the app exports works. Each person gets their own copy in a new tab beside the diagrams they already have, and opening the same link again returns to that copy.

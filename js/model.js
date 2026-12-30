@@ -10,6 +10,7 @@ window.VAPOR = window.VAPOR || {};
     get(k, d) { try { const v = localStorage.getItem('vapor:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem('vapor:' + k, JSON.stringify(v)); return true; } catch { return false; } },
     del(k) { try { localStorage.removeItem('vapor:' + k); } catch { /* storage is blocked */ } },
+    keys(start) { try { return Object.keys(localStorage).filter(k => k.startsWith('vapor:' + start)).map(k => k.slice(6 + start.length)); } catch { return []; } },
   };
   let browser = V.store.get('browser', null);
   if (!/^[0-9A-Z]{4}$/.test(browser || '')) { browser = rand(4); V.store.set('browser', browser); }
