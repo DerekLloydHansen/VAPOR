@@ -858,6 +858,7 @@
       let url, res;
       try { url = new URL(path, location.href); } catch { /* not an address */ }
       if (!url || url.origin !== location.origin) throw new Error('The link does not lead to a diagram on this website.');
+      url.pathname = url.pathname.replace(/^\/attack-pattern-lab\//i, '/attack-patterns/'); // the 101 Attack Patterns site had this name before, and old links still use it
       try { res = await fetch(url, { cache: 'no-cache' }); } catch { throw new Error('The diagram in the link could not be loaded. Check your connection and try the link again.'); }
       if (!res.ok) throw new Error('The diagram in the link was not found.');
       const { doc: d } = await V.readFile(await res.blob()), from = d.id, links = V.store.get('links', {});
