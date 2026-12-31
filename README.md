@@ -8,6 +8,7 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 | `examples.html` | The Examples page: a link to the 101 Attack Patterns site with four of its diagrams, and the case studies. The four diagrams load from that site (`/attack-patterns/diagrams/`) |
 | `case-studies/` | The case study files: one PDF for each case, and each diagram as `json`, `pdf` and `svg` (the small picture on the page) |
 | `js/header.js` | The "Saved in this browser" note on the Examples, About and icon credits pages. The header itself is written out in all four `.html` files, so change it in each of them |
+| `images/favicon.svg` | The icon in the browser tab. `favicon.png` is for browsers that cannot show the SVG, and `apple-touch-icon.png` is for iPhone and iPad home screens |
 | `credits.html` | The icon credits. The sidebar links to a section of this page for each icon that came from a library |
 | `js/icons.js` | The 69 VAPOR icons. 31 come from the introduction slides, one of them (DoS) redrawn. Wait and Network Device were drawn for VAPOR. The other 36 come from open source libraries and are listed in `credits.html` |
 | `js/guide.js` | When to use each icon, the search words, and the attack type suggestions. Edit this to change the advice. |
