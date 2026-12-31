@@ -7,6 +7,7 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 | `about.html` | The About page: what VAPOR is, the articles and the contributors. Its picture is `images/example.svg` |
 | `examples.html` | The Examples page: a link to the 101 Attack Patterns site with four of its diagrams, and the case studies. The four diagrams load from that site (`/attack-patterns/diagrams/`) |
 | `case-studies/` | The case study files: one PDF for each case, and each diagram as `json`, `pdf` and `svg` (the small picture on the page) |
+| `js/header.js` | The row of open diagrams on the Examples, About and icon credits pages. The header itself is written out in all four `.html` files, so change it in each of them |
 | `credits.html` | The icon credits. The sidebar links to a section of this page for each icon that came from a library |
 | `js/icons.js` | The 69 VAPOR icons. 31 come from the introduction slides, one of them (DoS) redrawn. Wait and Network Device were drawn for VAPOR. The other 36 come from open source libraries and are listed in `credits.html` |
 | `js/guide.js` | When to use each icon, the search words, and the attack type suggestions. Edit this to change the advice. |
@@ -21,7 +22,7 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 
 ## Editing
 
-Point at an object and drag one of its blue arrows to another object to connect them, or use Draw arrow and click the two objects. Drag a corner to resize an icon. Double-click a text box to type in it.
+Point at an object and drag one of its blue arrows to another object to connect them, or use Draw arrow and click the two objects. Drag a corner to resize an icon. Drag something off the white canvas to remove it. Double-click a text box to type in it.
 
 Every diagram is saved in the browser as you work. Each one is either in a tab or under "Saved for later" in the Open window. Closing a tab asks whether to save the diagram for later or delete it. Several windows of the same browser stay in step.
 

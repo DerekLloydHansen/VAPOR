@@ -175,6 +175,7 @@
     G = V.layout(doc);
     svg.innerHTML = `<g transform="translate(${view.x} ${view.y}) scale(${view.k})">${V.scene(doc, G)}${overlay()}${temp}${guides}</g>`;
     $('b-undo').disabled = !undo.length; $('b-redo').disabled = !redo.length;
+    if (drag?.off) for (const id of leaving(drag)) svg.querySelector(`[data-id="${CSS.escape(id)}"]`)?.setAttribute('opacity', '.25');
     placePop(); placeEditor();
     clearTimeout(paint.t); paint.t = setTimeout(feedback, 120);
   }
@@ -234,12 +235,13 @@
   // A container holds the items whose middle is inside it.
   const inBox = (n, c) => !n.on && n.x > c.x && n.x < c.x + c.w && n.y > c.y && n.y < c.y + c.h;
   const toDoc = e => { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left - view.x) / view.k, y: (e.clientY - r.top - view.y) / view.k }; };
-  let fitted = ''; // the view right after the last fit
+  let fitted = '', fitSize = ''; // the view right after the last fit, and what decided the size of the canvas then
+  const canvasSize = () => `${innerWidth}x${innerHeight} ${document.querySelector('main').className}`; // the window and the sidebars decide it
   function fitView() {
     G = V.layout(doc);
     const r = svg.getBoundingClientRect(), b = G.bbox, k = b.w ? Math.min(1.4, (r.width - 80) / b.w, (r.height - 150) / b.h) : 1;
     view.k = Math.max(.2, k); view.x = r.width / 2 - (b.x + b.w / 2) * view.k; view.y = (r.height - 40) / 2 - (b.y + b.h / 2) * view.k;
-    fitted = JSON.stringify(view);
+    fitted = JSON.stringify(view); fitSize = canvasSize();
     draw();
   }
   function zoom(f, cx, cy) {
@@ -478,7 +480,11 @@
           if (Math.abs(n.y - (lead.y + dy)) <= 7) { dy = n.y - lead.y; guides += `<path d="M${Math.min(n.x, lead.x + dx)} ${n.y}H${Math.max(n.x, lead.x + dx)}" stroke="${SEL}" stroke-width="${1 / view.k}" stroke-dasharray="4 3"/>`; }
         }
       }
+      if (drag.wasOut !== false) drag.wasOut = middleOut(drag); // it can start partly hidden, and pulling it back in must not remove it
       for (const i of drag.items) if (i.kind === 'xy') { i.o.x = i.x + dx; i.o.y = i.y + dy; } else { i.o.dx = i.x + dx; i.o.dy = i.y + dy; }
+      const off = outside(e.clientX, e.clientY) || (!drag.wasOut && middleOut(drag)), one = drag.items.length === 1 && drag.items[0].o;
+      if (off) { guides = ''; follow(e.clientX, e.clientY, one.icon ? pic(V.icon(doc, one.icon)) : '', 'Let go to remove'); } else if (drag.off) unfollow();
+      drag.off = off;
     }
     if (drag.type === 'size') { const c = drag.f.o; c.w = Math.max(40, Math.round((p.x - c.x) / 10) * 10); c.h = Math.max(20, Math.round((p.y - c.y) / 10) * 10); }
     if (drag.type.startsWith('box-')) { // only the sides that were grabbed move
@@ -501,14 +507,48 @@
     draw();
   });
 
-  function endDrag() { drag = null; temp = ''; guides = ''; drop = null; svg.classList.remove('pan'); draw(); }
+  function endDrag() { if (drag?.off) unfollow(); drag = null; temp = ''; guides = ''; drop = null; svg.classList.remove('pan'); draw(); }
+  // ---------- Dragging something off the canvas removes it ----------
+  // Whether a point in the window is outside the white area. On a small window the sidebars lie over the canvas.
+  function outside(x, y) {
+    const b = $('stage').getBoundingClientRect(); if (x < b.left || x > b.right || y < b.top || y > b.bottom) return true;
+    return !!document.elementFromPoint(x, y)?.closest('#library, #panel');
+  }
+  // An item goes when the pointer leaves the white area. A single object also goes when its middle does, because it would be hidden there.
+  const middleOut = ({ items: [i, more] }) => { if (more || i.kind !== 'xy' || !i.o.icon) return false; const r = svg.getBoundingClientRect(); return outside(r.left + view.x + i.o.x * view.k, r.top + view.y + i.o.y * view.k); };
+  // Everything that would go: what is dragged, the things on it and its arrows.
+  function leaving(d) {
+    const ids = new Set([...sel, ...d.items.map(i => i.o.id)]);
+    for (const e of doc.edges) if (ids.has(e.from) || ids.has(e.to)) ids.add(e.id);
+    for (const n of doc.nodes) { if (n.on && ids.has(n.on)) ids.add(n.id); if (ids.has(n.id)) for (const a of n.ann) ids.add(a.id); }
+    for (const st of doc.steps) for (const m of st.marks) if (ids.has(m.on)) ids.add(m.id);
+    return ids;
+  }
+  // The picture that follows the pointer, with a note under it.
+  function follow(x, y, html, note = '') {
+    let g = $('ghost'); if (!g) { g = document.createElement('div'); g.id = 'ghost'; document.body.append(g); }
+    const want = html + (note && `<b>${note}</b>`); if (g.was !== want) { g.innerHTML = want; g.was = want; }
+    if (note) { x = Math.max(80, Math.min(innerWidth - 80, x)); y = Math.max(32, Math.min(innerHeight - 64, y)); }
+    g.classList.toggle('off', !!note); g.style.transform = `translate(${x}px,${y}px)`;
+  }
+  const unfollow = () => document.querySelectorAll('#ghost').forEach(g => g.remove());
+  function removeDragged(d) {
+    const now = doc; doc = JSON.parse(d.before);
+    const one = d.items.length === 1 && find(d.items[0].o.id), was = doc.edges.length;
+    const what = !one ? `${d.items.length} items were` : { node: () => `${V.nameOf(doc, one.o)} was`, ann: () => `${V.icon(doc, one.o.icon).name} was`, text: () => 'The text box was', box: () => 'The container was', mark: () => 'The step number was' }[one.kind]();
+    doc.edits = now.edits; sel = new Set([...sel, ...d.items.map(i => i.o.id)]); removeSelected();
+    const gone = was - doc.edges.length;
+    hint(`${what} removed${gone ? `, along with ${gone > 1 ? gone + ' arrows' : '1 arrow'}` : ''}. Choose Undo to bring ${one && !gone ? 'it' : 'them'} back.`);
+  }
+
   function pointerDone(e) {
     touches.delete(e.pointerId); if (pinch) { if (touches.size < 2) pinch = null; return; }
     if (!drag) return;
-    const d = drag, t = drop; endDrag();
+    const d = drag, t = drop; if (d.off) unfollow(); endDrag();
     const cancelled = e.type === 'pointercancel';
     if (d.before && d.moved) {
       if (cancelled) { doc = JSON.parse(d.before); return draw(); }
+      if (d.off) return removeDragged(d);
       if (d.type === 'from' || d.type === 'to') { if (t && t !== d.f.o[d.type]) { d.f.o[d.type] = t; delete d.f.o.bend; } else return; }
       undo.push(d.before); redo = []; lastKey = ''; touched(); if (tab === 'pick') showPane(); return;
     }
@@ -663,7 +703,7 @@
     t.focus();
   });
   // Ends the drag and returns it. Nothing is added to the diagram here.
-  function letGo() { const c = carry; carry = null; document.querySelectorAll('#ghost').forEach(g => g.remove()); if (c) { c.over = drop; drop = null; draw(); } return c; }
+  function letGo() { const c = carry; carry = null; unfollow(); if (c) { c.over = drop; drop = null; draw(); } return c; }
   const overCanvas = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('#canvas');
   addEventListener('pointermove', e => {
     if (!carry || e.pointerId !== carry.pointer) return;
@@ -671,10 +711,11 @@
     if (!carry.ghost) {
       if (Math.hypot(e.clientX - carry.x, e.clientY - carry.y) < 6) return;
       closePop(); // it would be in the way
-      carry.ghost = document.createElement('div'); carry.ghost.id = 'ghost'; carry.ghost.innerHTML = pic(lookup(carry.key)); document.body.append(carry.ghost);
+      carry.ghost = true;
     }
-    carry.ghost.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; // drawn on a layer of its own, so nothing is left behind on the page
-    const t = overCanvas(e) ? under(toDoc(e)) : null, was = drop;
+    const on = !!overCanvas(e); if (on) carry.been = true;
+    follow(e.clientX, e.clientY, pic(lookup(carry.key)), carry.been && !on ? 'Let go to cancel' : '');
+    const t = on ? under(toDoc(e)) : null, was = drop;
     drop = t && !(t.kind === 'node' && lookup(carry.key).cat === 'actor') ? t.id : null; if (drop !== was) draw();
   }, true);
   addEventListener('pointerup', e => {
@@ -845,7 +886,7 @@
     const list = V.store.keys('doc:').filter(id => id !== doc.id && !opened.some(x => x.id === id)).map(stored).filter(Boolean).sort((a, b) => b.modified.localeCompare(a.modified));
     dialog('Open a diagram', `<div class="drop" id="d-drop"><p>Drop a VAPOR file, PNG, SVG or PDF here.</p><button type="button" class="line" id="d-pick">Choose a file</button></div>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
       ${list.length ? `<h3>Saved for later</h3><p class="soft">These are saved in this browser. Diagrams that are open in a tab are not listed.</p><div class="docs">${list.map((x, i) => `<div><button type="button" data-doc="${i}">${esc(nameOf(x))}<small>${esc(when(x.modified))}</small></button><button type="button" data-del="${i}" aria-label="Delete ${esc(x.title || 'untitled diagram')}">Delete</button></div>`).join('')}</div>` : ''}
-      <p class="from">Open Example Files from <a href="examples.html" target="_blank" rel="noopener">Examples page</a>.</p>`);
+      <p class="from">Open Example Files from <a href="examples.html">Examples page</a>.</p>`);
     dropZone($('d-drop'), fs => openFile(fs[0]));
     $('d-pick').onclick = () => { $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); }; $('file').click(); };
     body.querySelectorAll('[data-doc]').forEach(b => { b.onclick = () => { const d = stored(list[+b.dataset.doc].id); if (d) { load(d); dlg.close(); } else openDialog('That diagram is no longer saved in this browser.'); }; });
@@ -1015,7 +1056,11 @@
   });
   addEventListener('dragover', e => e.preventDefault());
   addEventListener('drop', e => { e.preventDefault(); if (!dlg.open && e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]); });
-  addEventListener('pagehide', saveNow);
+  // The other pages open in this same window, so the diagram is saved on the way out, and Undo and the view are kept for the way back.
+  const steps = most => Object.fromEntries([...left, [doc.id, { at: doc.modified, undo, redo, view }]].map(([id, x]) => [id, { at: x.at, undo: x.undo.slice(-most), redo: x.redo.slice(-most), view: x.view }]));
+  const spot = () => JSON.stringify(view) === fitted && fitSize !== canvasSize() ? '' : canvasSize(); // empty when the window has changed since the view was fitted
+  addEventListener('pagehide', () => { saveNow(); for (const most of [50, 5, 0]) try { sessionStorage.setItem('vapor:steps', JSON.stringify({ spot: spot(), whole: JSON.stringify(view) === fitted, left: steps(most) })); break; } catch { /* too big: keep fewer */ } });
+  addEventListener('beforeunload', e => { saveNow(); if ((unsaved && !blank()) || [...left.values()].some(x => x.copy)) e.preventDefault(); }); // this browser could not save it, so ask first
   new ResizeObserver(() => draw()).observe($('stage'));
   $('attack-types').innerHTML = V.ATTACK_TYPES.map(t => `<option value="${esc(t)}">`).join('');
 
@@ -1026,8 +1071,14 @@
   if (!fresh) writeTabs();
   const usual = () => { for (const x of [...opened.filter(x => x.id === last), ...opened]) { const d = stored(x.id); if (d) return d; } return fresh ? asCopy(V.firstExample()) : V.newDoc(); };
   const linked = new URLSearchParams(location.search).getAll('open').filter(Boolean).slice(0, 20);
-  fitPanel(); fitIcons(); load(linked.length ? V.newDoc() : usual()); library(); advise();
+  const ask = new URLSearchParams(location.search).get('do'); // New and Open on the other pages lead here
+  let kept = {}; try { kept = JSON.parse(sessionStorage.getItem('vapor:steps')) || {}; for (const [id, x] of Object.entries(kept.left || {})) if (Array.isArray(x.undo) && Array.isArray(x.redo)) left.set(id, { ...x, copy: null }); } catch { /* nothing was kept */ }
+  fitPanel(); fitIcons(); load(linked.length || ask === 'new' ? V.newDoc() : usual(), { stay: kept.spot === canvasSize() }); library(); advise();
+  if (kept.whole && kept.spot === canvasSize()) { fitted = JSON.stringify(view); fitSize = canvasSize(); }
+  if (ask) history.replaceState(null, '', location.pathname + location.hash);
   if (linked.length) openLink(linked, usual);
+  else if (ask === 'new') svg.focus({ preventScroll: true });
+  else if (ask === 'open') openDialog();
   else if (fresh) hint('This is an example. Change it, or choose New to start your own.');
   else if (blank() && ids.length) hint('This is a new diagram. The ones you saved for later are under Open.');
   document.fonts?.ready.then(draw);

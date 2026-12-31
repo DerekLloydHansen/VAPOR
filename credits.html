@@ -8,13 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=20261231-2">
+<link rel="stylesheet" href="style.css?v=20261231-3">
 <style>
 /* style.css fixes the editor to the height of the window. This page scrolls instead. */
 html,body{height:auto}
 body{display:block;overflow:visible;font-size:17px;line-height:1.6}
-header{flex-wrap:nowrap}
-header .mark{display:block;margin:0 auto 0 0;padding:0;font-size:21px}
 main{display:block;max-width:720px;margin:0 auto;padding:40px 20px 72px}
 h1{font-size:clamp(28px,6vw,40px);line-height:1.12;font-weight:800;margin:0 0 18px;text-wrap:balance}
 h2{font-size:23px;margin:44px 0 12px}
@@ -28,9 +26,22 @@ main a{color:var(--sel)}
 <body>
 <header>
   <a class="mark" href="./">VAPOR</a>
-  <a href="examples.html">Examples</a>
-  <a href="./">Open the editor</a>
+  <nav aria-label="File">
+    <a href="./?do=new">New</a>
+    <a href="./?do=open">Open</a>
+    <button type="button" disabled title="Go back to a diagram to export it">Export</button>
+  </nav>
+  <nav aria-label="Pages">
+    <a href="examples.html">Examples</a>
+    <a href="about.html">About</a>
+  </nav>
+  <nav aria-label="Edit">
+    <button type="button" disabled>Undo</button>
+    <button type="button" disabled>Redo</button>
+  </nav>
+  <span id="saved"></span>
 </header>
+<nav id="opened" aria-label="Your diagrams" hidden></nav>
 <main>
   <h1>Icon credits</h1>
   <p>VAPOR uses icons from the sources below. The full license texts of the open source libraries are in <a href="js/extra/LICENSES.txt">one file</a>.</p>
@@ -98,5 +109,6 @@ main a{color:var(--sel)}
     </ul>
   </section>
 </main>
+<script src="js/header.js?v=20261231-3"></script>
 </body>
 </html>

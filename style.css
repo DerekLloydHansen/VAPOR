@@ -25,18 +25,24 @@ h3{font-size:15px;margin:18px 0 6px;font-weight:600}
 p{margin:0 0 10px}
 .soft{color:var(--soft);font-size:14px}
 
+header,#opened{font-size:15px;line-height:1.45}
 header{display:flex;align-items:center;gap:4px;padding:8px 14px;border-bottom:1px solid var(--line);flex:none}
 .mark{font-weight:800;font-size:21px;margin-right:12px}
 header nav{display:flex;border-right:1px solid var(--line);padding-right:6px;margin-right:6px}
-header a{color:inherit;text-decoration:none;border-radius:6px;padding:7px 11px;white-space:nowrap}
-header a:hover{background:var(--sel-bg)}
+header a{color:inherit;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:7px 11px;white-space:nowrap}
+header a.mark{padding:0;border:0}
+header a[aria-current]{background:var(--sel-bg);color:var(--sel);box-shadow:inset 0 -3px var(--sel)}
+header a:not(.mark):hover{background:var(--sel-bg)}
 #saved{flex:1;color:var(--soft);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* One tab for each diagram that is open. The row shows when there are two or more. */
+/* One tab for each diagram that is open. The other pages show the same row, as links back to the diagrams. */
 #opened{flex:none;display:flex;gap:4px;padding:6px 14px 0;background:var(--rail);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
 #opened div{flex:0 1 220px;min-width:120px;display:flex;align-items:center;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0}
 #opened .on{background:var(--bg);box-shadow:inset 0 3px var(--sel)}
 #opened button:hover{background:light-dark(#0001,#fff1)}
 #opened button{border-radius:7px 7px 0 0;min-height:34px;font-size:14px}
+#opened a{color:inherit;text-decoration:none}
+#opened a:hover{background:light-dark(#0001,#fff1);border-radius:7px 7px 0 0}
+#opened a[data-tab]{padding:8px 11px 7px;font-size:14px}
 #opened [data-tab]{flex:1;text-align:left;padding:7px 2px 6px 11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #opened .on [data-tab]{font-weight:600}
 #opened [data-shut]{flex:none;width:30px;padding:0;display:grid;place-items:center;color:var(--soft)}
@@ -117,6 +123,9 @@ main.shut{--right:50px}
 #hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;color:#fff;border-radius:8px;padding:8px 14px;margin:0;font-size:14px;max-width:min(92%,480px);width:max-content;pointer-events:none}
 #ghost{position:fixed;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;will-change:transform;pointer-events:none;z-index:50;opacity:.8;color:#111}
 #ghost svg{width:100%;height:100%}
+#ghost.off{color:var(--need);opacity:1}
+#ghost b{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);white-space:nowrap;background:#b3131b;color:#fff;border-radius:6px;padding:4px 10px;font-size:14px}
+#ghost b:only-child{top:50%}
 
 .tabs{display:flex;border-bottom:1px solid var(--line);padding:0 46px 0 8px}
 .tabs button{flex:auto;white-space:nowrap;border-radius:0;padding:12px 4px;border-bottom:3px solid transparent;margin-bottom:-1px}
@@ -189,6 +198,7 @@ th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)
   header{flex-wrap:wrap;padding:6px 10px;gap:2px}
   header nav{padding-right:2px;margin-right:2px}
   header button{padding:7px 4px;font-size:14px}
+  header nav:last-of-type{border:0}
   header a{padding:7px 4px;font-size:14px}
   .mark{display:none}
   #saved{display:none}
