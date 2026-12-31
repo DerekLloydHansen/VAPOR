@@ -31,18 +31,18 @@ header{display:flex;align-items:center;gap:4px;padding:8px 14px;border-bottom:1p
 header nav{display:flex;border-right:1px solid var(--line);padding-right:6px;margin-right:6px}
 header a{color:inherit;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:7px 11px;white-space:nowrap}
 header a.mark{padding:0;border:0}
-header a[aria-current]{background:var(--sel-bg);color:var(--sel);box-shadow:inset 0 -3px var(--sel)}
+header a[aria-current]{position:relative}
+header a[aria-current]::after{content:'';position:absolute;left:11px;right:11px;bottom:1px;height:3px;background:var(--ink)}
+/* A heading for screen readers. On screen, the line in the header says which page this is. */
+.unseen{position:absolute;width:1px;height:1px;margin:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 header a:not(.mark):hover{background:var(--sel-bg)}
 #saved{flex:1;color:var(--soft);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* One tab for each diagram that is open. The other pages show the same row, as links back to the diagrams. */
+/* One tab for each diagram that is open. */
 #opened{flex:none;display:flex;gap:4px;padding:6px 14px 0;background:var(--rail);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
 #opened div{flex:0 1 220px;min-width:120px;display:flex;align-items:center;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0}
 #opened .on{background:var(--bg);box-shadow:inset 0 3px var(--sel)}
 #opened button:hover{background:light-dark(#0001,#fff1)}
 #opened button{border-radius:7px 7px 0 0;min-height:34px;font-size:14px}
-#opened a{color:inherit;text-decoration:none}
-#opened a:hover{background:light-dark(#0001,#fff1);border-radius:7px 7px 0 0}
-#opened a[data-tab]{padding:8px 11px 7px;font-size:14px}
 #opened [data-tab]{flex:1;text-align:left;padding:7px 2px 6px 11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #opened .on [data-tab]{font-weight:600}
 #opened [data-shut]{flex:none;width:30px;padding:0;display:grid;place-items:center;color:var(--soft)}
@@ -201,6 +201,9 @@ th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)
   header nav:last-of-type{border:0}
   header a{padding:7px 4px;font-size:14px}
   .mark{display:none}
+  header a.mark{display:block;font-size:17px;margin:0 6px 0 4px}
+  a.mark~nav:last-of-type{display:none} /* Undo and Redo do nothing there, and the name leads back to the diagram */
+  header a[aria-current]::after{left:4px;right:4px}
   #saved{display:none}
 }
 @media(prefers-reduced-motion:no-preference){button{transition:background .12s}}
