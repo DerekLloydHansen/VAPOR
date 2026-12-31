@@ -314,7 +314,22 @@
   const canHost = n => n.id !== picking && n.ann.length < 3 && !(n.on && arrowsOf(picking).length);
   // An arrow can carry anything except the two items that it joins.
   const canCarry = e => e.from !== picking && e.to !== picking;
-  function pickHost(id) { picking = id; hint(`Click the item${doc.edges.some(canCarry) ? ' or arrow' : ''} that this component belongs to. Press Esc to keep it as a thing.`, true); draw(); }
+  function pickHost(id) { picking = id; hint(`Drag it onto the item${doc.edges.some(canCarry) ? ' or arrow' : ''} it belongs to, or click that item. Press Esc to keep it as a thing.`, true); draw(); }
+  // What the component would go onto at a point: an item, counting its label and components as part of it, or an arrow.
+  function hostAt(p) {
+    const t = under(p, picking); if (t?.kind === 'node') return t;
+    const n = doc.nodes.find(n => n.id !== picking && !n.on && G.boxes[n.id].some(b => p.x > b.x - 4 && p.x < b.x + b.w + 4 && p.y > b.y - 4 && p.y < b.y + b.h + 4));
+    return n ? { kind: 'node', id: n.id, o: n } : t;
+  }
+  // While it is dragged, an item under the pointer or under the middle of the component comes before an arrow.
+  const hostFor = (p, o) => { const a = [hostAt(p), hostAt(o)].filter(Boolean); return a.find(t => t.kind === 'node' && canTake(t)) || a.find(canTake) || a[0]; };
+  const canTake = t => !!t && (t.kind === 'node' ? canHost(t.o) : canCarry(t.o));
+  // Attaches the component that is being placed. It stays in hand if this target cannot take it.
+  function giveTo(t) {
+    if (!canTake(t)) { hint(t.kind === 'edge' ? 'That arrow is connected to this item. Choose another arrow or item.' : t.o.ann.length >= 3 ? 'That item already has three annotations. Choose another one.' : 'That item is on an arrow, so the arrows of this one could not move to it. Choose another item, or the arrow itself.', true); return; }
+    const who = picking; picking = null; drop = null; hint('');
+    if (t.kind === 'node') checkComponent(who, t.o); else checkCarried(who, t.o);
+  }
   // A component has no arrows, label or components of its own, so say what will happen to them first.
   function checkCarried(id, arrow) {
     const n = find(id).o, gone = arrowsOf(id), many = gone.length > 1, notes = [], name = k => esc(V.nameOf(doc, doc.nodes.find(x => x.id === arrow[k])));
@@ -383,6 +398,7 @@
   const bindDirections = (el, id) => el.querySelectorAll('[data-dir]').forEach(b => { b.onclick = () => { const e = find(id).o, k = b.dataset.dir; change(() => { if (k === 'from') { [e.from, e.to] = [e.to, e.from]; } e.both = k === 'both'; }); paint(); showPane(); edgeBar(id); }; });
   function edgeBar(id) { const e = find(id)?.o; if (e && e.from !== e.to) openPop(id, 'bar', directions(e), el => bindDirections(el, id)); }
 
+  const within = (p, b, pad) => p.x > b.x - pad && p.x < b.x + b.w + pad && p.y > b.y - pad && p.y < b.y + b.h + pad;
   // The object or arrow under a point, for dropping things onto.
   function under(p, skip) {
     for (const n of [...doc.nodes].reverse()) { if (n.id === skip) continue; const b = G.boxes[n.id][0]; if (p.x > b.x - 6 && p.x < b.x + b.w + 6 && p.y > b.y - 6 && p.y < b.y + b.h + 6) return { kind: 'node', id: n.id, o: n }; }
@@ -411,11 +427,10 @@
     let f = id && find(id);
     const before = snap();
     if (picking) {
-      const t = under(p, picking), who = picking;
-      if (t?.kind === 'node' && !canHost(t.o)) { hint(t.o.ann.length >= 3 ? 'That item already has three annotations. Click another one.' : 'That item is on an arrow, so the arrows of this one could not move to it. Click another item, or the arrow itself.', true); return; }
-      if (t?.kind === 'edge' && !canCarry(t.o)) { hint('That arrow is connected to this item. Click another arrow or item.', true); return; }
-      picking = null; drop = null; hint('');
-      if (t?.kind === 'node') checkComponent(who, t.o); else if (t?.kind === 'edge') checkCarried(who, t.o); else draw();
+      const t = hostAt(p), o = find(picking)?.o, b = o && G.boxes[picking][0];
+      if (o && !o.on && within(p, b, 6)) drag = { type: 'move', items: [{ o, kind: 'xy', x: o.x, y: o.y }], p, before, giving: picking }; // drag it to where it belongs
+      else if (t) giveTo(t);
+      else { picking = null; drop = null; hint('It stays a thing.'); draw(); }
       return;
     }
     if (link) {
@@ -460,7 +475,7 @@
     if (!drag) {
       const q = toDoc(e);
       if (link?.from) { rubber(link.from, q); draw(); return; }
-      if (link || picking) { const t = link ? objectAt(q) : under(q, picking), id = t && (link || (t.kind === 'node' ? canHost(t.o) : t.kind === 'edge' && canCarry(t.o)) ? t.id : null); if ((id || null) !== drop) { drop = id || null; draw(); } return; }
+      if (link || picking) { const t = link ? objectAt(q) : hostAt(q), id = t && (link || canTake(t)) ? t.id : null; if ((id || null) !== drop) { drop = id || null; draw(); } return; }
       if (e.pointerType === 'touch') return;
       const h = e.target.closest('[data-h=connect]')?.dataset.from || objectAt(q, 6)?.id || (hover && objectAt(q, 34 / view.k)?.id === hover ? hover : null);
       if (h !== hover) { hover = h; draw(); }
@@ -485,6 +500,7 @@
       const off = outside(e.clientX, e.clientY) || (!drag.wasOut && middleOut(drag)), one = drag.items.length === 1 && drag.items[0].o;
       if (off) { guides = ''; follow(e.clientX, e.clientY, one.icon ? pic(V.icon(doc, one.icon)) : '', 'Let go to remove'); } else if (drag.off) unfollow();
       drag.off = off;
+      if (drag.giving) { const t = off ? null : hostFor(p, one); drop = canTake(t) ? t.id : null; if (drop) guides = ''; }
     }
     if (drag.type === 'size') { const c = drag.f.o; c.w = Math.max(40, Math.round((p.x - c.x) / 10) * 10); c.h = Math.max(20, Math.round((p.y - c.y) / 10) * 10); }
     if (drag.type.startsWith('box-')) { // only the sides that were grabbed move
@@ -546,6 +562,12 @@
     if (!drag) return;
     const d = drag, t = drop; if (d.off) unfollow(); endDrag();
     const cancelled = e.type === 'pointercancel';
+    if (d.giving && !d.off) { // it goes back to its place first, and from there onto the item it was dropped on
+      const at = { x: d.items[0].o.x, y: d.items[0].o.y }; doc = JSON.parse(d.before); G = V.layout(doc); if (cancelled || !find(d.giving)) return;
+      const on = d.moved ? hostFor(toDoc(e), at) : hostAt(d.p); if (on && (d.moved || on.kind === 'node')) giveTo(on); else pickHost(d.giving);
+      return;
+    }
+    if (d.giving) { picking = null; hint(''); }
     if (d.before && d.moved) {
       if (cancelled) { doc = JSON.parse(d.before); return draw(); }
       if (d.off) return removeDragged(d);
@@ -682,6 +704,7 @@
   // Put an icon somewhere: onto an object, onto an arrow, or on the empty canvas.
   function place(key, p, target) {
     const ic = lookup(key);
+    if (picking) { picking = null; hint(''); }
     if (replacing && find(replacing)) { const f = find(replacing); replacing = null; change(() => { f.o.icon = own(key); if (ic.named && f.kind === 'node' && !f.o.label) f.o.label = ic.name; if (!V.TEXT_SPOT[f.o.icon]) f.o.text = ''; }); hint(''); showPane(); library(); return; }
     let id;
     if (target?.kind === 'node') { if (ic.cat === 'actor') { hint('Actors stand on their own. Drop them on the empty canvas.'); return; } id = attach(own(key), target.o); }
@@ -1046,7 +1069,7 @@
     else if (cmd && k === 'a') { e.preventDefault(); select([...doc.nodes.filter(n => !n.on), ...doc.containers, ...doc.texts].map(x => x.id), 'pick'); }
     else if (cmd) return;
     else if (k === 'delete' || k === 'backspace') { e.preventDefault(); removeSelected(); }
-    else if (k === 'escape') { if (picking) { picking = null; hint(''); draw(); } else if (link) { setLink(null); draw(); } else if (pop) { closePop(); draw(); } else { replacing = null; hint(''); select([]); } }
+    else if (k === 'escape') { if (picking) { if (drag?.giving) { doc = JSON.parse(drag.before); endDrag(); } picking = null; hint(''); draw(); } else if (link) { setLink(null); draw(); } else if (pop) { closePop(); draw(); } else { replacing = null; hint(''); select([]); } }
     else if (k === 'a') $('t-arrow').click();
     else if (k === 't') { e.preventDefault(); addText(); }
     else if (k.startsWith('arrow') && sel.size && document.activeElement === svg) {
