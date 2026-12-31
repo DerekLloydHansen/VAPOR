@@ -1,0 +1,273 @@
+{
+ "format": "vapor-file",
+ "seal": "74196152dd6b3949",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "CQFF-6CMA",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T01:32:00.777Z",
+  "modified": "2026-12-31T01:32:00.777Z",
+  "edits": 0,
+  "browsers": [
+   "NQKB"
+  ],
+  "title": "Stuxnet, Part 4: Take Over",
+  "author": "",
+  "objective": "Put hidden code into the controller that runs the centrifuges.",
+  "cia": [
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK T0889: Modify Program",
+  "description": "The attackers want their own code in the controller, a small computer that runs machines. Engineers program it with Siemens Step 7, which sends everything through one library file. The worm swaps in its own copy, which passes most requests along but can change what goes each way. This is an attacker in the middle inside a single computer. The changed program breaches integrity, and it stays in the controller even if the computer is cleaned. Signed programs and an independent check of the controller would reveal the change.",
+  "steps": [
+   {
+    "id": "0BT8GKAZRM",
+    "text": "The worm has reached the engineering computer and follows the attackers' built-in orders.",
+    "marks": [
+     {
+      "id": "QWM247RFJ4",
+      "on": "BBA653P5YX"
+     }
+    ]
+   },
+   {
+    "id": "CWY1K4WAHD",
+    "text": "It replaces the library that Step 7, the Siemens programming software, uses to talk to controllers.",
+    "marks": [
+     {
+      "id": "5SH3YZC853",
+      "on": "MZX99NNA9K"
+     }
+    ]
+   },
+   {
+    "id": "WCS8NYBEJR",
+    "text": "When the right controller is connected, the fake library adds the attackers' code to its program.",
+    "marks": [
+     {
+      "id": "EPWYNMJ696",
+      "on": "NVCS9VP2WX"
+     }
+    ]
+   },
+   {
+    "id": "Y4177ZF6RE",
+    "text": "An engineer checks the controller's program. The fake library removes the attackers' code from the answer, so everything looks normal.",
+    "marks": [
+     {
+      "id": "ZDAWESNTB9",
+      "on": "8DMWRJ1AP5"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "BYQ1T3QVGD",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "RP3SKEB2AD",
+    "icon": "software",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Stuxnet",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "5HYYQQKC6Q",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "H1KCJ93P5V",
+    "icon": "file",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Step 7 library",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "A4JZB92RDV",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "JHBHKTCTC5",
+      "icon": "disguised",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "W2BHZ529F2",
+    "icon": "user",
+    "x": 484,
+    "y": 362,
+    "size": 64,
+    "label": "Engineer",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "Z08KX77H3K",
+    "icon": "industrial-control-system",
+    "x": 848,
+    "y": 362,
+    "size": 64,
+    "label": "Controller (PLC)",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "0E5AC9TAQ7",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "MRE3AT55P4",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "9JCV4KN2ZZ",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "80CA7QX0V6",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "MZX99NNA9K"
+   },
+   {
+    "id": "EPNPDVSCS4",
+    "icon": "custom-file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "PLC",
+    "color": "",
+    "ann": [
+     {
+      "id": "SYDGRTKWEE",
+      "icon": "malicious",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "NVCS9VP2WX"
+   },
+   {
+    "id": "2S4TVQFDMV",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "Clean program",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "DCR576FXGD",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "8DMWRJ1AP5"
+   }
+  ],
+  "edges": [
+   {
+    "id": "BBA653P5YX",
+    "from": "BYQ1T3QVGD",
+    "to": "RP3SKEB2AD",
+    "both": false,
+    "dash": true,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "MZX99NNA9K",
+    "from": "RP3SKEB2AD",
+    "to": "H1KCJ93P5V",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "NVCS9VP2WX",
+    "from": "H1KCJ93P5V",
+    "to": "Z08KX77H3K",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "8DMWRJ1AP5",
+    "from": "W2BHZ529F2",
+    "to": "H1KCJ93P5V",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [
+   {
+    "id": "FFZ2J4YYAD",
+    "x": 424,
+    "y": 25,
+    "w": 513,
+    "h": 170,
+    "label": "Engineering computer",
+    "dash": false
+   }
+  ],
+  "texts": [],
+  "icons": {}
+ }
+}

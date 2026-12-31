@@ -1,0 +1,291 @@
+{
+ "format": "vapor-file",
+ "seal": "ef2edcf966b051d4",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "ETNK-49DA",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.060Z",
+  "modified": "2026-12-31T04:42:08.060Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Equifax, Part 1: Get In",
+  "author": "",
+  "objective": "Break in through a known flaw that was not fixed.",
+  "cia": [
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK T1190: Exploit Public-Facing Application",
+  "description": "Equifax collects credit records on most American adults, which makes it a rich target. People use this website to dispute mistakes in their records. A fix for the flaw has been available for two months. Equifax told its staff to install it within 48 hours, but had no full list of where it used Struts. The attackers now control the website's server, which breaches integrity. A complete list of systems, with one named owner for each, would have caught this.",
+  "steps": [
+   {
+    "id": "PFYBWWF2CB",
+    "text": "On March 8, 2017, the government's cyber team warns of a serious flaw in Apache Struts, a tool for building websites.",
+    "marks": [
+     {
+      "id": "G2WZDCS90M",
+      "on": "CNQYRK3Q67"
+     }
+    ]
+   },
+   {
+    "id": "163AV26VDM",
+    "text": "Equifax emails the warning to more than 400 people. The developer who runs the dispute website is not on the list.",
+    "marks": [
+     {
+      "id": "0PC94GA6TN",
+      "on": "44JV7PFSRG"
+     }
+    ]
+   },
+   {
+    "id": "TB0FRWGJ9P",
+    "text": "Equifax scans its systems for the flaw, but misses this website.",
+    "marks": [
+     {
+      "id": "9D97XWVHQ8",
+      "on": "7ZB9W79YVA"
+     }
+    ]
+   },
+   {
+    "id": "ERDFGVKQYX",
+    "text": "On May 13, attackers use the flaw to run their own commands on the website's server.",
+    "marks": [
+     {
+      "id": "3EJW5ZVYDW",
+      "on": "EGAE2WAX3R"
+     }
+    ]
+   },
+   {
+    "id": "GZ599CPPYJ",
+    "text": "They install about 30 hidden control pages, called web shells, so that they can return at any time.",
+    "marks": [
+     {
+      "id": "RY6MXHN5MH",
+      "on": "NG4WAMYY48"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "81SHABTWS2",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "YMKCYM3YX5",
+    "icon": "webpage",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Dispute website",
+    "text": "Disputes",
+    "color": "",
+    "ann": [
+     {
+      "id": "9C2EZSQT95",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "6YXTXC432W",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "W801ZFB3RX",
+    "icon": "protector",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Equifax security team",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "QCBK491WPG",
+      "icon": "user-error",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "8P936MGDT1",
+    "icon": "user",
+    "x": 484,
+    "y": 340,
+    "size": 64,
+    "label": "Website's developer",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "KZBJET253E",
+    "icon": "building",
+    "x": 848,
+    "y": 340,
+    "size": 64,
+    "label": "US-CERT",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "P4WXQ9N1JY",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "CNQYRK3Q67"
+   },
+   {
+    "id": "6P0Z2VEMC5",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "F83EXQDS0W",
+      "icon": "stop",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "44JV7PFSRG"
+   },
+   {
+    "id": "J0BEFY2YPN",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "7ZB9W79YVA"
+   },
+   {
+    "id": "0H1K16MXAN",
+    "icon": "custom-file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "CMD",
+    "color": "",
+    "ann": [
+     {
+      "id": "04WJ5KKRWC",
+      "icon": "injection",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "EGAE2WAX3R"
+   },
+   {
+    "id": "NYGVK0VKV7",
+    "icon": "shell",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "NG4WAMYY48"
+   }
+  ],
+  "edges": [
+   {
+    "id": "CNQYRK3Q67",
+    "from": "KZBJET253E",
+    "to": "W801ZFB3RX",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "44JV7PFSRG",
+    "from": "W801ZFB3RX",
+    "to": "8P936MGDT1",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "7ZB9W79YVA",
+    "from": "W801ZFB3RX",
+    "to": "YMKCYM3YX5",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "EGAE2WAX3R",
+    "from": "81SHABTWS2",
+    "to": "YMKCYM3YX5",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": "",
+    "bend": {
+     "x": 0,
+     "y": -50
+    }
+   },
+   {
+    "id": "NG4WAMYY48",
+    "from": "81SHABTWS2",
+    "to": "YMKCYM3YX5",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": "",
+    "bend": {
+     "x": 0,
+     "y": 50
+    }
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

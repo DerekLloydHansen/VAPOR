@@ -1,0 +1,240 @@
+{
+ "format": "vapor-file",
+ "seal": "b2bc5ee834182d10",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "3VEF-PM8J",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.030Z",
+  "modified": "2026-12-31T04:42:08.030Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Colonial Pipeline, Part 1: Get In",
+  "author": "",
+  "objective": "Get into Colonial Pipeline's network and copy its data.",
+  "cia": [
+   "C"
+  ],
+  "attackType": "MITRE ATT&CK T1133: External Remote Services",
+  "description": "DarkSide is a criminal group that makes money by locking companies' computers and threatening to publish their files. Colonial Pipeline carries nearly half of the fuel used on the East Coast of the United States. The hackers do not need a clever trick, because one forgotten account is still open and has no second login step. Someone seems to have used the same password on another site that was hacked. The stolen files breach confidentiality. Companies should close accounts that nobody uses, and ask for a code as well as a password.",
+  "steps": [
+   {
+    "id": "YX73RF73J1",
+    "text": "The hackers get an employee's password. It was later found in a list of leaked passwords, which may be where they got it.",
+    "marks": [
+     {
+      "id": "SFBETR8GDP",
+      "on": "TN09VS6C1Y"
+     }
+    ]
+   },
+   {
+    "id": "N6QMKCZPZW",
+    "text": "On April 29, 2021, they log in to an old remote access account. It is no longer used, but still works, and needs only a password.",
+    "marks": [
+     {
+      "id": "MMWDM6Y4H8",
+      "on": "M8F6PJ05PH"
+     }
+    ]
+   },
+   {
+    "id": "KTRH40R2N1",
+    "text": "They look around the business network for about a week.",
+    "marks": [
+     {
+      "id": "98Z9HVRTQK",
+      "on": "5TCY1VD2ZK"
+     }
+    ]
+   },
+   {
+    "id": "Q4N154GN3Y",
+    "text": "They copy about 100 GB of files in two hours, to use as a threat.",
+    "marks": [
+     {
+      "id": "12PRAPGP2B",
+      "on": "MA3Z3AWFHV"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "SQN27FWTNV",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "DarkSide hackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "DW1ZA6E62T",
+    "icon": "dark-web",
+    "x": 120,
+    "y": 351,
+    "size": 64,
+    "label": "Leaked passwords",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "TK23ZWD8AK",
+    "icon": "router",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Old remote login (VPN)",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "STC9RSB86W",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "ECQTZR6AMK",
+    "icon": "directory",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Company files",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "G0VZBES0BV",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "64TSMAQTP8",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "TN09VS6C1Y"
+   },
+   {
+    "id": "63F7X2R57W",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "GT7H6MEKS3",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "M8F6PJ05PH"
+   },
+   {
+    "id": "FHD91WCNQ4",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "5TCY1VD2ZK"
+   },
+   {
+    "id": "GRFBEFKC3Q",
+    "icon": "directory",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "MA3Z3AWFHV"
+   }
+  ],
+  "edges": [
+   {
+    "id": "TN09VS6C1Y",
+    "from": "DW1ZA6E62T",
+    "to": "SQN27FWTNV",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "M8F6PJ05PH",
+    "from": "SQN27FWTNV",
+    "to": "TK23ZWD8AK",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "5TCY1VD2ZK",
+    "from": "TK23ZWD8AK",
+    "to": "ECQTZR6AMK",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "MA3Z3AWFHV",
+    "from": "ECQTZR6AMK",
+    "to": "SQN27FWTNV",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": "",
+    "bend": {
+     "x": 0,
+     "y": 150
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "S531X3Q95D",
+    "x": 387,
+    "y": 25,
+    "w": 556,
+    "h": 170,
+    "label": "Colonial's business network",
+    "dash": false
+   }
+  ],
+  "texts": [],
+  "icons": {}
+ }
+}

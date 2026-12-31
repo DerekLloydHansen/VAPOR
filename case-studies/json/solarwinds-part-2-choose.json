@@ -1,0 +1,277 @@
+{
+ "format": "vapor-file",
+ "seal": "689781f1faabc218",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "CN9F-FG5J",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.145Z",
+  "modified": "2026-12-31T04:42:08.145Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "SolarWinds, Part 2: Choose",
+  "author": "",
+  "objective": "Find the most valuable victims without being seen.",
+  "cia": [
+   "C",
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK T1568: Dynamic Resolution",
+  "description": "Up to 18,000 customers install the update, which is far more than the attackers can use. Every extra step could give them away, so the back door reports first and waits. Looking up a web address is something that every computer does all day, so nobody notices the names hidden inside. Most customers never hear from the attackers. The back door breaches integrity, and its reports breach confidentiality. In June 2020 the attackers even removed their code from SolarWinds. A server that manages a network rarely needs the open internet, and blocking its access would have stopped the reports.",
+  "steps": [
+   {
+    "id": "F8KF0NDBMV",
+    "text": "From March 2020, customers download the signed update.",
+    "marks": [
+     {
+      "id": "532GXR1JV9",
+      "on": "F57WVX2V57"
+     }
+    ]
+   },
+   {
+    "id": "HM3ETQS3QS",
+    "text": "The back door does nothing for up to two weeks. Then it checks for security tools and tries to turn some of them off.",
+    "marks": [
+     {
+      "id": "2JTV9ZQMEP",
+      "on": "SG5NYM2CG3"
+     }
+    ]
+   },
+   {
+    "id": "X93JTAQXKX",
+    "text": "It looks up a web address that has the customer's name hidden in it.",
+    "marks": [
+     {
+      "id": "8YW4Z7ZWAT",
+      "on": "6WEPZ1BKQE"
+     }
+    ]
+   },
+   {
+    "id": "BB5X7R0QQF",
+    "text": "The attackers see who has been infected and choose the ones they want.",
+    "marks": [
+     {
+      "id": "Y27NTEV1SE",
+      "on": "V81HAJ4SEF"
+     }
+    ]
+   },
+   {
+    "id": "6Z8TH3RXXE",
+    "text": "They send orders to the chosen ones. The messages look like Orion's normal traffic.",
+    "marks": [
+     {
+      "id": "TG9H31MEA7",
+      "on": "7SQHQKGKHS"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "M192QF612F",
+    "icon": "webpage",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Update website",
+    "text": "Orion",
+    "color": "",
+    "ann": [
+     {
+      "id": "K54ESD6WVD",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "SG5NYM2CG3",
+    "icon": "server",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Customer's Orion server",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "KFGQZD16AE",
+      "icon": "trojan",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     },
+     {
+      "id": "D91E0NZRFR",
+      "icon": "wait",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "JHRNYNXGKR",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "CI",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "GMW6WM80NM",
+    "icon": "server",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers' name server",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "N4526ETKK3",
+      "icon": "disguised",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "E30TPCV1NQ",
+    "icon": "attacker",
+    "x": 848,
+    "y": 373,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "T6PGYVDAW6",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "Z3V8BJAE4Y",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "F57WVX2V57"
+   },
+   {
+    "id": "9BY0E88XCJ",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "MSGYRFY094",
+      "icon": "cloaked",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "6WEPZ1BKQE"
+   },
+   {
+    "id": "HYVHM09CVA",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "V81HAJ4SEF"
+   },
+   {
+    "id": "VHSDJ3F40H",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "JHPAQKSAQV",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "7SQHQKGKHS"
+   }
+  ],
+  "edges": [
+   {
+    "id": "F57WVX2V57",
+    "from": "M192QF612F",
+    "to": "SG5NYM2CG3",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "6WEPZ1BKQE",
+    "from": "SG5NYM2CG3",
+    "to": "GMW6WM80NM",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "V81HAJ4SEF",
+    "from": "GMW6WM80NM",
+    "to": "E30TPCV1NQ",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "7SQHQKGKHS",
+    "from": "E30TPCV1NQ",
+    "to": "SG5NYM2CG3",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

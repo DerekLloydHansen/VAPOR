@@ -1,0 +1,268 @@
+{
+ "format": "vapor-file",
+ "seal": "5e1ea570c935f8f0",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "85J4-GC18",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.148Z",
+  "modified": "2026-12-31T04:42:08.148Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "SolarWinds, Part 3: Spy",
+  "author": "",
+  "objective": "Read the victims' email with logins that look real.",
+  "cia": [
+   "C"
+  ],
+  "attackType": "MITRE ATT&CK T1606.002: Forge Web Credentials: SAML Tokens",
+  "description": "The attackers want email, and that is often stored in the cloud. The cloud trusts any login token that has the right signature. With the signing key, the attackers can be anyone they like, and changing passwords does not lock them out. The stolen email breaches confidentiality. The security company FireEye was also a victim, and it ended the campaign in December 2020. Its staff noticed that a second phone had been added to an employee's account, and traced the break-in back to Orion. Signing keys belong in special hardware that never gives them out.",
+  "steps": [
+   {
+    "id": "ME7J2X24A9",
+    "text": "The attackers use the back door to install more tools, a different set for each victim.",
+    "marks": [
+     {
+      "id": "8SE694JZH5",
+      "on": "QBXJ8HPTA3"
+     }
+    ]
+   },
+   {
+    "id": "J8YYNNEVNV",
+    "text": "They collect passwords and move to the server that confirms who people are.",
+    "marks": [
+     {
+      "id": "CT2GC01BPF",
+      "on": "YK28EYXVG0"
+     }
+    ]
+   },
+   {
+    "id": "7NXN9QAY00",
+    "text": "They steal the private key that this server uses to sign logins.",
+    "marks": [
+     {
+      "id": "W92YMV85MN",
+      "on": "0MD38YSGYN"
+     }
+    ]
+   },
+   {
+    "id": "8QX3TCBXYJ",
+    "text": "With the key, they make their own login tokens. The cloud accepts them without a password or a second step, and the attackers read email.",
+    "marks": [
+     {
+      "id": "XYYBM6EDGC",
+      "on": "E68E5BAZMG"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "3PYGTY043F",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "DE2F3M8PY2",
+    "icon": "server",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Orion server",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "48RG888G9B",
+      "icon": "trojan",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     }
+    ]
+   },
+   {
+    "id": "336FMNG533",
+    "icon": "server",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Login server",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "G41JEP88B4",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "G2DHH433WX",
+    "icon": "cloud",
+    "x": 848,
+    "y": 340,
+    "size": 64,
+    "label": "Cloud email",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "B5JGMS91YY",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "ERZW4BD0TZ",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "QMADZG9MA5",
+      "icon": "malicious",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "QBXJ8HPTA3"
+   },
+   {
+    "id": "GANMHGVA5Z",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "YK28EYXVG0"
+   },
+   {
+    "id": "PN8XF7T50S",
+    "icon": "private-key",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "0MD38YSGYN"
+   },
+   {
+    "id": "T551W6BSH0",
+    "icon": "token",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "7BK0TZ96QB",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "E68E5BAZMG"
+   },
+   {
+    "id": "AE6QCDMDZ9",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "9BN51R22D1",
+      "icon": "pii",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "E68E5BAZMG"
+   }
+  ],
+  "edges": [
+   {
+    "id": "QBXJ8HPTA3",
+    "from": "3PYGTY043F",
+    "to": "DE2F3M8PY2",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "YK28EYXVG0",
+    "from": "DE2F3M8PY2",
+    "to": "336FMNG533",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "0MD38YSGYN",
+    "from": "336FMNG533",
+    "to": "3PYGTY043F",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": "",
+    "bend": {
+     "x": 0,
+     "y": -95
+    }
+   },
+   {
+    "id": "E68E5BAZMG",
+    "from": "3PYGTY043F",
+    "to": "G2DHH433WX",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

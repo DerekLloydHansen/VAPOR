@@ -1,0 +1,345 @@
+{
+ "format": "vapor-file",
+ "seal": "68f4b3bd69c6f387",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "HEX6-H754",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.180Z",
+  "modified": "2026-12-31T04:42:08.180Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Bangladesh Bank: Overview",
+  "author": "",
+  "objective": "Steal almost $1 billion from Bangladesh's central bank.",
+  "cia": [
+   "C",
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK T1657: Financial Theft",
+  "description": "Bangladesh's central bank keeps dollars in an account at the Federal Reserve Bank of New York. Banks send payment orders through a network called SWIFT, and the receiver trusts an order that comes from the right computer. In February 2016, attackers use that computer to ask for $951 million. A few lucky details stop most of it. The stolen passwords breach confidentiality, and the false orders breach integrity. The United States says that the attackers work for North Korea. Each part has its own diagram.",
+  "steps": [
+   {
+    "id": "VGV3RRMDMA",
+    "text": "The attackers infect the bank's computers with emails from people who seem to want a job.",
+    "marks": [
+     {
+      "id": "1CMHWYSMTH",
+      "on": "A89EEP5VKS"
+     }
+    ]
+   },
+   {
+    "id": "F3YSNWSV1F",
+    "text": "They reach the computer that sends international payments and order 35 transfers.",
+    "marks": [
+     {
+      "id": "VTAWN3393P",
+      "on": "62QFVKYC81"
+     },
+     {
+      "id": "MW15NC8XW1",
+      "on": "H7GHHG7TBK"
+     }
+    ]
+   },
+   {
+    "id": "WYWECQ6BA7",
+    "text": "$81 million arrives in Manila and disappears through casinos.",
+    "marks": [
+     {
+      "id": "C796VN9CND",
+      "on": "1JNSREC452"
+     },
+     {
+      "id": "EYDZ3KKRFS",
+      "on": "9NX2QVD43K"
+     },
+     {
+      "id": "6QQT2WHKHF",
+      "on": "6CVSWABNYA"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "1BK4T62Z6A",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "X6XV569M0A",
+    "icon": "computer",
+    "x": 432,
+    "y": 120,
+    "size": 64,
+    "label": "Bank's office computers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "KB2WD7TFYH",
+      "icon": "trojan",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     },
+     {
+      "id": "27FY7C52RK",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "026DC64CA0",
+    "icon": "server",
+    "x": 731,
+    "y": 120,
+    "size": 64,
+    "label": "Payment computer (SWIFT)",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "31KZQ0F7Q5",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "XHKP3CAJYS",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "WWCBGDRWFB",
+    "icon": "building",
+    "x": 1030,
+    "y": 120,
+    "size": 64,
+    "label": "New York Fed",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "D604QE7RV6",
+    "icon": "building",
+    "x": 1030,
+    "y": 373,
+    "size": 64,
+    "label": "Bank in Manila",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "FE336FG1VJ",
+    "icon": "building",
+    "x": 731,
+    "y": 373,
+    "size": 64,
+    "label": "Casinos",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "3K8Y34634W",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "Z62100JV31",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "A89EEP5VKS"
+   },
+   {
+    "id": "T94ZHNMYE9",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "62QFVKYC81"
+   },
+   {
+    "id": "A0S9ERMDB4",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "CS4MDS6YDT",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "H7GHHG7TBK"
+   },
+   {
+    "id": "8PMQKESA7F",
+    "icon": "money",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "1JNSREC452"
+   },
+   {
+    "id": "WBA14P0VRR",
+    "icon": "money",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "9NX2QVD43K"
+   },
+   {
+    "id": "SYNBDW5W8B",
+    "icon": "money",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "6CVSWABNYA"
+   }
+  ],
+  "edges": [
+   {
+    "id": "A89EEP5VKS",
+    "from": "1BK4T62Z6A",
+    "to": "X6XV569M0A",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "62QFVKYC81",
+    "from": "X6XV569M0A",
+    "to": "026DC64CA0",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "H7GHHG7TBK",
+    "from": "026DC64CA0",
+    "to": "WWCBGDRWFB",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "1JNSREC452",
+    "from": "WWCBGDRWFB",
+    "to": "D604QE7RV6",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "9NX2QVD43K",
+    "from": "D604QE7RV6",
+    "to": "FE336FG1VJ",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "6CVSWABNYA",
+    "from": "FE336FG1VJ",
+    "to": "1BK4T62Z6A",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [
+   {
+    "id": "XVK2A536ST",
+    "x": 333,
+    "y": 46,
+    "w": 197,
+    "h": 149,
+    "label": "Part 1: Get in",
+    "dash": false
+   },
+   {
+    "id": "EK8H7SWN00",
+    "x": 620,
+    "y": 25,
+    "w": 480,
+    "h": 170,
+    "label": "Part 2: Send fake orders",
+    "dash": false
+   },
+   {
+    "id": "JRB5KACVGX",
+    "x": 671,
+    "y": 278,
+    "w": 432,
+    "h": 170,
+    "label": "Part 3: Cash out",
+    "dash": false
+   }
+  ],
+  "texts": [],
+  "icons": {}
+ }
+}

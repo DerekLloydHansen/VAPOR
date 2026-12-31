@@ -1,0 +1,501 @@
+{
+ "format": "vapor-file",
+ "seal": "11946982d0f2961a",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "EN5Q-1F7F",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T01:32:00.703Z",
+  "modified": "2026-12-31T01:32:00.704Z",
+  "edits": 0,
+  "browsers": [
+   "NQKB"
+  ],
+  "title": "Stuxnet: Overview",
+  "author": "",
+  "objective": "Secretly damage the centrifuges at Iran's Natanz uranium plant.",
+  "cia": [
+   "C",
+   "I",
+   "A"
+  ],
+  "attackType": "MITRE ATT&CK S0603: Stuxnet",
+  "description": "The attackers want to slow Iran's nuclear program without being noticed. They build Stuxnet, a worm that crosses into an offline plant, finds the controllers of the centrifuges and quietly wears the machines out. The stolen keys breach confidentiality, the hidden code breaches integrity, and the broken centrifuges breach availability. Around 1,000 centrifuges were replaced at Natanz in late 2009 or early 2010, probably because of Stuxnet. A security company found the worm in June 2010, after it had spread far beyond the plant. Each part has its own diagram.",
+  "steps": [
+   {
+    "id": "RW3JRTDXPS",
+    "text": "The attackers build a worm for one target and sign it with stolen keys, so Windows trusts it.",
+    "marks": [
+     {
+      "id": "7DP5WPWB19",
+      "on": "3MY6KD3XGX"
+     }
+    ]
+   },
+   {
+    "id": "FM1X7QB4FD",
+    "text": "They infect Iranian contractors. The worm probably enters the offline plant on a USB drive.",
+    "marks": [
+     {
+      "id": "X0HE7QQJ71",
+      "on": "529MD4ZJ2H"
+     },
+     {
+      "id": "7NCWAWHRT8",
+      "on": "3TGE0YA4WA"
+     }
+    ]
+   },
+   {
+    "id": "NPHK5MBH62",
+    "text": "The worm spreads until it finds a computer that programs the right controllers.",
+    "marks": [
+     {
+      "id": "GD4GYZ9BKT",
+      "on": "XY263FVSS6"
+     }
+    ]
+   },
+   {
+    "id": "2YBK8FMKST",
+    "text": "It adds the attackers' code to the controller and hides it from engineers.",
+    "marks": [
+     {
+      "id": "TQ8NECRHRB",
+      "on": "YT25JMY541"
+     }
+    ]
+   },
+   {
+    "id": "5GB7PEGD3B",
+    "text": "The code changes the centrifuges' speed, but the operators' screens show the old speeds.",
+    "marks": [
+     {
+      "id": "4TMW4SEN5A",
+      "on": "6CQEFYXAST"
+     },
+     {
+      "id": "VH28W7T0TJ",
+      "on": "MNW9RXNA1S"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "18JM7DR53F",
+    "icon": "building",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Realtek and JMicron",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "799TMVM8AP",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "CP00DNDV8H",
+    "icon": "attacker",
+    "x": 432,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "6G234HT7FE",
+    "icon": "computer",
+    "x": 718,
+    "y": 120,
+    "size": 64,
+    "label": "Contractors' computers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "QN29E59RXK",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "CF0MVJNSCW",
+    "icon": "computer",
+    "x": 1030,
+    "y": 120,
+    "size": 64,
+    "label": "Plant computers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "KGX5GHS00V",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "EJS7ESHAQZ",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "R07VF54FGG",
+    "icon": "computer",
+    "x": 1030,
+    "y": 351,
+    "size": 64,
+    "label": "Engineering computer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "2KPP4NNW8Q",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "KJWSXT51TT",
+    "icon": "industrial-control-system",
+    "x": 718,
+    "y": 351,
+    "size": 64,
+    "label": "Controller (PLC)",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "HKSG8SDG2C",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "VQQ4A6Y7Q4",
+    "icon": "x-centrifuge",
+    "x": 432,
+    "y": 351,
+    "size": 64,
+    "label": "Centrifuges",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "MND1SNT7SN",
+      "icon": "broken",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "29ZPDD6ZGE",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "IA",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "ZVC00KMBA3",
+    "icon": "user",
+    "x": 120,
+    "y": 351,
+    "size": 64,
+    "label": "Operators",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "30SX2ENETD",
+    "icon": "private-key",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "3MY6KD3XGX"
+   },
+   {
+    "id": "0B7NE3AM59",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "3PP9ZJGH1F",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "529MD4ZJ2H"
+   },
+   {
+    "id": "5VHACP6XX1",
+    "icon": "usb",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "FEGKRNFK0A",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "3TGE0YA4WA"
+   },
+   {
+    "id": "K7WG143K2D",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "ZVSCJNQ3NV",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "XY263FVSS6"
+   },
+   {
+    "id": "8YPBAS6FFN",
+    "icon": "custom-file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "PLC",
+    "color": "",
+    "ann": [
+     {
+      "id": "35F2N5TG0M",
+      "icon": "malicious",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "YT25JMY541"
+   },
+   {
+    "id": "46Y7H46HF4",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "Speeds",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "1X4B5EDM6Y",
+      "icon": "corrupted",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "6CQEFYXAST"
+   },
+   {
+    "id": "KDCJNTH5T4",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "Old speeds",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "4YYTZ4XSYT",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "MNW9RXNA1S"
+   }
+  ],
+  "edges": [
+   {
+    "id": "3MY6KD3XGX",
+    "from": "18JM7DR53F",
+    "to": "CP00DNDV8H",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "529MD4ZJ2H",
+    "from": "CP00DNDV8H",
+    "to": "6G234HT7FE",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "3TGE0YA4WA",
+    "from": "6G234HT7FE",
+    "to": "CF0MVJNSCW",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "XY263FVSS6",
+    "from": "CF0MVJNSCW",
+    "to": "R07VF54FGG",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "YT25JMY541",
+    "from": "R07VF54FGG",
+    "to": "KJWSXT51TT",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "6CQEFYXAST",
+    "from": "KJWSXT51TT",
+    "to": "VQQ4A6Y7Q4",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "MNW9RXNA1S",
+    "from": "KJWSXT51TT",
+    "to": "ZVC00KMBA3",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": "",
+    "bend": {
+     "x": 0,
+     "y": 120
+    }
+   }
+  ],
+  "containers": [
+   {
+    "id": "ZJS72PB9RY",
+    "x": 31,
+    "y": 25,
+    "w": 461,
+    "h": 170,
+    "label": "Part 1: Prepare",
+    "dash": false
+   },
+   {
+    "id": "BKNSSAMQT9",
+    "x": 621,
+    "y": 46,
+    "w": 194,
+    "h": 149,
+    "label": "Part 2: Get in",
+    "dash": false
+   },
+   {
+    "id": "6EY9JHZYAW",
+    "x": 936,
+    "y": 46,
+    "w": 201,
+    "h": 380,
+    "label": "Part 3: Spread and search",
+    "dash": false
+   },
+   {
+    "id": "DXVCTST9VM",
+    "x": 641,
+    "y": 277,
+    "w": 166,
+    "h": 149,
+    "label": "Part 4: Take over",
+    "dash": false
+   },
+   {
+    "id": "GW3A5JZ2S0",
+    "x": 60,
+    "y": 277,
+    "w": 467,
+    "h": 149,
+    "label": "Part 5: Sabotage",
+    "dash": false
+   }
+  ],
+  "texts": [],
+  "icons": {
+   "x-centrifuge": {
+    "name": "Centrifuge",
+    "cat": "extra",
+    "vb": 24,
+    "strokes": [
+     "M8 4.5a4 1.7 0 1 0 8 0a4 1.7 0 1 0 -8 0",
+     "M8 4.5v15a4 1.7 0 0 0 8 0v-15",
+     "M8 9.5c-3 .5 -5.5 1.5 -5.5 2.8c0 1.8 4.200 3 9.500 3c5.300 0 9.500 -1.200 9.500 -3c0 -1.100 -1.900 -2.100 -4.700 -2.600",
+     "M19.200 7.400l-2.600 2.200l2.300 2.500"
+    ]
+   }
+  }
+ }
+}

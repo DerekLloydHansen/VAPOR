@@ -1,0 +1,302 @@
+{
+ "format": "vapor-file",
+ "seal": "81cde5c21da1f244",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "XCZ0-HQMR",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.164Z",
+  "modified": "2026-12-31T04:42:08.164Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Ukraine Power Grid, Part 1: Get In",
+  "author": "",
+  "objective": "Get passwords for the power companies' control networks.",
+  "cia": [
+   "C"
+  ],
+  "attackType": "MITRE ATT&CK T1566.001: Spearphishing Attachment",
+  "description": "The attackers want to reach the computers that control the power grid. These are on their own network, behind a firewall. But engineers sometimes work from elsewhere, so there is a remote login. The attackers do not have to break through the firewall if they can log in as an engineer. They use the months before the attack to learn how each of the three companies works. The stolen passwords breach confidentiality. Blocking macros in documents from email, and asking for a code as well as a password, would have stopped the two most important steps.",
+  "steps": [
+   {
+    "id": "GZZEES448F",
+    "text": "The attackers send emails with Office documents to employees of the power companies.",
+    "marks": [
+     {
+      "id": "NEWNRC18W1",
+      "on": "MSGBXKECK9"
+     }
+    ]
+   },
+   {
+    "id": "VJ09KASTZ5",
+    "text": "The document asks the reader to turn on macros. Doing so installs malware called BlackEnergy.",
+    "marks": [
+     {
+      "id": "VBXENRCVPK",
+      "on": "QZ8ENCBH9W"
+     }
+    ]
+   },
+   {
+    "id": "WGEPEZ7ZNW",
+    "text": "For six months or more, the attackers explore the office network.",
+    "marks": [
+     {
+      "id": "W77GWFS878",
+      "on": "BC1PRRK59H"
+     }
+    ]
+   },
+   {
+    "id": "FZMMVZQDVR",
+    "text": "They collect the passwords of employees, including those who work on the control network.",
+    "marks": [
+     {
+      "id": "ZDAE1D55MC",
+      "on": "H7QMNYRRP5"
+     }
+    ]
+   },
+   {
+    "id": "RTTDQWRW6W",
+    "text": "They try the passwords on the remote login to the control network. It asks for no second step.",
+    "marks": [
+     {
+      "id": "8AWS636TQE",
+      "on": "RZEFW55FX6"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "YV6ZVX1265",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "17MD1QBMYC",
+    "icon": "user",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Office employee",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "WQJHC3TATC",
+      "icon": "user-error",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "HKZSS6ZXCC",
+    "icon": "computer",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Office computer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "1488CFSHWZ",
+      "icon": "trojan",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     }
+    ]
+   },
+   {
+    "id": "9AQSNANR33",
+    "icon": "router",
+    "x": 302,
+    "y": 384,
+    "size": 64,
+    "label": "Remote login (VPN)",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "6BGH6X7321",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "941EJCMVZA",
+    "icon": "server",
+    "x": 848,
+    "y": 384,
+    "size": 64,
+    "label": "Login server",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "S3ADRKKZS0",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "Q19MWDSXVH",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "X7VC5T43ZB",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "MSGBXKECK9"
+   },
+   {
+    "id": "RG50P7P69W",
+    "icon": "custom-file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "DOC",
+    "color": "",
+    "ann": [
+     {
+      "id": "8HFCQKZ6RN",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "QZ8ENCBH9W"
+   },
+   {
+    "id": "CX40RX6KWY",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "BC1PRRK59H"
+   },
+   {
+    "id": "AHEZBQZVK9",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "H7QMNYRRP5"
+   },
+   {
+    "id": "DF83ZT4CAM",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "33KQ5MRTS1",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "RZEFW55FX6"
+   }
+  ],
+  "edges": [
+   {
+    "id": "MSGBXKECK9",
+    "from": "YV6ZVX1265",
+    "to": "17MD1QBMYC",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "QZ8ENCBH9W",
+    "from": "17MD1QBMYC",
+    "to": "HKZSS6ZXCC",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "BC1PRRK59H",
+    "from": "HKZSS6ZXCC",
+    "to": "941EJCMVZA",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "H7QMNYRRP5",
+    "from": "941EJCMVZA",
+    "to": "YV6ZVX1265",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "RZEFW55FX6",
+    "from": "YV6ZVX1265",
+    "to": "9AQSNANR33",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

@@ -1,0 +1,333 @@
+{
+ "format": "vapor-file",
+ "seal": "73ffb869b8504f38",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "AY26-6SN2",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.129Z",
+  "modified": "2026-12-31T04:42:08.129Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "SolarWinds: Overview",
+  "author": "",
+  "objective": "Spy on governments and companies through a trusted program.",
+  "cia": [
+   "C",
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK C0024: SolarWinds Compromise",
+  "description": "The United States says that Russia's foreign intelligence service, the SVR, wants to read the email of governments and technology companies. It attacks a supplier instead of each target. SolarWinds makes Orion, which runs with wide access in thousands of networks. The changed update breaches integrity, and the stolen email breaches confidentiality. The attackers stay hidden for most of 2020. Their patience is unusual: they had a way into thousands of networks and used it in fewer than one hundred. Each part has its own diagram.",
+  "steps": [
+   {
+    "id": "Q2ZYBB3ZVM",
+    "text": "The attackers slip a back door into Orion, a program that manages networks.",
+    "marks": [
+     {
+      "id": "ZJHT046QXQ",
+      "on": "ERYQ92RASH"
+     },
+     {
+      "id": "CSDVJ7C4MN",
+      "on": "F0YD9FSYM8"
+     }
+    ]
+   },
+   {
+    "id": "WSF47Q0DFC",
+    "text": "Customers install the update. The back door waits, then tells the attackers whose computer it is on.",
+    "marks": [
+     {
+      "id": "9EXHRPXZ6Y",
+      "on": "KAEC15TBSG"
+     }
+    ]
+   },
+   {
+    "id": "XXZMG004NR",
+    "text": "The attackers go further with only the most interesting victims, and read their email.",
+    "marks": [
+     {
+      "id": "J3X8HB6NXV",
+      "on": "BVDR7GZEQJ"
+     },
+     {
+      "id": "0K22SFQ5C7",
+      "on": "SW8W00A8CM"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "HTWKYW5EAT",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "0G3JVHTKN9",
+    "icon": "server",
+    "x": 432,
+    "y": 120,
+    "size": 64,
+    "label": "SolarWinds' build server",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "X88GB45J11",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "2BZPZX3F8X",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "PZWJQ1R37X",
+    "icon": "webpage",
+    "x": 731,
+    "y": 120,
+    "size": 64,
+    "label": "Update website",
+    "text": "Orion",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "PB17YDR624",
+    "icon": "server",
+    "x": 1030,
+    "y": 120,
+    "size": 64,
+    "label": "Up to 18,000 customers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "669AWDZRQZ",
+      "icon": "trojan",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     },
+     {
+      "id": "98SCG24CP5",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "BGF89W3NWV",
+    "icon": "cloud",
+    "x": 731,
+    "y": 362,
+    "size": 64,
+    "label": "Fewer than 100 victims",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "QEM2077EXA",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "E9V16JPHKC",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "V4B1ANNX5K",
+      "icon": "malicious",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "ERYQ92RASH"
+   },
+   {
+    "id": "12TB1Z63JS",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "EM3C7DZVNT",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "F0YD9FSYM8"
+   },
+   {
+    "id": "HGKHX6XWBY",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "QVKQBQ6AZW",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "KAEC15TBSG"
+   },
+   {
+    "id": "872YAZQYZE",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "BVDR7GZEQJ"
+   },
+   {
+    "id": "HWF0RJ5DSQ",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "8PPHP5HE1D",
+      "icon": "pii",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "SW8W00A8CM"
+   }
+  ],
+  "edges": [
+   {
+    "id": "ERYQ92RASH",
+    "from": "HTWKYW5EAT",
+    "to": "0G3JVHTKN9",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "F0YD9FSYM8",
+    "from": "0G3JVHTKN9",
+    "to": "PZWJQ1R37X",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "KAEC15TBSG",
+    "from": "PZWJQ1R37X",
+    "to": "PB17YDR624",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "BVDR7GZEQJ",
+    "from": "PB17YDR624",
+    "to": "BGF89W3NWV",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "SW8W00A8CM",
+    "from": "BGF89W3NWV",
+    "to": "HTWKYW5EAT",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [
+   {
+    "id": "K8VWE9GWHQ",
+    "x": 332,
+    "y": 25,
+    "w": 474,
+    "h": 170,
+    "label": "Part 1: Poison",
+    "dash": false
+   },
+   {
+    "id": "551NVERH66",
+    "x": 931,
+    "y": 46,
+    "w": 198,
+    "h": 149,
+    "label": "Part 2: Choose",
+    "dash": false
+   },
+   {
+    "id": "W35F9S7ZC2",
+    "x": 634,
+    "y": 288,
+    "w": 194,
+    "h": 149,
+    "label": "Part 3: Spy",
+    "dash": false
+   }
+  ],
+  "texts": [],
+  "icons": {}
+ }
+}

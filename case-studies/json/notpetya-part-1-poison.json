@@ -1,0 +1,298 @@
+{
+ "format": "vapor-file",
+ "seal": "24398c4e371bf76d",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "9BG8-FAQA",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.099Z",
+  "modified": "2026-12-31T04:42:08.099Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "NotPetya, Part 1: Poison",
+  "author": "",
+  "objective": "Reach Ukrainian companies through software that they trust.",
+  "cia": [
+   "C",
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK T1195.002: Compromise Software Supply Chain",
+  "description": "The attackers want to hit many Ukrainian companies at the same moment. Companies there use M.E.Doc to file taxes, and it updates itself from one server. Whoever controls that server can run code at every customer. The back door asks for orders every two minutes, and the tax numbers show exactly which company each computer belongs to. The stolen passwords breach confidentiality, and the changed program breaches integrity. The attackers gave up this useful spying tool to launch NotPetya. Updates should be signed on a separate computer, so that a hacked update server cannot send out changed ones.",
+  "steps": [
+   {
+    "id": "PKJ0Z6D3VQ",
+    "text": "The attackers log in to the update server with a stolen administrator's password.",
+    "marks": [
+     {
+      "id": "EFSJ34MXN4",
+      "on": "DPWC3Y4HJ4"
+     }
+    ]
+   },
+   {
+    "id": "8ZQXKPWA2A",
+    "text": "Between April and June 2017, they hide a back door in three updates of the tax program. Customers install them as usual.",
+    "marks": [
+     {
+      "id": "B293S092EN",
+      "on": "5418Z2BQBQ"
+     }
+    ]
+   },
+   {
+    "id": "W7C732Z8PG",
+    "text": "The back door reports each company's tax number and its email passwords.",
+    "marks": [
+     {
+      "id": "TAW9T8JFJB",
+      "on": "CTKEDPGEVJ"
+     }
+    ]
+   },
+   {
+    "id": "6PHPDWM618",
+    "text": "On June 27, the attackers make the update server pass its traffic to a server of their own.",
+    "marks": [
+     {
+      "id": "W769AM1J9K",
+      "on": "F1RS92W3YH"
+     }
+    ]
+   },
+   {
+    "id": "P0H8BNJVEH",
+    "text": "Their server uses the back door to start NotPetya on the customers' computers.",
+    "marks": [
+     {
+      "id": "FBQA73RSAR",
+      "on": "KXZ2Y6XBD9"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "JGBKX847YA",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "QTCT67ZM30",
+    "icon": "server",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "M.E.Doc update server",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "5BS9AY1011",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "T00QSDKTNE",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "36EMG8Q8CY",
+    "icon": "computer",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Ukrainian office",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "9FYM6TBVHS",
+      "icon": "trojan",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     },
+     {
+      "id": "9XDWV9R79Q",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "CI",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "9HPVD25R29",
+    "icon": "server",
+    "x": 484,
+    "y": 373,
+    "size": 64,
+    "label": "Attackers' server",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "T9D8R5WE1H",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "2CHG9Q0TPN",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "DPWC3Y4HJ4"
+   },
+   {
+    "id": "VQN0GM4YZT",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "B03VEHG6PB",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "5418Z2BQBQ"
+   },
+   {
+    "id": "YX4XXX1QF2",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "P289T2DV11",
+      "icon": "password",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "CTKEDPGEVJ"
+   },
+   {
+    "id": "24EXJD9YSH",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "F1RS92W3YH"
+   },
+   {
+    "id": "HR7CTP1NE8",
+    "icon": "virus",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "KXZ2Y6XBD9"
+   }
+  ],
+  "edges": [
+   {
+    "id": "DPWC3Y4HJ4",
+    "from": "JGBKX847YA",
+    "to": "QTCT67ZM30",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "5418Z2BQBQ",
+    "from": "QTCT67ZM30",
+    "to": "36EMG8Q8CY",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": "",
+    "bend": {
+     "x": 0,
+     "y": -50
+    }
+   },
+   {
+    "id": "CTKEDPGEVJ",
+    "from": "36EMG8Q8CY",
+    "to": "QTCT67ZM30",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": "",
+    "bend": {
+     "x": 0,
+     "y": 50
+    }
+   },
+   {
+    "id": "F1RS92W3YH",
+    "from": "QTCT67ZM30",
+    "to": "9HPVD25R29",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "KXZ2Y6XBD9",
+    "from": "9HPVD25R29",
+    "to": "36EMG8Q8CY",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

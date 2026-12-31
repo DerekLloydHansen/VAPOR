@@ -1,0 +1,333 @@
+{
+ "format": "vapor-file",
+ "seal": "eaddfaded5df9158",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "GZ6B-ZE6C",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T01:32:00.786Z",
+  "modified": "2026-12-31T01:32:00.786Z",
+  "edits": 0,
+  "browsers": [
+   "NQKB"
+  ],
+  "title": "Stuxnet, Part 5: Sabotage",
+  "author": "",
+  "objective": "Wear out the centrifuges so that it looks like ordinary failure.",
+  "cia": [
+   "I",
+   "A"
+  ],
+  "attackType": "MITRE ATT&CK T0831: Manipulation of Control",
+  "description": "A centrifuge spins so fast that a large change of speed strains it. The code strikes for less than an hour, about once a month, so the damage looks like ordinary wear. The false orders and old readings breach integrity, and the broken machines breach availability. Around 1,000 centrifuges were replaced at Natanz in late 2009 or early 2010, but the link to Stuxnet is not proven. A separate speed sensor would have shown the attack.",
+  "steps": [
+   {
+    "id": "9YTH225TXY",
+    "text": "The attackers' code is in the controller and needs no more contact with them.",
+    "marks": [
+     {
+      "id": "Y5EDPFWW9T",
+      "on": "97Z0T2G8BE"
+     }
+    ]
+   },
+   {
+    "id": "0NTEWMXVWM",
+    "text": "For about 13 days it only watches, to be sure that the centrifuges are running normally.",
+    "marks": [
+     {
+      "id": "53KSV1YQ4C",
+      "on": "XZ9HGZTJTW"
+     }
+    ]
+   },
+   {
+    "id": "FKNSXZV73C",
+    "text": "For 15 minutes, it speeds them up from about 1,064 to 1,410 turns per second, near their limit.",
+    "marks": [
+     {
+      "id": "XRTZQW0BNE",
+      "on": "GPRS3A53BN"
+     }
+    ]
+   },
+   {
+    "id": "30JHGVRG2A",
+    "text": "About 27 days later, it slows them almost to a stop and back, over 50 minutes. Then it repeats.",
+    "marks": [
+     {
+      "id": "5D0VDH02KV",
+      "on": "SMS2468BGR"
+     }
+    ]
+   },
+   {
+    "id": "29GWR1WMN3",
+    "text": "The screens keep showing the old speeds, and the motor drives' warnings are off.",
+    "marks": [
+     {
+      "id": "DB9J402Q6Z",
+      "on": "TV04D7BYEE"
+     }
+    ]
+   },
+   {
+    "id": "MSRZWVR8H7",
+    "text": "The operators see centrifuges fail and replace them, but cannot find the cause.",
+    "marks": [
+     {
+      "id": "ZYRS27XWES",
+      "on": "8D8B7BMKFN"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "8F7J1CGY8J",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "XZ9HGZTJTW",
+    "icon": "industrial-control-system",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Controller (PLC)",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "7G8Q2AHAV6",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "DC0D97MBNR",
+      "icon": "wait",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "VV344X11PD",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "A9WXRPYS73",
+    "icon": "x-centrifuge",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Centrifuges",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "DRJCNRNX44",
+      "icon": "broken",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "4H13SMD73X",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "IA",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "E7EVB0DGJH",
+    "icon": "user",
+    "x": 666,
+    "y": 362,
+    "size": 64,
+    "label": "Operators",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "RHK8XNJ24W",
+    "icon": "custom-file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "PLC",
+    "color": "",
+    "ann": [
+     {
+      "id": "14EQCEEKSN",
+      "icon": "malicious",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "97Z0T2G8BE"
+   },
+   {
+    "id": "4M2AHSKH24",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "1,410 Hz",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "4JB8XTDGV1",
+      "icon": "corrupted",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "GPRS3A53BN"
+   },
+   {
+    "id": "KVCXSWTX2J",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "2 Hz",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "02T1Y9Q9E9",
+      "icon": "corrupted",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "SMS2468BGR"
+   },
+   {
+    "id": "00EH2PK9V3",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "Old speeds",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "P687SJRG5N",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "TV04D7BYEE"
+   },
+   {
+    "id": "EJ0WRGK58D",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "8D8B7BMKFN"
+   }
+  ],
+  "edges": [
+   {
+    "id": "97Z0T2G8BE",
+    "from": "8F7J1CGY8J",
+    "to": "XZ9HGZTJTW",
+    "both": false,
+    "dash": true,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "GPRS3A53BN",
+    "from": "XZ9HGZTJTW",
+    "to": "A9WXRPYS73",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": "",
+    "bend": {
+     "x": 0,
+     "y": -60
+    }
+   },
+   {
+    "id": "SMS2468BGR",
+    "from": "XZ9HGZTJTW",
+    "to": "A9WXRPYS73",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": "",
+    "bend": {
+     "x": 0,
+     "y": 60
+    }
+   },
+   {
+    "id": "TV04D7BYEE",
+    "from": "XZ9HGZTJTW",
+    "to": "E7EVB0DGJH",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "8D8B7BMKFN",
+    "from": "E7EVB0DGJH",
+    "to": "A9WXRPYS73",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {
+   "x-centrifuge": {
+    "name": "Centrifuge",
+    "cat": "extra",
+    "vb": 24,
+    "strokes": [
+     "M8 4.5a4 1.7 0 1 0 8 0a4 1.7 0 1 0 -8 0",
+     "M8 4.5v15a4 1.7 0 0 0 8 0v-15",
+     "M8 9.5c-3 .5 -5.5 1.5 -5.5 2.8c0 1.8 4.200 3 9.500 3c5.300 0 9.500 -1.200 9.500 -3c0 -1.100 -1.900 -2.100 -4.700 -2.600",
+     "M19.200 7.400l-2.600 2.200l2.300 2.500"
+    ]
+   }
+  }
+ }
+}

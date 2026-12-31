@@ -1,0 +1,302 @@
+{
+ "format": "vapor-file",
+ "seal": "4d08ead394323024",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "JKQK-TDD8",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.019Z",
+  "modified": "2026-12-31T04:42:08.019Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Mirai, Part 2: Take Down Dyn",
+  "author": "",
+  "objective": "Overload a company that much of the web depends on.",
+  "cia": [
+   "A"
+  ],
+  "attackType": "MITRE ATT&CK T1498.001: Direct Network Flood",
+  "description": "The attackers want to knock the PlayStation Network offline with borrowed devices, but they take down much more. Dyn ran part of the internet's address book, called DNS, which turns a name such as twitter.com into a number that computers can use. When Dyn could not answer, Twitter, Netflix, PayPal, GitHub and many others seemed to vanish for hours, which breaches availability. One of the attackers, who was under 18 at the time, pleaded guilty in 2020. Large sites now often use two DNS companies, so that one failure does not take them offline.",
+  "steps": [
+   {
+    "id": "DX2D5BQV6N",
+    "text": "Mirai's makers publish its code, and other attackers build a botnet with it.",
+    "marks": [
+     {
+      "id": "60AGBN427B",
+      "on": "9NSYYP324B"
+     }
+    ]
+   },
+   {
+    "id": "E4FQH7ABY2",
+    "text": "On October 21, 2016, the attackers order the botnet to attack Dyn.",
+    "marks": [
+     {
+      "id": "CYP7T3NHTR",
+      "on": "K009CE3XY0"
+     }
+    ]
+   },
+   {
+    "id": "QJYMDMX07Q",
+    "text": "Tens of thousands of devices flood Dyn with requests to open a connection.",
+    "marks": [
+     {
+      "id": "7JZB63HSA0",
+      "on": "ZZMC9N668G"
+     }
+    ]
+   },
+   {
+    "id": "1P177CD5WZ",
+    "text": "Visitors' computers ask Dyn for the addresses of websites, but Dyn is too busy to answer.",
+    "marks": [
+     {
+      "id": "AF4VGVNBEM",
+      "on": "YDJV7QPX02"
+     }
+    ]
+   },
+   {
+    "id": "JR5N6R1F7G",
+    "text": "Without an address, visitors cannot reach the sites, although the sites themselves still work.",
+    "marks": [
+     {
+      "id": "47MFJ8FMX6",
+      "on": "3ADXQNE0Z5"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "KKRC0PE914",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "XB4C76ARY5",
+    "icon": "server",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Command server",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "KB017CE5NF",
+    "icon": "botnet",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Mirai botnet",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "1SBYJFR8WV",
+    "icon": "webpage",
+    "x": 120,
+    "y": 351,
+    "size": 64,
+    "label": "Twitter, Netflix and others",
+    "text": "Twitter",
+    "color": "",
+    "ann": [
+     {
+      "id": "WZKZDZ2AYS",
+      "icon": "offline",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "2J70MTWB97",
+    "icon": "user",
+    "x": 484,
+    "y": 351,
+    "size": 64,
+    "label": "Visitors",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "T9DP69JCE9",
+    "icon": "server",
+    "x": 848,
+    "y": 351,
+    "size": 64,
+    "label": "Dyn's name servers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "D30B0JS865",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "RYY8JBBXW5",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "A",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "8KG3BHDG5A",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "J32FS29WSH",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "9NSYYP324B"
+   },
+   {
+    "id": "YX3PS9T9GJ",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "J7MT839GR3",
+      "icon": "malicious",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "K009CE3XY0"
+   },
+   {
+    "id": "1HD0X33YWT",
+    "icon": "dos",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "ZZMC9N668G"
+   },
+   {
+    "id": "EDGYEN4Y6M",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "1XGHZCQKTJ",
+      "icon": "broken",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "YDJV7QPX02"
+   },
+   {
+    "id": "ZWCRXZ8Z23",
+    "icon": "stop",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "3ADXQNE0Z5"
+   }
+  ],
+  "edges": [
+   {
+    "id": "9NSYYP324B",
+    "from": "KKRC0PE914",
+    "to": "XB4C76ARY5",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "K009CE3XY0",
+    "from": "XB4C76ARY5",
+    "to": "KB017CE5NF",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "ZZMC9N668G",
+    "from": "KB017CE5NF",
+    "to": "T9DP69JCE9",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "YDJV7QPX02",
+    "from": "2J70MTWB97",
+    "to": "T9DP69JCE9",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "3ADXQNE0Z5",
+    "from": "2J70MTWB97",
+    "to": "1SBYJFR8WV",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

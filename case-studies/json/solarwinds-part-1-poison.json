@@ -1,0 +1,311 @@
+{
+ "format": "vapor-file",
+ "seal": "e3024183c0613683",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "KYA3-5PH9",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.137Z",
+  "modified": "2026-12-31T04:42:08.137Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "SolarWinds, Part 1: Poison",
+  "author": "",
+  "objective": "Put a back door into Orion without changing its stored code.",
+  "cia": [
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK T1195.002: Compromise Software Supply Chain",
+  "description": "The attackers want their code inside an official product. If they changed the source code, a developer might notice. So they change it only for the moment when the program is built. They tested this with harmless code in October 2019 and added the real back door, Sunburst, in early 2020. How they first got in is not known. The changed update breaches integrity, and the signature makes it look safe, because it proves only who signed the file, not that the code is good. Building the program twice on separate computers and comparing the results would reveal such a change.",
+  "steps": [
+   {
+    "id": "5KMTAN2HTD",
+    "text": "The attackers have been in SolarWinds' network for months. They install a small program, later named Sunspot.",
+    "marks": [
+     {
+      "id": "RY62JZ51Y6",
+      "on": "3NF9J52TJ2"
+     }
+    ]
+   },
+   {
+    "id": "K9XY2DXEVP",
+    "text": "Sunspot checks every second whether Orion is being built.",
+    "marks": [
+     {
+      "id": "J2P4QYJ983",
+      "on": "4JGKEJY1E4"
+     }
+    ]
+   },
+   {
+    "id": "CJDBD1BHQV",
+    "text": "When a build starts, it swaps one source file for a copy with a back door. It puts the original back afterward.",
+    "marks": [
+     {
+      "id": "BEJDXAJ51C",
+      "on": "7S8BKA0DGQ"
+     }
+    ]
+   },
+   {
+    "id": "M0J65WYCT9",
+    "text": "The build program turns the changed file into part of Orion.",
+    "marks": [
+     {
+      "id": "GWH0HN83TT",
+      "on": "Q9BAYWHNS6"
+     }
+    ]
+   },
+   {
+    "id": "FJJWBGE520",
+    "text": "SolarWinds signs the finished update with its real key, so customers' computers trust it.",
+    "marks": [
+     {
+      "id": "HHPC8FFT8D",
+      "on": "HKCTHJCGW5"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "1VQ1DANA3J",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "SBK129P8NM",
+    "icon": "software",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Sunspot",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "M8V0AVDTQY",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "ED879B1V1P",
+    "icon": "file",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Orion source file",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "MTB2HQ13BA",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "N83NXDMR05",
+    "icon": "software",
+    "x": 848,
+    "y": 362,
+    "size": 64,
+    "label": "Build program",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "NR189WTDXG",
+    "icon": "software",
+    "x": 484,
+    "y": 362,
+    "size": 64,
+    "label": "Finished update",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "MB65G3VAMN",
+      "icon": "trojan",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     },
+     {
+      "id": "20CJG3N321",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "6W3KWHPGTE",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "S6M0A1BWZ0",
+      "icon": "malicious",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "3NF9J52TJ2"
+   },
+   {
+    "id": "GC6KK8EY17",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "4JGKEJY1E4"
+   },
+   {
+    "id": "Y2KHY72RMG",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "95YD2513WB",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "7S8BKA0DGQ"
+   },
+   {
+    "id": "5SV55S61MS",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "EHNRAQZKZ9",
+      "icon": "malicious",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "Q9BAYWHNS6"
+   },
+   {
+    "id": "SAQFKY7DCK",
+    "icon": "private-key",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "HKCTHJCGW5"
+   }
+  ],
+  "edges": [
+   {
+    "id": "3NF9J52TJ2",
+    "from": "1VQ1DANA3J",
+    "to": "SBK129P8NM",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "4JGKEJY1E4",
+    "from": "SBK129P8NM",
+    "to": "N83NXDMR05",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "7S8BKA0DGQ",
+    "from": "SBK129P8NM",
+    "to": "ED879B1V1P",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "Q9BAYWHNS6",
+    "from": "ED879B1V1P",
+    "to": "N83NXDMR05",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "HKCTHJCGW5",
+    "from": "N83NXDMR05",
+    "to": "NR189WTDXG",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [
+   {
+    "id": "GJ6X034SFK",
+    "x": 408,
+    "y": 25,
+    "w": 547,
+    "h": 412,
+    "label": "SolarWinds' build server",
+    "dash": false
+   }
+  ],
+  "texts": [],
+  "icons": {}
+ }
+}

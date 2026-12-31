@@ -1,0 +1,308 @@
+{
+ "format": "vapor-file",
+ "seal": "5ee28ef87622d133",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "V4V6-7VQE",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.083Z",
+  "modified": "2026-12-31T04:42:08.083Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Target, Part 1: Get In",
+  "author": "",
+  "objective": "Enter Target's network with a contractor's password.",
+  "cia": [
+   "C"
+  ],
+  "attackType": "MITRE ATT&CK T1199: Trusted Relationship",
+  "description": "The attackers choose Fazio because it is small and has a login at Target. It uses that login only for bills, contracts and project plans. The theft of the password breaches confidentiality. The vendor website should have been kept apart from the rest of Target's network, but the attackers found a way across by November 12. A Senate report suggests that they used a default account in a management program, but this was not confirmed. A second login step for contractors, and a wall between their website and everything else, would have made this much harder.",
+  "steps": [
+   {
+    "id": "4EKDKQ8DG2",
+    "text": "The attackers send emails with malware to Fazio Mechanical, which looks after Target's refrigerators.",
+    "marks": [
+     {
+      "id": "S42TY3MDSF",
+      "on": "MCMEAAFD17"
+     }
+    ]
+   },
+   {
+    "id": "J42QNQTKZ3",
+    "text": "An employee opens one, and the malware installs itself.",
+    "marks": [
+     {
+      "id": "NBGN6CG2GZ",
+      "on": "MXB4A83K7A"
+     }
+    ]
+   },
+   {
+    "id": "H2J3GA378F",
+    "text": "It steals the password that Fazio uses for Target's vendor website and sends it to the attackers.",
+    "marks": [
+     {
+      "id": "EQX1Z5RW4W",
+      "on": "1FBHV55SYT"
+     }
+    ]
+   },
+   {
+    "id": "QPGDDZ42AQ",
+    "text": "The attackers log in to the website as Fazio.",
+    "marks": [
+     {
+      "id": "MWPN90N1G2",
+      "on": "TXKHNX395X"
+     }
+    ]
+   },
+   {
+    "id": "E46XWJCJMR",
+    "text": "From there, they reach Target's internal network. How they did this has never been made public.",
+    "marks": [
+     {
+      "id": "QEYEZDEF16",
+      "on": "K8HTC6ARDS"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "34V4K37DJ0",
+    "icon": "user",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Fazio employee",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "A3P4MWV1ME",
+      "icon": "user-error",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "EW6X49ES7W",
+    "icon": "attacker",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "CZJ6C9PFT9",
+    "icon": "webpage",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Target's vendor website",
+    "text": "Vendors",
+    "color": "",
+    "ann": [
+     {
+      "id": "3QSEF9FAMY",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "W447GQ6SGP",
+    "icon": "computer",
+    "x": 120,
+    "y": 351,
+    "size": 64,
+    "label": "Fazio's computer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "QME12QH0N3",
+      "icon": "trojan",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     },
+     {
+      "id": "EW5AT9VPDN",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "VM8QDV65KT",
+    "icon": "network-device",
+    "x": 848,
+    "y": 351,
+    "size": 64,
+    "label": "Target's internal network",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "WRNW09V46J",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "KKNWYTVGE6",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "8QW8BQM3H0",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "MCMEAAFD17"
+   },
+   {
+    "id": "W48G7RPABK",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "H9TPQPDPCV",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "MXB4A83K7A"
+   },
+   {
+    "id": "6F0MQBDH7Q",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "1FBHV55SYT"
+   },
+   {
+    "id": "RTNHDDXSNK",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "WKSWCD56WD",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "TXKHNX395X"
+   },
+   {
+    "id": "ZTMVB7ZHKW",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "K8HTC6ARDS"
+   }
+  ],
+  "edges": [
+   {
+    "id": "MCMEAAFD17",
+    "from": "EW6X49ES7W",
+    "to": "34V4K37DJ0",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "MXB4A83K7A",
+    "from": "34V4K37DJ0",
+    "to": "W447GQ6SGP",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "1FBHV55SYT",
+    "from": "W447GQ6SGP",
+    "to": "EW6X49ES7W",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "TXKHNX395X",
+    "from": "EW6X49ES7W",
+    "to": "CZJ6C9PFT9",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "K8HTC6ARDS",
+    "from": "CZJ6C9PFT9",
+    "to": "VM8QDV65KT",
+    "both": false,
+    "dash": true,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

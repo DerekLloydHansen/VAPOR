@@ -1,0 +1,344 @@
+{
+ "format": "vapor-file",
+ "seal": "d9a5f3e652251e25",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "9DP5-PQZB",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.159Z",
+  "modified": "2026-12-31T04:42:08.159Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Ukraine Power Grid: Overview",
+  "author": "",
+  "objective": "Turn off the power in part of Ukraine.",
+  "cia": [
+   "C",
+   "I",
+   "A"
+  ],
+  "attackType": "MITRE ATT&CK C0028: 2015 Ukraine Electric Power Attack",
+  "description": "On December 23, 2015, the lights go out in part of Ukraine for several hours. It is the first power cut known to be caused by hackers. They attack three regional power companies within half an hour. Malware opens the door, but people do the damage: they use the companies' own programs to switch off the power. The stolen passwords breach confidentiality, the false orders breach integrity, and the power cut breaches availability. The United States later charged officers of Russia's military intelligence. Each part has its own diagram.",
+  "steps": [
+   {
+    "id": "ZH7CYGM0V2",
+    "text": "The attackers infect office computers with email attachments and collect passwords.",
+    "marks": [
+     {
+      "id": "1K2WF655AB",
+      "on": "ETVJ4FYSJP"
+     }
+    ]
+   },
+   {
+    "id": "D1BZ8ACWAG",
+    "text": "With real passwords, they reach the control computers and switch off substations.",
+    "marks": [
+     {
+      "id": "V1E1WFDTV3",
+      "on": "2FD76W6J03"
+     },
+     {
+      "id": "8A7MP5T1F8",
+      "on": "DHTR9NR6WR"
+     },
+     {
+      "id": "SG20MGP71E",
+      "on": "VJXRJ8F76W"
+     }
+    ]
+   },
+   {
+    "id": "BS9K878PAM",
+    "text": "They damage equipment and block the phone line, so that the repair takes longer.",
+    "marks": [
+     {
+      "id": "8RST3NW6B3",
+      "on": "2W7MNQQJZN"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "EDTKQZFH2F",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "N0SW15MVKE",
+    "icon": "computer",
+    "x": 432,
+    "y": 120,
+    "size": 64,
+    "label": "Office computers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "D5Q7D8J2QC",
+      "icon": "trojan",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     },
+     {
+      "id": "A76ZSN8QJ0",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "7276FNVE54",
+    "icon": "computer",
+    "x": 731,
+    "y": 120,
+    "size": 64,
+    "label": "Control computers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "5XQ9Z3NN7B",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "77F068BH40",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "6AMWNFGR9H",
+    "icon": "industrial-control-system",
+    "x": 1030,
+    "y": 120,
+    "size": 64,
+    "label": "Substation switches",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "256B4QC871",
+      "icon": "stop",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "600WCKKCKD",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "A",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "2223RQHDRC",
+    "icon": "smartphone",
+    "x": 731,
+    "y": 373,
+    "size": 64,
+    "label": "Call center",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "KYNJCHPZWJ",
+      "icon": "dos",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "6JG24JKNQT",
+    "icon": "building",
+    "x": 1030,
+    "y": 373,
+    "size": 64,
+    "label": "About 225,000 customers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "6RDKYXHWQ0",
+      "icon": "offline",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "DBSF5T8S9K",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "M8DZNYW2AB",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "ETVJ4FYSJP"
+   },
+   {
+    "id": "YPAKEWWMJZ",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "2FD76W6J03"
+   },
+   {
+    "id": "YVCGANEB6K",
+    "icon": "stop",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "DHTR9NR6WR"
+   },
+   {
+    "id": "61VN3TJKE9",
+    "icon": "stop",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "VJXRJ8F76W"
+   },
+   {
+    "id": "KQWAM3N0NP",
+    "icon": "dos",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "2W7MNQQJZN"
+   }
+  ],
+  "edges": [
+   {
+    "id": "ETVJ4FYSJP",
+    "from": "EDTKQZFH2F",
+    "to": "N0SW15MVKE",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "2FD76W6J03",
+    "from": "N0SW15MVKE",
+    "to": "7276FNVE54",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "DHTR9NR6WR",
+    "from": "7276FNVE54",
+    "to": "6AMWNFGR9H",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "VJXRJ8F76W",
+    "from": "6AMWNFGR9H",
+    "to": "6JG24JKNQT",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "2W7MNQQJZN",
+    "from": "EDTKQZFH2F",
+    "to": "2223RQHDRC",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [
+   {
+    "id": "WG1QDNH9NW",
+    "x": 353,
+    "y": 46,
+    "w": 174,
+    "h": 149,
+    "label": "Part 1: Get in",
+    "dash": false
+   },
+   {
+    "id": "HRFCRKGC07",
+    "x": 648,
+    "y": 25,
+    "w": 477,
+    "h": 170,
+    "label": "Part 2: Switch off",
+    "dash": false
+   },
+   {
+    "id": "YKT21SFDD1",
+    "x": 636,
+    "y": 299,
+    "w": 184,
+    "h": 149,
+    "label": "Part 3: Slow the repair",
+    "dash": false
+   }
+  ],
+  "texts": [],
+  "icons": {}
+ }
+}

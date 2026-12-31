@@ -1,0 +1,309 @@
+{
+ "format": "vapor-file",
+ "seal": "ccf51d66b4a2e2d3",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "V6EG-48SW",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.169Z",
+  "modified": "2026-12-31T04:42:08.169Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Ukraine Power Grid, Part 2: Switch Off",
+  "author": "",
+  "objective": "Switch off substations with the operators' own tools.",
+  "cia": [
+   "I",
+   "A"
+  ],
+  "attackType": "MITRE ATT&CK T0831: Manipulation of Control",
+  "description": "The attackers want a power cut that people will notice. They do not need special malware for the substations, because the control program does what any logged-in user tells it. Three companies are hit within 30 minutes, which shows careful planning. The false orders breach integrity, and the power cut breaches availability. A control system should ask for more than a password before it switches off many substations at once, and remote control should be off unless someone needs it.",
+  "steps": [
+   {
+    "id": "9RHPGXBKHP",
+    "text": "In the afternoon of December 23, 2015, several attackers log in with stolen passwords.",
+    "marks": [
+     {
+      "id": "98HCJKQTP7",
+      "on": "6MN7JY3ES9"
+     }
+    ]
+   },
+   {
+    "id": "V1E424ZHJ6",
+    "text": "They take control of the operators' computers from a distance.",
+    "marks": [
+     {
+      "id": "PVZK6YFGCT",
+      "on": "0GC14P69NW"
+     }
+    ]
+   },
+   {
+    "id": "HQC2PKV99C",
+    "text": "They click the same buttons that operators use, and open the switches of about 27 substations.",
+    "marks": [
+     {
+      "id": "69WK8Q6E02",
+      "on": "K42DW9S99Y"
+     }
+    ]
+   },
+   {
+    "id": "XWQY5WPVGC",
+    "text": "About 225,000 customers lose power, in the middle of winter.",
+    "marks": [
+     {
+      "id": "N3VGRNNGJN",
+      "on": "T8157AGFA8"
+     }
+    ]
+   },
+   {
+    "id": "PNZGHSFW3Z",
+    "text": "The operators cannot win back control in time to stop it.",
+    "marks": [
+     {
+      "id": "0EKK1ZFHS7",
+      "on": "RHMWKBEBRQ"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "V6F6708D53",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "KVM8RR6F0P",
+    "icon": "router",
+    "x": 432,
+    "y": 120,
+    "size": 64,
+    "label": "Remote login (VPN)",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "ZC0W7G75G7",
+    "icon": "computer",
+    "x": 731,
+    "y": 120,
+    "size": 64,
+    "label": "Control computer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "FKXBNBWZZY",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "65NSDNG7P2",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "FK2GB11RBY",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "KCHT0DMAZR",
+    "icon": "industrial-control-system",
+    "x": 1030,
+    "y": 120,
+    "size": 64,
+    "label": "Substation switches",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "BBS8AXE9WH",
+      "icon": "stop",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "J5KFH3R4ED",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "A",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "GGBVNBFPRN",
+    "icon": "user",
+    "x": 731,
+    "y": 362,
+    "size": 64,
+    "label": "Operators",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "XNWBMY8VNV",
+    "icon": "building",
+    "x": 1030,
+    "y": 362,
+    "size": 64,
+    "label": "About 225,000 customers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "VBME321CGF",
+      "icon": "offline",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "2NBJBXV1B6",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "1G2ZSH6YCG",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "6MN7JY3ES9"
+   },
+   {
+    "id": "S2ZXQM8VYS",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "0GC14P69NW"
+   },
+   {
+    "id": "0BF33KMFMM",
+    "icon": "stop",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "K42DW9S99Y"
+   },
+   {
+    "id": "8SFGKEVQX4",
+    "icon": "stop",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "T8157AGFA8"
+   },
+   {
+    "id": "791Q864XC4",
+    "icon": "stop",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "RHMWKBEBRQ"
+   }
+  ],
+  "edges": [
+   {
+    "id": "6MN7JY3ES9",
+    "from": "V6F6708D53",
+    "to": "KVM8RR6F0P",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "0GC14P69NW",
+    "from": "KVM8RR6F0P",
+    "to": "ZC0W7G75G7",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "K42DW9S99Y",
+    "from": "ZC0W7G75G7",
+    "to": "KCHT0DMAZR",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "T8157AGFA8",
+    "from": "KCHT0DMAZR",
+    "to": "XNWBMY8VNV",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "RHMWKBEBRQ",
+    "from": "GGBVNBFPRN",
+    "to": "ZC0W7G75G7",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

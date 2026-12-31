@@ -1,0 +1,331 @@
+{
+ "format": "vapor-file",
+ "seal": "0716a7991e6abd35",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "DQ7S-AGZX",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.067Z",
+  "modified": "2026-12-31T04:42:08.067Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Equifax, Part 2: Take the Data",
+  "author": "",
+  "objective": "Copy the records of almost half of all Americans.",
+  "cia": [
+   "C"
+  ],
+  "attackType": "MITRE ATT&CK T1552.001: Credentials In Files",
+  "description": "The website needs only three databases, but nothing separates it from the others. The attackers collect names, birth dates and Social Security numbers of about 148 million people, which breaches confidentiality. On July 29, 2017, Equifax finally renews the certificate on its inspection device and sees the strange traffic at once. In 2020 the United States charged four members of China's military. Separate networks, encrypted passwords and a reminder before certificates expire would each have limited the theft.",
+  "steps": [
+   {
+    "id": "XY3CG42M9A",
+    "text": "The attackers send commands through their web shells.",
+    "marks": [
+     {
+      "id": "D4C8J3ZGE4",
+      "on": "XNADXBSQK2"
+     }
+    ]
+   },
+   {
+    "id": "XAVJWSBBGQ",
+    "text": "They find a shared file with user names and passwords that are not encrypted.",
+    "marks": [
+     {
+      "id": "JMB81AFSG7",
+      "on": "BCEPV1PWMQ"
+     }
+    ]
+   },
+   {
+    "id": "1ZPA2K40NG",
+    "text": "The passwords open 48 databases that have nothing to do with the website. The attackers search them about 9,000 times.",
+    "marks": [
+     {
+      "id": "QTPV3K15PH",
+      "on": "344XW6999X"
+     }
+    ]
+   },
+   {
+    "id": "0XF2RGEXZT",
+    "text": "They pack the results into small files and send them out over an encrypted connection.",
+    "marks": [
+     {
+      "id": "02WJZK81XM",
+      "on": "DJYMAWP289"
+     }
+    ]
+   },
+   {
+    "id": "7B4EH87AEV",
+    "text": "The device that should inspect such traffic is blind, because its certificate expired many months ago.",
+    "marks": [
+     {
+      "id": "D2DCKXK664",
+      "on": "F9MBBYZNQC"
+     }
+    ]
+   },
+   {
+    "id": "8AAR1WVAQD",
+    "text": "The files leave through servers in almost 20 countries, for 76 days.",
+    "marks": [
+     {
+      "id": "KZHXSF3Y6H",
+      "on": "VQP2XCJ8X8"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "XB433MPM6S",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "GV7GXGR76M",
+    "icon": "webpage",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Dispute website",
+    "text": "Disputes",
+    "color": "",
+    "ann": [
+     {
+      "id": "Z2D2QG5V0M",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "PRRK5K56PD",
+    "icon": "file",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Shared file of passwords",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "V85AHYTM8Q",
+      "icon": "unencrypted",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     },
+     {
+      "id": "FPWYS0HF1R",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "F9MBBYZNQC",
+    "icon": "firewall",
+    "x": 484,
+    "y": 373,
+    "size": 64,
+    "label": "Traffic inspector",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "D8FS6M23T3",
+      "icon": "broken",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "FTKV35GZ32",
+    "icon": "database",
+    "x": 848,
+    "y": 373,
+    "size": 64,
+    "label": "48 other databases",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "PND6MQKPEK",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "AQHWS4VQX1",
+    "icon": "shell",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "XNADXBSQK2"
+   },
+   {
+    "id": "W1YF5DWC4F",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "BCEPV1PWMQ"
+   },
+   {
+    "id": "72JANAH08E",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "344XW6999X"
+   },
+   {
+    "id": "N3F6TZ49EB",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "Y5Q1W87A5P",
+      "icon": "pii",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "344XW6999X"
+   },
+   {
+    "id": "2VBV3P7HS1",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "D57JHYRF94",
+      "icon": "encrypted",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "DJYMAWP289"
+   },
+   {
+    "id": "HY4RT20VKF",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "DWV5GHJ7JG",
+      "icon": "pii",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "VQP2XCJ8X8"
+   }
+  ],
+  "edges": [
+   {
+    "id": "XNADXBSQK2",
+    "from": "XB433MPM6S",
+    "to": "GV7GXGR76M",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "BCEPV1PWMQ",
+    "from": "GV7GXGR76M",
+    "to": "PRRK5K56PD",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "344XW6999X",
+    "from": "GV7GXGR76M",
+    "to": "FTKV35GZ32",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "DJYMAWP289",
+    "from": "GV7GXGR76M",
+    "to": "F9MBBYZNQC",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "VQP2XCJ8X8",
+    "from": "F9MBBYZNQC",
+    "to": "XB433MPM6S",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

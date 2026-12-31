@@ -1,0 +1,269 @@
+{
+ "format": "vapor-file",
+ "seal": "5559a8df38922681",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "FGXX-9JWC",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.089Z",
+  "modified": "2026-12-31T04:42:08.089Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Target, Part 2: Read Cards",
+  "author": "",
+  "objective": "Copy each card's data as shoppers pay.",
+  "cia": [
+   "C"
+  ],
+  "attackType": "MITRE ATT&CK T1005: Data from Local System",
+  "description": "Card data is usually encrypted when it is stored or sent. But a cash register must read the card first, so the data is in its memory as plain text for a fraction of a second. The malware, a version of BlackPOS, searches the memory for anything that looks like a card number. Shoppers and cashiers see nothing unusual. The copied numbers breach confidentiality. The stolen data came from the magnetic stripe, which never changes and can be put on a fake card. Readers that encrypt the data right away, and cards with chips, close this gap.",
+  "steps": [
+   {
+    "id": "X04T8RQMPM",
+    "text": "The attackers bring in malware that was made for cash registers.",
+    "marks": [
+     {
+      "id": "B1PYDKNMTN",
+      "on": "7PA6GE9QFH"
+     }
+    ]
+   },
+   {
+    "id": "9QRD6507GY",
+    "text": "They test it on a few registers. By November 30, 2013, it is on most of Target's registers.",
+    "marks": [
+     {
+      "id": "ZYS10DK4SE",
+      "on": "7BWNXXNTKK"
+     }
+    ]
+   },
+   {
+    "id": "KRWH3SQ06X",
+    "text": "Shoppers swipe their cards.",
+    "marks": [
+     {
+      "id": "229KCMVSGD",
+      "on": "0XRZM0YQXJ"
+     }
+    ]
+   },
+   {
+    "id": "FN2767M7KF",
+    "text": "For a moment, the card data is in the register's memory without encryption. The malware copies it from there.",
+    "marks": [
+     {
+      "id": "BB1W1771DP",
+      "on": "XBFYXS7KJC"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "EMKE2RT7RZ",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "90TVRJJPCN",
+    "icon": "server",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Internal server",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "1FQWCGGWKB",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "6699PBP72T",
+    "icon": "computer",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Cash registers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "TJPNFB9VZ9",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "9P7XQEMZRC",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "PCFTS75SJS",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "9ZQGPE1Q7S",
+    "icon": "memory-ram",
+    "x": 484,
+    "y": 351,
+    "size": 64,
+    "label": "Register's memory",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "1YR07HHMW2",
+      "icon": "unencrypted",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     }
+    ]
+   },
+   {
+    "id": "F12E6ZMKEC",
+    "icon": "user",
+    "x": 848,
+    "y": 351,
+    "size": 64,
+    "label": "Shoppers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "HWK3JS87JX",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "SVRCQ977G9",
+      "icon": "malicious",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "7PA6GE9QFH"
+   },
+   {
+    "id": "Q9EMZSRSBW",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "23D9CJN2PG",
+      "icon": "malicious",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "7BWNXXNTKK"
+   },
+   {
+    "id": "99JAGQAP2J",
+    "icon": "financial-information",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "0XRZM0YQXJ"
+   },
+   {
+    "id": "ZXDVB9Y0EY",
+    "icon": "financial-information",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "XBFYXS7KJC"
+   }
+  ],
+  "edges": [
+   {
+    "id": "7PA6GE9QFH",
+    "from": "EMKE2RT7RZ",
+    "to": "90TVRJJPCN",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "7BWNXXNTKK",
+    "from": "90TVRJJPCN",
+    "to": "6699PBP72T",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "0XRZM0YQXJ",
+    "from": "F12E6ZMKEC",
+    "to": "6699PBP72T",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "XBFYXS7KJC",
+    "from": "6699PBP72T",
+    "to": "9ZQGPE1Q7S",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

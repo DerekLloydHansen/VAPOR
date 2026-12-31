@@ -1,0 +1,316 @@
+{
+ "format": "vapor-file",
+ "seal": "8edefb58a60843a3",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "NBWN-BGB0",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.121Z",
+  "modified": "2026-12-31T04:42:08.121Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "NotPetya, Part 2: Spread",
+  "author": "",
+  "objective": "Infect every computer on the network as fast as possible.",
+  "cia": [
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK T1210: Exploitation of Remote Services",
+  "description": "NotPetya is built for speed. It combines two methods, so that one covers the gaps of the other. Microsoft had fixed the flaw behind EternalBlue in March 2017, but one computer without the fix is enough to start. If an administrator has logged in there, NotPetya takes the password and enters computers that are fully up to date. Offices in different countries often share one network, so it spreads far beyond Ukraine. Control of the computers breaches integrity. Administrators should not log in to ordinary computers, and networks should be divided into parts.",
+  "steps": [
+   {
+    "id": "J5HS3P3DH7",
+    "text": "NotPetya is running on one computer and needs no more help from the attackers.",
+    "marks": [
+     {
+      "id": "N9FEHHC5NT",
+      "on": "MAK7CC1EYB"
+     }
+    ]
+   },
+   {
+    "id": "V7HZVN8N2C",
+    "text": "It searches the memory for passwords of people who have logged in, such as administrators.",
+    "marks": [
+     {
+      "id": "CHZVWTW7KZ",
+      "on": "VSTQPA6KES"
+     }
+    ]
+   },
+   {
+    "id": "5RMSHYCH7W",
+    "text": "It uses them to log in to other computers and start itself there, with normal Windows tools. A security patch does not stop this.",
+    "marks": [
+     {
+      "id": "6988RDCWK5",
+      "on": "W336D04YQV"
+     }
+    ]
+   },
+   {
+    "id": "FJY0F0T1JZ",
+    "text": "Where no password works, it uses EternalBlue, a Windows attack tool that leaked from the US National Security Agency.",
+    "marks": [
+     {
+      "id": "VGNJNMMVPE",
+      "on": "4C5T5FHK24"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "1TXTDQMS6Q",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "ANYVMJC1DW",
+    "icon": "computer",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "First computer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "D8Y20HWYCN",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "7CD5W0G4RP",
+    "icon": "computer",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Computer without the patch",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "9B35PKKAPZ",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "49BP9GNA7V",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "Z6M2D6HK7T",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "WYHBXX1V25",
+    "icon": "memory-ram",
+    "x": 484,
+    "y": 362,
+    "size": 64,
+    "label": "Its memory",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "X34DG3BM3C",
+      "icon": "unencrypted",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     }
+    ]
+   },
+   {
+    "id": "EN4QEJJAQG",
+    "icon": "computer",
+    "x": 848,
+    "y": 362,
+    "size": 64,
+    "label": "Computer with the patch",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "Z19NM32KBW",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "FQM4312J5M",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "WB1VSM6W7E",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "6P2CCH0FAM",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "MAK7CC1EYB"
+   },
+   {
+    "id": "X1B3G4Q09K",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "VSTQPA6KES"
+   },
+   {
+    "id": "7Z7YFXH8SC",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "W336D04YQV"
+   },
+   {
+    "id": "6THCJCBA0Z",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "FN342WX98K",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "W336D04YQV"
+   },
+   {
+    "id": "GE7Y69MV5N",
+    "icon": "injection",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "4C5T5FHK24"
+   },
+   {
+    "id": "57V8BW53NC",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "VJ804JMG99",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "4C5T5FHK24"
+   }
+  ],
+  "edges": [
+   {
+    "id": "MAK7CC1EYB",
+    "from": "1TXTDQMS6Q",
+    "to": "ANYVMJC1DW",
+    "both": false,
+    "dash": true,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "VSTQPA6KES",
+    "from": "ANYVMJC1DW",
+    "to": "WYHBXX1V25",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "W336D04YQV",
+    "from": "ANYVMJC1DW",
+    "to": "EN4QEJJAQG",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "4C5T5FHK24",
+    "from": "ANYVMJC1DW",
+    "to": "7CD5W0G4RP",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

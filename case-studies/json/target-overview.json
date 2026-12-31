@@ -1,0 +1,343 @@
+{
+ "format": "vapor-file",
+ "seal": "e5b6cf7344c75838",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "2JQT-G9ZJ",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.075Z",
+  "modified": "2026-12-31T04:42:08.075Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Target: Overview",
+  "author": "",
+  "objective": "Steal card numbers from shoppers at Target's stores.",
+  "cia": [
+   "C"
+  ],
+  "attackType": "MITRE ATT&CK T1199: Trusted Relationship",
+  "description": "Criminals want card numbers that they can sell. Target's stores handle millions of cards in the busiest shopping weeks of the year. The attackers go around Target's defenses by starting with a small company that repairs its refrigerators. In less than three weeks, from November 27 to December 15, 2013, they collect about 40 million card numbers, which breaches confidentiality. Contact details of up to 70 million customers are stolen too. Target learns of the theft only when the Department of Justice calls. Each part has its own diagram.",
+  "steps": [
+   {
+    "id": "1Y8Y04VXNY",
+    "text": "The attackers steal a contractor's password and use it to enter Target's network.",
+    "marks": [
+     {
+      "id": "3V05TZ0E0Z",
+      "on": "VS6CH6K2QH"
+     },
+     {
+      "id": "PPWMS2FRZK",
+      "on": "XAV4HKBNGP"
+     }
+    ]
+   },
+   {
+    "id": "ZCRV326PNE",
+    "text": "They put malware on the cash registers, which copies the number of every card.",
+    "marks": [
+     {
+      "id": "5R570EPJF9",
+      "on": "Y5BZT4S3EX"
+     }
+    ]
+   },
+   {
+    "id": "C26A40S4TN",
+    "text": "The numbers are gathered on a server inside Target and sent abroad, while alarms are ignored.",
+    "marks": [
+     {
+      "id": "2P04PGDJHE",
+      "on": "X7X35GY6S7"
+     },
+     {
+      "id": "Y8PTCYK4VE",
+      "on": "V9H6EMMATJ"
+     },
+     {
+      "id": "MZYZR0ADRA",
+      "on": "P80V1G2FG1"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "EP9CP2DDJP",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "75KPHQEVPP",
+    "icon": "building",
+    "x": 432,
+    "y": 120,
+    "size": 64,
+    "label": "Contractor",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "SRRF7WYMRV",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "D10S8V68ND",
+    "icon": "webpage",
+    "x": 731,
+    "y": 120,
+    "size": 64,
+    "label": "Target's vendor website",
+    "text": "Vendors",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "SB9VW5YFQJ",
+    "icon": "computer",
+    "x": 1030,
+    "y": 120,
+    "size": 64,
+    "label": "Cash registers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "QGWWZAT9JF",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "1E0B9TEXJE",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "KEWE2HRE2R",
+    "icon": "server",
+    "x": 731,
+    "y": 362,
+    "size": 64,
+    "label": "Internal server",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "5P8ZD60PP6",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "QQF8PQT4N7",
+    "icon": "server",
+    "x": 432,
+    "y": 362,
+    "size": 64,
+    "label": "Servers abroad",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "GDMTS2NWD3",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "QCPYD312SX",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "VS6CH6K2QH"
+   },
+   {
+    "id": "J164SV6J0Y",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "XAV4HKBNGP"
+   },
+   {
+    "id": "9QE7TSTT98",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "F7D8VP8NPT",
+      "icon": "malicious",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "Y5BZT4S3EX"
+   },
+   {
+    "id": "RW6E7WHAPY",
+    "icon": "financial-information",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "X7X35GY6S7"
+   },
+   {
+    "id": "QQZHXY5R83",
+    "icon": "financial-information",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "V9H6EMMATJ"
+   },
+   {
+    "id": "XC1G593880",
+    "icon": "financial-information",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "P80V1G2FG1"
+   }
+  ],
+  "edges": [
+   {
+    "id": "VS6CH6K2QH",
+    "from": "EP9CP2DDJP",
+    "to": "75KPHQEVPP",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "XAV4HKBNGP",
+    "from": "75KPHQEVPP",
+    "to": "D10S8V68ND",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "Y5BZT4S3EX",
+    "from": "D10S8V68ND",
+    "to": "SB9VW5YFQJ",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "X7X35GY6S7",
+    "from": "SB9VW5YFQJ",
+    "to": "KEWE2HRE2R",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "V9H6EMMATJ",
+    "from": "KEWE2HRE2R",
+    "to": "QQF8PQT4N7",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "P80V1G2FG1",
+    "from": "QQF8PQT4N7",
+    "to": "EP9CP2DDJP",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [
+   {
+    "id": "J7153270EN",
+    "x": 372,
+    "y": 25,
+    "w": 457,
+    "h": 170,
+    "label": "Part 1: Get in",
+    "dash": false
+   },
+   {
+    "id": "44EY2K5EGK",
+    "x": 958,
+    "y": 46,
+    "w": 167,
+    "h": 149,
+    "label": "Part 2: Read cards",
+    "dash": false
+   },
+   {
+    "id": "A7V32GPV32",
+    "x": 358,
+    "y": 267,
+    "w": 462,
+    "h": 170,
+    "label": "Part 3: Send them out",
+    "dash": false
+   }
+  ],
+  "texts": [],
+  "icons": {}
+ }
+}

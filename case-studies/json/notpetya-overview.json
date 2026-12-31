@@ -1,0 +1,331 @@
+{
+ "format": "vapor-file",
+ "seal": "4dab3fdf70c1b882",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "9XYX-N9GS",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.096Z",
+  "modified": "2026-12-31T04:42:08.096Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "NotPetya: Overview",
+  "author": "",
+  "objective": "Cripple Ukraine's companies with malware that looks like ransomware.",
+  "cia": [
+   "C",
+   "I",
+   "A"
+  ],
+  "attackType": "MITRE ATT&CK S0368: NotPetya",
+  "description": "The United States and other governments say that Russia's military made NotPetya to harm Ukraine. M.E.Doc is the usual program there for filing company taxes. By taking over its updates, the attackers reach thousands of offices at once, on June 27, 2017, the day before a national holiday. The malware does not stop at the border. It follows company networks to firms such as Maersk, the shipping giant, and does about $10 billion of damage worldwide. The stolen passwords breach confidentiality, the changed software breaches integrity, and the lost computers breach availability. Each part has its own diagram.",
+  "steps": [
+   {
+    "id": "06PHCX3B26",
+    "text": "The attackers hide a back door in updates of a Ukrainian tax program.",
+    "marks": [
+     {
+      "id": "2P6E8VSX46",
+      "on": "FTPRBYWDS9"
+     },
+     {
+      "id": "4Z9M6VCQBG",
+      "on": "EN9WEBZVSP"
+     }
+    ]
+   },
+   {
+    "id": "PRJK09DSEK",
+    "text": "Through it, they release NotPetya, which jumps from computer to computer by itself.",
+    "marks": [
+     {
+      "id": "3DYTAJQH6F",
+      "on": "TXM2FA3ADZ"
+     }
+    ]
+   },
+   {
+    "id": "QSZ8F2C7TQ",
+    "text": "It encrypts the disks and asks for money, but nobody can unlock them.",
+    "marks": [
+     {
+      "id": "MXZQCB8KDG",
+      "on": "P3TBGTWJGK"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "0BDRQANCRP",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "CX93BX24Q1",
+    "icon": "server",
+    "x": 432,
+    "y": 120,
+    "size": 64,
+    "label": "Tax software's update server",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "EC6RSHB3QC",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "18YB2HPZBG",
+    "icon": "computer",
+    "x": 731,
+    "y": 120,
+    "size": 64,
+    "label": "Ukrainian offices",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "NTJQC9KZ7Q",
+      "icon": "trojan",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     },
+     {
+      "id": "HASA14GFD3",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "RH2M9XJVAF",
+    "icon": "computer",
+    "x": 1030,
+    "y": 120,
+    "size": 64,
+    "label": "Every computer nearby",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "N82YF9BF04",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "K6SGXBTDD1",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "7A1BD7KAET",
+    "icon": "memory-disk",
+    "x": 1030,
+    "y": 362,
+    "size": 64,
+    "label": "Disks",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "P20VE871Y8",
+      "icon": "encrypted",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "M5CJRV8VR6",
+      "icon": "broken",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "XRD8ZHENY2",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "IA",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "ETK0TNYT1E",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "ZTYE64PR6H",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "FTPRBYWDS9"
+   },
+   {
+    "id": "V3MF7EPK0C",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "QCAMADZR3A",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "EN9WEBZVSP"
+   },
+   {
+    "id": "B06WJ3TMGC",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "T2AFSAZCGF",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "TXM2FA3ADZ"
+   },
+   {
+    "id": "826BVD8K0X",
+    "icon": "virus",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "MCH4JNJBPR",
+      "icon": "encrypted",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "P3TBGTWJGK"
+   }
+  ],
+  "edges": [
+   {
+    "id": "FTPRBYWDS9",
+    "from": "0BDRQANCRP",
+    "to": "CX93BX24Q1",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "EN9WEBZVSP",
+    "from": "CX93BX24Q1",
+    "to": "18YB2HPZBG",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "TXM2FA3ADZ",
+    "from": "18YB2HPZBG",
+    "to": "RH2M9XJVAF",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "P3TBGTWJGK",
+    "from": "RH2M9XJVAF",
+    "to": "7A1BD7KAET",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [
+   {
+    "id": "SBMWJQWGE0",
+    "x": 319,
+    "y": 46,
+    "w": 225,
+    "h": 149,
+    "label": "Part 1: Poison",
+    "dash": false
+   },
+   {
+    "id": "XNG7T4NR3B",
+    "x": 653,
+    "y": 25,
+    "w": 474,
+    "h": 170,
+    "label": "Part 2: Spread",
+    "dash": false
+   },
+   {
+    "id": "DYQB53ZNYA",
+    "x": 873,
+    "y": 288,
+    "w": 246,
+    "h": 149,
+    "label": "Part 3: Destroy",
+    "dash": false
+   }
+  ],
+  "texts": [],
+  "icons": {}
+ }
+}

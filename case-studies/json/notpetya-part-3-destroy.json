@@ -1,0 +1,293 @@
+{
+ "format": "vapor-file",
+ "seal": "e7f02541869c7b75",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "8ZSJ-TQE5",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.125Z",
+  "modified": "2026-12-31T04:42:08.125Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "NotPetya, Part 3: Destroy",
+  "author": "",
+  "objective": "Destroy the data and make it look like a crime for money.",
+  "cia": [
+   "I",
+   "A"
+  ],
+  "attackType": "MITRE ATT&CK T1485: Data Destruction",
+  "description": "Ransomware locks files and unlocks them for money. NotPetya only pretends to. The code on the screen has no link to the key, so even its makers could not unlock a disk. This suggests that the goal was to destroy, and that the ransom note was there to confuse. The changed disks breach integrity, and the lost computers breach availability. Maersk had to rebuild its network, and was saved by one server in Ghana that was offline at the time. Backups that are not connected to the network are the best protection.",
+  "steps": [
+   {
+    "id": "RAP4A8VWPW",
+    "text": "NotPetya carries out the orders built into it.",
+    "marks": [
+     {
+      "id": "FZ42XH5DJJ",
+      "on": "11K9T7H9FT"
+     }
+    ]
+   },
+   {
+    "id": "Y9QHK2H032",
+    "text": "After about an hour, it restarts the computer.",
+    "marks": [
+     {
+      "id": "6YN646C7HV",
+      "on": "0M92Q1780M"
+     }
+    ]
+   },
+   {
+    "id": "CBN436ER84",
+    "text": "It encrypts the files and the table that Windows uses to find them. The computer no longer starts.",
+    "marks": [
+     {
+      "id": "MVEN6QHR92",
+      "on": "MCWXA9MAQD"
+     }
+    ]
+   },
+   {
+    "id": "VVSBD3H0KH",
+    "text": "The screen asks for $300 in bitcoin and shows a code to send by email.",
+    "marks": [
+     {
+      "id": "SK4AG27AB3",
+      "on": "FZ09X6BZY4"
+     }
+    ]
+   },
+   {
+    "id": "RTEJ64R9PS",
+    "text": "Paying does not help. The mailbox is closed the same day, and the code is random, so no key can be found from it.",
+    "marks": [
+     {
+      "id": "XG56PDXJB0",
+      "on": "FG8FAAPEE0"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "7QM8P3EQXB",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "0M92Q1780M",
+    "icon": "computer",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Infected computer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "N0BSFHA5T6",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "588RHYTRZQ",
+      "icon": "wait",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "FKX7454Y0J",
+    "icon": "memory-disk",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Disk",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "X45CQGS95S",
+      "icon": "encrypted",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "9AH13XNMHZ",
+      "icon": "broken",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "P1HRQHWRMK",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "IA",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "9ZN27H16YN",
+    "icon": "message",
+    "x": 120,
+    "y": 362,
+    "size": 64,
+    "label": "Attackers' mailbox",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "BB6T87XWF1",
+      "icon": "stop",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "RJH8F0XPKC",
+    "icon": "user",
+    "x": 484,
+    "y": 362,
+    "size": 64,
+    "label": "Victim",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "BJPHF2Z33B",
+      "icon": "user-error",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "33WQMMFS6R",
+    "icon": "virus",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "11K9T7H9FT"
+   },
+   {
+    "id": "H0RW864J5K",
+    "icon": "virus",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "E9ZQARCZR7",
+      "icon": "encrypted",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "MCWXA9MAQD"
+   },
+   {
+    "id": "TYW1J64X8F",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "Ransom note",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "CWEG6KH0V9",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "FZ09X6BZY4"
+   },
+   {
+    "id": "6ZXDF6VJC6",
+    "icon": "money",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "FG8FAAPEE0"
+   }
+  ],
+  "edges": [
+   {
+    "id": "11K9T7H9FT",
+    "from": "7QM8P3EQXB",
+    "to": "0M92Q1780M",
+    "both": false,
+    "dash": true,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "MCWXA9MAQD",
+    "from": "0M92Q1780M",
+    "to": "FKX7454Y0J",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "FZ09X6BZY4",
+    "from": "0M92Q1780M",
+    "to": "RJH8F0XPKC",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "FG8FAAPEE0",
+    "from": "RJH8F0XPKC",
+    "to": "9ZN27H16YN",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

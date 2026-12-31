@@ -1,0 +1,336 @@
+{
+ "format": "vapor-file",
+ "seal": "a094517b900ab284",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "2QP6-J481",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.172Z",
+  "modified": "2026-12-31T04:42:08.172Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Ukraine Power Grid, Part 3: Slow the Repair",
+  "author": "",
+  "objective": "Make the power cut last longer.",
+  "cia": [
+   "I",
+   "A"
+  ],
+  "attackType": "MITRE ATT&CK T1561: Disk Wipe",
+  "description": "Operators could normally switch the power back on in minutes. The attackers know this, so they attack everything that the operators would use to recover. The changed devices and erased computers breach integrity, and the longer power cut breaches availability. What saves Ukraine is older equipment: workers can still go to the substations and switch them on by hand. Grids that are fully automatic might need longer. The companies had to work with limits afterward, because the damaged devices could not be repaired. Power companies should practice working without computers.",
+  "steps": [
+   {
+    "id": "ZPRXJVBYX6",
+    "text": "The attackers set the control room's backup power to switch off during the attack.",
+    "marks": [
+     {
+      "id": "5P68QFSBGM",
+      "on": "9HGQ139A5T"
+     }
+    ]
+   },
+   {
+    "id": "N0F8HWRWVJ",
+    "text": "They replace the software inside the devices that link the control room to the substations. These can no longer pass on orders.",
+    "marks": [
+     {
+      "id": "7JENNNEYPJ",
+      "on": "P6ZJ5WP6JH"
+     }
+    ]
+   },
+   {
+    "id": "3KJPMBZZ47",
+    "text": "They flood the call center with calls, so customers cannot report the power cut.",
+    "marks": [
+     {
+      "id": "TFKWG6GNSD",
+      "on": "E568G7FC0G"
+     }
+    ]
+   },
+   {
+    "id": "TQ3K7Z1R65",
+    "text": "They run KillDisk, which erases files on the control computers so that they do not start again.",
+    "marks": [
+     {
+      "id": "QD69B4YMAE",
+      "on": "YE99AHTJC5"
+     }
+    ]
+   },
+   {
+    "id": "38NCZYTSJP",
+    "text": "Crews switch the power back on by hand within several hours.",
+    "marks": [
+     {
+      "id": "7KABYPWJFR",
+      "on": "99987CSYEY"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "KN6ACABSC4",
+    "icon": "network-device",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Links to substations",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "86S1F9J1MT",
+      "icon": "broken",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "NNHN9RAYAK",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "A",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "ZXN28EY1ZS",
+    "icon": "attacker",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "9YKZ959MTJ",
+    "icon": "computer",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Control computers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "VSCZ1SQKBX",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "SNECDKV3FF",
+      "icon": "broken",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "8FFH0XSW1W",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "IA",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "GXBDEG0PNT",
+    "icon": "server",
+    "x": 120,
+    "y": 373,
+    "size": 64,
+    "label": "Backup power supply",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "94ZGW8021R",
+      "icon": "wait",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "MMZRDV4G1S",
+    "icon": "protector",
+    "x": 367,
+    "y": 428,
+    "size": 64,
+    "label": "Repair crews",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "1K15ZT0HJT",
+    "icon": "industrial-control-system",
+    "x": 601,
+    "y": 428,
+    "size": 64,
+    "label": "Substation switches",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "T4SF62JKNT",
+    "icon": "smartphone",
+    "x": 848,
+    "y": 373,
+    "size": 64,
+    "label": "Call center",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "SF97B7B504",
+      "icon": "dos",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "FZH0PD9T08",
+    "icon": "stop",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "9HGQ139A5T"
+   },
+   {
+    "id": "RDHB13J575",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "434235C3DX",
+      "icon": "corrupted",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "P6ZJ5WP6JH"
+   },
+   {
+    "id": "TVKR2XWTPY",
+    "icon": "dos",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "E568G7FC0G"
+   },
+   {
+    "id": "W1G32WB1NR",
+    "icon": "virus",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "CY4AE13B9C",
+      "icon": "remove",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "YE99AHTJC5"
+   },
+   {
+    "id": "A7J5RBM8SW",
+    "icon": "online",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "99987CSYEY"
+   }
+  ],
+  "edges": [
+   {
+    "id": "9HGQ139A5T",
+    "from": "ZXN28EY1ZS",
+    "to": "GXBDEG0PNT",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "P6ZJ5WP6JH",
+    "from": "ZXN28EY1ZS",
+    "to": "KN6ACABSC4",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "E568G7FC0G",
+    "from": "ZXN28EY1ZS",
+    "to": "T4SF62JKNT",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "YE99AHTJC5",
+    "from": "ZXN28EY1ZS",
+    "to": "9YKZ959MTJ",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "99987CSYEY",
+    "from": "MMZRDV4G1S",
+    "to": "1K15ZT0HJT",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

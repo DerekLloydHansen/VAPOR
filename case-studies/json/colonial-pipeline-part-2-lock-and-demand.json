@@ -1,0 +1,339 @@
+{
+ "format": "vapor-file",
+ "seal": "a7d4c3457b4914f3",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "RKJS-F5AA",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.038Z",
+  "modified": "2026-12-31T04:42:08.038Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Colonial Pipeline, Part 2: Lock and Demand",
+  "author": "",
+  "objective": "Lock the company's computers and demand a ransom.",
+  "cia": [
+   "A"
+  ],
+  "attackType": "MITRE ATT&CK T1486: Data Encrypted for Impact",
+  "description": "The hackers want money, not a fuel shortage. They lock only office computers, and there is no sign that they reached the pipeline's controls. But the managers cannot be sure, so they stop the pipeline themselves. This is why an attack on office computers cut off fuel for millions of people, which breaches availability. The chief executive decided to pay to recover faster. The FBI could take back most of the money because it had the key to the hackers' bitcoin address. Tested backups and a clear wall between office and control systems would have reduced the damage.",
+  "steps": [
+   {
+    "id": "EY4K1FAWBG",
+    "text": "The ransomware encrypts billing and other office systems.",
+    "marks": [
+     {
+      "id": "BT1JKT2QG0",
+      "on": "FJ9APJPBAB"
+     }
+    ]
+   },
+   {
+    "id": "6B59T81BVZ",
+    "text": "An employee finds the ransom note just before 5 a.m. on May 7, 2021.",
+    "marks": [
+     {
+      "id": "A16ZC8X0A0",
+      "on": "PH9D2PKRPE"
+     }
+    ]
+   },
+   {
+    "id": "M7928J4R5X",
+    "text": "Managers do not know how far the attack has spread, so they shut down all 5,500 miles of pipeline.",
+    "marks": [
+     {
+      "id": "N2S3PMNP25",
+      "on": "Q5EC8Q5BEY"
+     }
+    ]
+   },
+   {
+    "id": "9NC7FJMMYS",
+    "text": "Fuel stops for five days, and worried drivers empty many gas stations.",
+    "marks": [
+     {
+      "id": "XXG6K23X9H",
+      "on": "9HYB00Y40Q"
+     }
+    ]
+   },
+   {
+    "id": "CQDRBHF310",
+    "text": "Colonial pays 75 bitcoin, worth about $4.4 million.",
+    "marks": [
+     {
+      "id": "P4JMZMJG93",
+      "on": "7883ZM4RM1"
+     }
+    ]
+   },
+   {
+    "id": "5TYD6PM2K4",
+    "text": "The FBI follows the payment and takes back 63.7 bitcoin in June.",
+    "marks": [
+     {
+      "id": "H42V0C6G4T",
+      "on": "8JYMFXV55P"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "15DW467YEZ",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "DarkSide hackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "Q97Y2F2DQW",
+    "icon": "server",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Billing and office systems",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "C53WVTH8M9",
+      "icon": "encrypted",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "ZAWW6D69TS",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "3Q52ZYZ49M",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "A",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "V2RX0ZY1XA",
+    "icon": "industrial-control-system",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Pipeline controls",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "1RCW5GZTTF",
+      "icon": "stop",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "3WPSEGQ5EP",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "A",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "F80MQM6WTH",
+    "icon": "protector",
+    "x": 120,
+    "y": 362,
+    "size": 64,
+    "label": "FBI",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "9K08ZSJ9A0",
+    "icon": "user",
+    "x": 484,
+    "y": 362,
+    "size": 64,
+    "label": "Colonial's managers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "QAR8KY85YW",
+    "icon": "building",
+    "x": 848,
+    "y": 362,
+    "size": 64,
+    "label": "Gas stations",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "8HHN3NQF6R",
+    "icon": "virus",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "6G2M9KWAWG",
+      "icon": "encrypted",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "FJ9APJPBAB"
+   },
+   {
+    "id": "RDDX9G4YVS",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "Ransom note",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "S682TTMB0A",
+      "icon": "money",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "PH9D2PKRPE"
+   },
+   {
+    "id": "WF6MHK8MPC",
+    "icon": "stop",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "Q5EC8Q5BEY"
+   },
+   {
+    "id": "S11FNDXQT4",
+    "icon": "stop",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "9HYB00Y40Q"
+   },
+   {
+    "id": "W6S1PGB9TQ",
+    "icon": "money",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "7883ZM4RM1"
+   },
+   {
+    "id": "PM92STQ10D",
+    "icon": "money",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "8JYMFXV55P"
+   }
+  ],
+  "edges": [
+   {
+    "id": "FJ9APJPBAB",
+    "from": "15DW467YEZ",
+    "to": "Q97Y2F2DQW",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "PH9D2PKRPE",
+    "from": "Q97Y2F2DQW",
+    "to": "9K08ZSJ9A0",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "Q5EC8Q5BEY",
+    "from": "9K08ZSJ9A0",
+    "to": "V2RX0ZY1XA",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "9HYB00Y40Q",
+    "from": "V2RX0ZY1XA",
+    "to": "QAR8KY85YW",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "7883ZM4RM1",
+    "from": "9K08ZSJ9A0",
+    "to": "15DW467YEZ",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "8JYMFXV55P",
+    "from": "15DW467YEZ",
+    "to": "F80MQM6WTH",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

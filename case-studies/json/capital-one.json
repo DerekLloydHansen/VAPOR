@@ -1,0 +1,297 @@
+{
+ "format": "vapor-file",
+ "seal": "a983c36323e7e947",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "G266-QFWK",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.049Z",
+  "modified": "2026-12-31T04:42:08.049Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Capital One",
+  "author": "",
+  "objective": "Copy customer data from a bank's cloud storage.",
+  "cia": [
+   "C"
+  ],
+  "attackType": "MITRE ATT&CK T1552.005: Cloud Instance Metadata API",
+  "description": "The attacker, a former Amazon engineer, looks for mistakes in Amazon's cloud. The firewall should protect Capital One's website, but it forwards requests to places inside the cloud. This trick is called server-side request forgery. Applications from about 100 million people in the United States and 6 million in Canada are copied, including about 140,000 Social Security numbers, which breaches confidentiality. More than 30 organizations were hit. A jury convicted the engineer in 2022. A firewall should have only the access that it needs.",
+  "steps": [
+   {
+    "id": "D944858YW0",
+    "text": "The attacker's own tool scans Amazon's cloud for firewalls that are set up wrong.",
+    "marks": [
+     {
+      "id": "Q2HA16HBTQ",
+      "on": "GME996984W"
+     }
+    ]
+   },
+   {
+    "id": "5KTA6MT4DF",
+    "text": "In March 2019, the attacker sends Capital One's firewall a request that it should refuse.",
+    "marks": [
+     {
+      "id": "7QJGWTJ7YZ",
+      "on": "5A5KMESHWD"
+     }
+    ]
+   },
+   {
+    "id": "XR4X594K3D",
+    "text": "The firewall passes the request to an internal service, which answers with temporary access keys. It hands them to the attacker.",
+    "marks": [
+     {
+      "id": "NTCAFXXK3Y",
+      "on": "TJEGXW5PZX"
+     }
+    ]
+   },
+   {
+    "id": "K1KT3WQBY2",
+    "text": "The keys can open far more storage than a firewall needs. The attacker copies the files.",
+    "marks": [
+     {
+      "id": "4EMSAMQTRJ",
+      "on": "VJW0GWZ3R7"
+     }
+    ]
+   },
+   {
+    "id": "SQPWG917FV",
+    "text": "The attacker posts about it online. In July, a stranger sees it and warns the bank.",
+    "marks": [
+     {
+      "id": "N3G1S88WJF",
+      "on": "G1RDTE30ZM"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "GME996984W",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attacker",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "94584JA3VK",
+      "icon": "ad-nauseam",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "GTSTEHR4BR",
+    "icon": "firewall",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Web firewall",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "16JSPB8A5R",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "DVBN6HXET8",
+    "icon": "server",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Cloud settings service",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "2GVY88PTGJ",
+    "icon": "webpage",
+    "x": 120,
+    "y": 373,
+    "size": 64,
+    "label": "Public website",
+    "text": "GitHub",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "WSXP1SN72P",
+    "icon": "cloud",
+    "x": 848,
+    "y": 373,
+    "size": 64,
+    "label": "Credit card applications",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "3RRX7CF4TP",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "J7F5Q8W324",
+    "icon": "custom-file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "URL",
+    "color": "",
+    "ann": [
+     {
+      "id": "Y7F6FXESYK",
+      "icon": "injection",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "5A5KMESHWD"
+   },
+   {
+    "id": "2E5Z1W5AV4",
+    "icon": "generic-key",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "5A5KMESHWD"
+   },
+   {
+    "id": "FKEPGT8EQZ",
+    "icon": "generic-key",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "TJEGXW5PZX"
+   },
+   {
+    "id": "M6S5KKDH34",
+    "icon": "generic-key",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "VJW0GWZ3R7"
+   },
+   {
+    "id": "NZS48A05BR",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "S0T34CD3GT",
+      "icon": "pii",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "VJW0GWZ3R7"
+   },
+   {
+    "id": "4QB25DG6FK",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "G1RDTE30ZM"
+   }
+  ],
+  "edges": [
+   {
+    "id": "5A5KMESHWD",
+    "from": "GME996984W",
+    "to": "GTSTEHR4BR",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "TJEGXW5PZX",
+    "from": "GTSTEHR4BR",
+    "to": "DVBN6HXET8",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "VJW0GWZ3R7",
+    "from": "GME996984W",
+    "to": "WSXP1SN72P",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "G1RDTE30ZM",
+    "from": "GME996984W",
+    "to": "2GVY88PTGJ",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [
+   {
+    "id": "MWJKG82N4C",
+    "x": 419,
+    "y": 25,
+    "w": 527,
+    "h": 423,
+    "label": "Capital One's cloud",
+    "dash": false
+   }
+  ],
+  "texts": [],
+  "icons": {}
+ }
+}

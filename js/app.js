@@ -652,22 +652,40 @@
     }
     if (id) { paint(); select([id], 'pick'); if (!['node', 'edge'].includes(target?.kind) && isThing(find(id).o.icon)) askRole(id); if (ic.named && target?.kind === 'node') { library(); hint(`Components have no label. Add "${ic.name}" to the label of the object it sits on.`); } else if (key.startsWith('extra:')) { library(); const m = V.sameAs(ic.name); if (m) hint(`VAPOR already has "${m.name}". Use that one if it fits.`); } else if (doc.icons[key]) library(); }
   }
+  // Dragging an icon out of the library. The whole window is watched, and not only the library, so a drag always ends, whatever happens to the icon or the pointer.
   let carry = null;
-  $('icons').addEventListener('pointerdown', e => { const t = e.target.closest('[data-icon]'); if (!t || e.button) return; carry = { key: t.dataset.icon, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', el: t }; if (!carry.touch) e.preventDefault(); t.setPointerCapture(e.pointerId); t.focus(); });
-  $('icons').addEventListener('pointermove', e => {
-    if (!carry) return;
-    if (!carry.ghost) { if (Math.hypot(e.clientX - carry.x, e.clientY - carry.y) < 6) return; carry.ghost = document.createElement('div'); carry.ghost.id = 'ghost'; carry.ghost.innerHTML = pic(lookup(carry.key)); document.body.append(carry.ghost); }
-    carry.ghost.style.left = e.clientX + 'px'; carry.ghost.style.top = e.clientY + 'px';
-    const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('#canvas') ? under(toDoc(e)) : null, was = drop;
-    drop = t && !(t.kind === 'node' && lookup(carry.key).cat === 'actor') ? t.id : null; if (drop !== was) draw();
+  $('icons').addEventListener('pointerdown', e => {
+    const t = e.target.closest('[data-icon]'); if (!t || e.button) return;
+    if (carry) { if (e.pointerId !== carry.pointer && carry.touch) return; letGo(); }
+    carry = { key: t.dataset.icon, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', pointer: e.pointerId };
+    if (!carry.touch) e.preventDefault();
+    try { t.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
+    t.focus();
   });
-  const carried = e => {
-    if (!carry) return; const c = carry; carry = null; c.ghost?.remove(); const t = drop; drop = null; draw();
-    if (e.type === 'pointercancel') return;
-    if (c.ghost) { if (document.elementFromPoint(e.clientX, e.clientY)?.closest('#canvas')) { const p = toDoc(e), f = t && find(t); place(c.key, p, f && { kind: f.kind, id: t, o: f.o }); } c.dragged = true; }
-    else tap(c.key);
-  };
-  $('icons').addEventListener('pointerup', carried); $('icons').addEventListener('pointercancel', carried);
+  // Ends the drag and returns it. Nothing is added to the diagram here.
+  function letGo() { const c = carry; carry = null; document.querySelectorAll('#ghost').forEach(g => g.remove()); if (c) { c.over = drop; drop = null; draw(); } return c; }
+  const overCanvas = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('#canvas');
+  addEventListener('pointermove', e => {
+    if (!carry || e.pointerId !== carry.pointer) return;
+    if (!carry.touch && !(e.buttons & 1)) { letGo(); return; } // the button was released where the page could not see it
+    if (!carry.ghost) {
+      if (Math.hypot(e.clientX - carry.x, e.clientY - carry.y) < 6) return;
+      closePop(); // it would be in the way
+      carry.ghost = document.createElement('div'); carry.ghost.id = 'ghost'; carry.ghost.innerHTML = pic(lookup(carry.key)); document.body.append(carry.ghost);
+    }
+    carry.ghost.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; // drawn on a layer of its own, so nothing is left behind on the page
+    const t = overCanvas(e) ? under(toDoc(e)) : null, was = drop;
+    drop = t && !(t.kind === 'node' && lookup(carry.key).cat === 'actor') ? t.id : null; if (drop !== was) draw();
+  }, true);
+  addEventListener('pointerup', e => {
+    if (!carry || e.pointerId !== carry.pointer || e.button) return;
+    const c = letGo(), f = c.over && find(c.over);
+    if (!c.ghost) tap(c.key);
+    else if (overCanvas(e)) place(c.key, toDoc(e), f && { kind: f.kind, id: c.over, o: f.o });
+  }, true);
+  addEventListener('pointercancel', e => { if (carry && e.pointerId === carry.pointer) letGo(); }, true);
+  for (const t of ['blur', 'contextmenu', 'pagehide']) addEventListener(t, () => { if (carry) letGo(); });
+  $('icons').addEventListener('dragstart', e => e.preventDefault()); // the browser's own dragging would take over
   $('icons').addEventListener('keydown', e => { const t = e.target.closest('[data-icon]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(t.dataset.icon); } });
   // A click adds the icon: annotations go onto the selection, and everything else goes to a free spot.
   function tap(key) {
@@ -827,10 +845,9 @@
     const list = V.store.keys('doc:').filter(id => id !== doc.id && !opened.some(x => x.id === id)).map(stored).filter(Boolean).sort((a, b) => b.modified.localeCompare(a.modified));
     dialog('Open a diagram', `<div class="drop" id="d-drop"><p>Drop a VAPOR file, PNG, SVG or PDF here.</p><button type="button" class="line" id="d-pick">Choose a file</button></div>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
       ${list.length ? `<h3>Saved for later</h3><p class="soft">These are saved in this browser. Diagrams that are open in a tab are not listed.</p><div class="docs">${list.map((x, i) => `<div><button type="button" data-doc="${i}">${esc(nameOf(x))}<small>${esc(when(x.modified))}</small></button><button type="button" data-del="${i}" aria-label="Delete ${esc(x.title || 'untitled diagram')}">Delete</button></div>`).join('')}</div>` : ''}
-      <h3>Examples</h3><div class="docs">${V.EXAMPLES.map(([n, , note], i) => `<div><button type="button" data-ex="${i}">${esc(n)}<small>${esc(note)}</small></button></div>`).join('')}</div>`);
+      <p class="from">Open Example Files from <a href="examples.html" target="_blank" rel="noopener">Examples page</a>.</p>`);
     dropZone($('d-drop'), fs => openFile(fs[0]));
     $('d-pick').onclick = () => { $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); }; $('file').click(); };
-    body.querySelectorAll('[data-ex]').forEach(b => { b.onclick = () => { load(asCopy(V.EXAMPLES[+b.dataset.ex][1]())); dlg.close(); }; });
     body.querySelectorAll('[data-doc]').forEach(b => { b.onclick = () => { const d = stored(list[+b.dataset.doc].id); if (d) { load(d); dlg.close(); } else openDialog('That diagram is no longer saved in this browser.'); }; });
     body.querySelectorAll('[data-del]').forEach(b => { b.onclick = () => { if (b.dataset.sure) { leaveTab(list[+b.dataset.del].id, true); openDialog(); } else { b.dataset.sure = 1; b.textContent = 'Really delete?'; } }; });
   }
@@ -851,29 +868,40 @@
   }
 
   // Opens a diagram file from this same website, named in the address: ?open=/folder/file.json
+  // The address can name several files, as in ?open=one.json&open=two.json. Each one gets a tab, and the first one shows.
   // Everyone gets a copy of their own. "links" remembers which copy belongs to which file, so opening the link again returns to it.
-  async function openLink(path, otherwise) {
-    hint('Opening the diagram...', true);
+  async function linkFile(path) {
+    let url, res;
+    try { url = new URL(path, location.href); } catch { /* not an address */ }
+    if (!url || url.origin !== location.origin) throw new Error('The link does not lead to a diagram on this website.');
+    url.pathname = url.pathname.replace(/^\/attack-pattern-lab\//i, '/attack-patterns/'); // the 101 Attack Patterns site had this name before, and old links still use it
+    try { res = await fetch(url, { cache: 'no-cache' }); } catch { throw new Error('The diagram in the link could not be loaded. Check your connection and try the link again.'); }
+    if (!res.ok) throw new Error('The diagram in the link was not found.');
+    return (await V.readFile(await res.blob())).doc;
+  }
+  async function openLink(paths, otherwise) {
+    const many = paths.length > 1;
+    hint(many ? 'Opening the diagrams...' : 'Opening the diagram...', true);
     try {
-      let url, res;
-      try { url = new URL(path, location.href); } catch { /* not an address */ }
-      if (!url || url.origin !== location.origin) throw new Error('The link does not lead to a diagram on this website.');
-      url.pathname = url.pathname.replace(/^\/attack-pattern-lab\//i, '/attack-patterns/'); // the 101 Attack Patterns site had this name before, and old links still use it
-      try { res = await fetch(url, { cache: 'no-cache' }); } catch { throw new Error('The diagram in the link could not be loaded. Check your connection and try the link again.'); }
-      if (!res.ok) throw new Error('The diagram in the link was not found.');
-      const { doc: d } = await V.readFile(await res.blob()), from = d.id, links = V.store.get('links', {});
-      const fresh = () => { const mine = V.adopt({ ...structuredClone(d), starter: true }); V.store.set('links', { ...V.store.get('links', {}), [from]: mine.id }); return asCopy(mine); };
-      let mine = null;
-      try { mine = V.clean(V.store.get('doc:' + links[from], null)); } catch { /* not opened before, or deleted */ }
-      if (mine?.edits) {
-        load(mine);
-        dialog('You have changed this diagram before', '<p>Your version is open. You can also open a new copy of the original. Your version stays in its own tab.</p><div class="row"><button type="button" class="line" id="v-old">Open a new copy</button><button type="button" class="primary" id="v-new">Keep my version</button></div>');
-        $('v-old').onclick = () => { load(fresh()); dlg.close(); }; $('v-new').onclick = () => dlg.close(); $('v-new').focus();
-      } else {
-        const copy = fresh();
-        if (mine) { copy.id = mine.id; asCopy(copy); V.store.set('links', { ...links, [from]: mine.id }); } // unchanged since last time, so use the same tab
-        load(copy); hint('This is your own copy. Change it as you like.');
+      const files = await Promise.all(paths.map(linkFile));
+      let first = '', kept = 0;
+      for (const d of files) {
+        const from = d.id, links = V.store.get('links', {});
+        const fresh = () => { const mine = V.adopt({ ...structuredClone(d), starter: true }); V.store.set('links', { ...V.store.get('links', {}), [from]: mine.id }); return asCopy(mine); };
+        let mine = null;
+        try { mine = V.clean(V.store.get('doc:' + links[from], null)); } catch { /* not opened before, or deleted */ }
+        if (mine?.edits) {
+          load(mine);
+          if (many) { kept++; first ||= doc.id; continue; }
+          dialog('You have changed this diagram before', '<p>Your version is open. You can also open a new copy of the original. Your version stays in its own tab.</p><div class="row"><button type="button" class="line" id="v-old">Open a new copy</button><button type="button" class="primary" id="v-new">Keep my version</button></div>');
+          $('v-old').onclick = () => { load(fresh()); dlg.close(); }; $('v-new').onclick = () => dlg.close(); $('v-new').focus();
+        } else {
+          const copy = fresh();
+          if (mine) { copy.id = mine.id; asCopy(copy); V.store.set('links', { ...links, [from]: mine.id }); } // unchanged since last time, so use the same tab
+          load(copy); first ||= doc.id; if (!many) hint('This is your own copy. Change it as you like.');
+        }
       }
+      if (many) { showTab(first); hint(`These are your own copies, one in each tab.${kept ? ' Where you had made changes before, your version is open.' : ''}`); }
     } catch (e) { if (blank()) load(otherwise()); openDialog(e.message); }
     history.replaceState(null, '', location.pathname + location.hash); // so that a reload does not open it again
   }
@@ -964,6 +992,7 @@
   $('t-in').onclick = () => zoom(1.2); $('t-out').onclick = () => zoom(1 / 1.2); $('t-fit').onclick = fitView;
   addEventListener('keydown', e => {
     if (dlg.open) return;
+    if (carry && e.key === 'Escape') { e.preventDefault(); letGo(); return; }
     const typing = e.target.closest?.('input,textarea,select'), box = typing?.type === 'checkbox', k = e.key.toLowerCase(), cmd = e.ctrlKey || e.metaKey;
     if (cmd && k === 's') { e.preventDefault(); exportDialog(); return; }
     if (typing && !(box && (cmd || k === 'escape'))) return;
@@ -995,10 +1024,10 @@
   const ids = V.store.keys('doc:'), last = V.store.get('last', ''), fresh = !ids.length && !V.store.get('tabs', null);
   opened = V.store.get('tabs', [{ id: last, title: '' }]).filter(x => ids.includes(x.id)).map(x => ({ id: x.id, title: x.title || stored(x.id)?.title || '' }));
   if (!fresh) writeTabs();
-  const usual = () => { for (const x of [...opened.filter(x => x.id === last), ...opened]) { const d = stored(x.id); if (d) return d; } return fresh ? asCopy(V.EXAMPLES[0][1]()) : V.newDoc(); };
-  const linked = new URLSearchParams(location.search).get('open');
-  fitPanel(); fitIcons(); load(linked ? V.newDoc() : usual()); library(); advise();
-  if (linked) openLink(linked, usual);
+  const usual = () => { for (const x of [...opened.filter(x => x.id === last), ...opened]) { const d = stored(x.id); if (d) return d; } return fresh ? asCopy(V.firstExample()) : V.newDoc(); };
+  const linked = new URLSearchParams(location.search).getAll('open').filter(Boolean).slice(0, 20);
+  fitPanel(); fitIcons(); load(linked.length ? V.newDoc() : usual()); library(); advise();
+  if (linked.length) openLink(linked, usual);
   else if (fresh) hint('This is an example. Change it, or choose New to start your own.');
   else if (blank() && ids.length) hint('This is a new diagram. The ones you saved for later are under Open.');
   document.fonts?.ready.then(draw);

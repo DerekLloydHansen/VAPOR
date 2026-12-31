@@ -1,0 +1,310 @@
+{
+ "format": "vapor-file",
+ "seal": "5f8929ec1157ed94",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "QC1T-XDHX",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.092Z",
+  "modified": "2026-12-31T04:42:08.092Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Target, Part 3: Send Them Out",
+  "author": "",
+  "objective": "Get the card numbers out before anyone reacts.",
+  "cia": [
+   "C"
+  ],
+  "attackType": "MITRE ATT&CK T1048.003: Exfiltration Over Unencrypted Non-C2 Protocol",
+  "description": "The attackers must move the data out of a closely watched network, so they work during business hours, when there is more traffic. They also name their malware like a normal management program. Target's new security software is not fooled. It could even have deleted the malware by itself, but this function was turned off. The Department of Justice contacts Target on December 12, and the public hears about it a week later. The loss of 40 million card numbers breaches confidentiality. An alarm helps only if someone has the time and the duty to answer it.",
+  "steps": [
+   {
+    "id": "FWX3P9S6TJ",
+    "text": "The registers send the card data to a server inside Target that the attackers control.",
+    "marks": [
+     {
+      "id": "4B8DCQQXBJ",
+      "on": "JY764XBPCR"
+     }
+    ]
+   },
+   {
+    "id": "2R3A3Z61B6",
+    "text": "Target's security software, FireEye, finds the attackers' malware on November 30 and again in early December.",
+    "marks": [
+     {
+      "id": "ZPZ52YCWN1",
+      "on": "GT1YG97HDT"
+     }
+    ]
+   },
+   {
+    "id": "MYS8HR527B",
+    "text": "It raises an alarm each time, but the security team does not act.",
+    "marks": [
+     {
+      "id": "40A3BWPXQ4",
+      "on": "5YZ3ZCBGAJ"
+     }
+    ]
+   },
+   {
+    "id": "RZK357Q3MN",
+    "text": "From December 2, the server sends the data to other servers, including one in Russia. It is not encrypted.",
+    "marks": [
+     {
+      "id": "9YVWZA97NG",
+      "on": "EK990MYRC8"
+     }
+    ]
+   },
+   {
+    "id": "VWFY5N0XTC",
+    "text": "The attackers collect about 11 GB and sell card numbers to other criminals.",
+    "marks": [
+     {
+      "id": "37C43EDB2P",
+      "on": "F45JPV4JEG"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "S4B15VEFKQ",
+    "icon": "computer",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Cash registers",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "V1WKM63218",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "S3NQ71MXVZ",
+    "icon": "server",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Internal server",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "G9C9N2611R",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "GW2J2ACQBR",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "97WEMNHWKT",
+    "icon": "server",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Servers abroad",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "2ARZ9R8996",
+    "icon": "protector",
+    "x": 120,
+    "y": 351,
+    "size": 64,
+    "label": "Security team",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "PEMPVEY1K6",
+      "icon": "user-error",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "CH3DGJ6ZRE",
+    "icon": "software",
+    "x": 484,
+    "y": 351,
+    "size": 64,
+    "label": "Security software",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "JGNK9Q5A28",
+      "icon": "monitored",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "MWYGB4V4AS",
+    "icon": "attacker",
+    "x": 848,
+    "y": 351,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "V51EN7P3YA",
+    "icon": "financial-information",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "JY764XBPCR"
+   },
+   {
+    "id": "TB1QZWKJ65",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "GT1YG97HDT"
+   },
+   {
+    "id": "G83CZEEWPV",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "B6NWADQQKM",
+      "icon": "ad-nauseam",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "5YZ3ZCBGAJ"
+   },
+   {
+    "id": "5FH0W89D1R",
+    "icon": "financial-information",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "TMCN5BR2A4",
+      "icon": "unencrypted",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "EK990MYRC8"
+   },
+   {
+    "id": "8Y7EXRZT2W",
+    "icon": "financial-information",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "F45JPV4JEG"
+   }
+  ],
+  "edges": [
+   {
+    "id": "JY764XBPCR",
+    "from": "S4B15VEFKQ",
+    "to": "S3NQ71MXVZ",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "GT1YG97HDT",
+    "from": "CH3DGJ6ZRE",
+    "to": "S3NQ71MXVZ",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "5YZ3ZCBGAJ",
+    "from": "CH3DGJ6ZRE",
+    "to": "2ARZ9R8996",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "EK990MYRC8",
+    "from": "S3NQ71MXVZ",
+    "to": "97WEMNHWKT",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "F45JPV4JEG",
+    "from": "97WEMNHWKT",
+    "to": "MWYGB4V4AS",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

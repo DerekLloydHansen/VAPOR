@@ -1,0 +1,296 @@
+{
+ "format": "vapor-file",
+ "seal": "7648e59c7787ffec",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "PTV7-E4JJ",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.194Z",
+  "modified": "2026-12-31T04:42:08.194Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Bangladesh Bank, Part 3: Cash Out",
+  "author": "",
+  "objective": "Turn the stolen transfers into cash that cannot be traced.",
+  "cia": [
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK T1657: Financial Theft",
+  "description": "The attackers need places where money can change its form. Their helpers had opened the accounts in Manila earlier. Bangladesh Bank finds the theft and asks for the money to be stopped, but its message arrives on a holiday. At the time, casinos in the Philippines did not have to report suspicious money. A bank that carries out false orders has lost the integrity of its accounts. Of the $81 million, only about $15 million has been returned. A spelling mistake and a manual check saved far more than any security software.",
+  "steps": [
+   {
+    "id": "DN696P1CZE",
+    "text": "New York holds back 30 of the 35 orders, worth about $850 million, for a closer look.",
+    "marks": [
+     {
+      "id": "6BWKAYP0FK",
+      "on": "XZ00KBMPHM"
+     }
+    ]
+   },
+   {
+    "id": "6NQ08SDZNE",
+    "text": "Four transfers go to accounts in Manila that were opened under false names.",
+    "marks": [
+     {
+      "id": "0NFY5H7P3H",
+      "on": "WWEBHCSZM6"
+     }
+    ]
+   },
+   {
+    "id": "QJMY56PD0F",
+    "text": "One goes toward a charity in Sri Lanka, by way of Deutsche Bank.",
+    "marks": [
+     {
+      "id": "AKN2ARSR6H",
+      "on": "M6WZA65G8A"
+     }
+    ]
+   },
+   {
+    "id": "R38MMDHRJF",
+    "text": "Deutsche Bank stops it, because \"Foundation\" is spelled \"Fandation\". This money is returned.",
+    "marks": [
+     {
+      "id": "C8SE3MVV3P",
+      "on": "EP0WE6NSPT"
+     }
+    ]
+   },
+   {
+    "id": "PZM2EH6Y8S",
+    "text": "In Manila, the money is taken out and changed into casino chips, before a request to stop it is acted on.",
+    "marks": [
+     {
+      "id": "KV6J6WJ9PP",
+      "on": "1WZJFG4CP8"
+     }
+    ]
+   },
+   {
+    "id": "58P1BEAS2V",
+    "text": "After the casinos, it cannot be followed.",
+    "marks": [
+     {
+      "id": "N0B6T63R40",
+      "on": "PNNFPQPZND"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "XZ00KBMPHM",
+    "icon": "building",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "New York Fed",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "PFBEYS816Z",
+      "icon": "stop",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "C3JCMBEF1S",
+    "icon": "building",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "RCBC bank, Manila",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "XWKC2NJPD4",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "VQ4HK30R05",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "B6ZACQRV31",
+    "icon": "building",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Casinos",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "8XJ69127D2",
+    "icon": "building",
+    "x": 120,
+    "y": 373,
+    "size": 64,
+    "label": "Deutsche Bank",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "Y1SZ3MMEG8",
+    "icon": "building",
+    "x": 484,
+    "y": 373,
+    "size": 64,
+    "label": "Fake charity, Sri Lanka",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "6PMR4MJBDD",
+    "icon": "attacker",
+    "x": 848,
+    "y": 373,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "ZTWEC27QGQ",
+    "icon": "money",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "$81 million",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "WWEBHCSZM6"
+   },
+   {
+    "id": "1XF4KR5YVY",
+    "icon": "money",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "$20 million",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "M6WZA65G8A"
+   },
+   {
+    "id": "06ACYX8PKV",
+    "icon": "stop",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "EP0WE6NSPT"
+   },
+   {
+    "id": "7TFQW0HTY5",
+    "icon": "money",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "1WZJFG4CP8"
+   },
+   {
+    "id": "AGYHQG3Q50",
+    "icon": "money",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "EQQB1K4PPE",
+      "icon": "cloaked",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "PNNFPQPZND"
+   }
+  ],
+  "edges": [
+   {
+    "id": "WWEBHCSZM6",
+    "from": "XZ00KBMPHM",
+    "to": "C3JCMBEF1S",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "M6WZA65G8A",
+    "from": "XZ00KBMPHM",
+    "to": "8XJ69127D2",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "EP0WE6NSPT",
+    "from": "8XJ69127D2",
+    "to": "Y1SZ3MMEG8",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "1WZJFG4CP8",
+    "from": "C3JCMBEF1S",
+    "to": "B6ZACQRV31",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "PNNFPQPZND",
+    "from": "B6ZACQRV31",
+    "to": "6PMR4MJBDD",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

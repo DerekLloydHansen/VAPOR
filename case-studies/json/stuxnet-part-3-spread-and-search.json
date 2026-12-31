@@ -1,0 +1,348 @@
+{
+ "format": "vapor-file",
+ "seal": "b3507ec627a65819",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "E6MV-QRB1",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T01:32:00.770Z",
+  "modified": "2026-12-31T01:32:00.770Z",
+  "edits": 0,
+  "browsers": [
+   "NQKB"
+  ],
+  "title": "Stuxnet, Part 3: Spread and Search",
+  "author": "",
+  "objective": "Find the computer that programs the centrifuge controllers.",
+  "cia": [
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK T0866: Exploitation of Remote Services",
+  "description": "The attackers cannot guide the worm by hand, so it tries many ways to spread and checks each computer it reaches. On most computers it does nothing but spread. It looks for Siemens Step 7 software and a controller with at least 33 motor drives made by Vacon in Finland or Fararo Paya in Iran, which matches a centrifuge plant. The infected engineering computer breaches integrity. Unique passwords and separate networks would slow the worm down.",
+  "steps": [
+   {
+    "id": "47HFGY52MJ",
+    "text": "The worm is inside. The attackers cannot steer it, so it follows its built-in orders.",
+    "marks": [
+     {
+      "id": "MCQNNQ433S",
+      "on": "99G2CZFG0K"
+     }
+    ]
+   },
+   {
+    "id": "GRWXY8KJHG",
+    "text": "It spreads to other Windows computers through flaws in printer and file sharing.",
+    "marks": [
+     {
+      "id": "PMX9FPPZ7H",
+      "on": "3CW9GPVMX6"
+     }
+    ]
+   },
+   {
+    "id": "2M5KRPVBXV",
+    "text": "It logs in to Siemens databases with a password that is the same in every copy of the product.",
+    "marks": [
+     {
+      "id": "JJTZ3S9Z7Q",
+      "on": "PGQ2HV4J6X"
+     }
+    ]
+   },
+   {
+    "id": "RA9WKNC6D0",
+    "text": "It hides in shared engineering projects. Opening one infects the engineer's computer.",
+    "marks": [
+     {
+      "id": "M3YPWHYRQ8",
+      "on": "AYCRNN7AAA"
+     }
+    ]
+   },
+   {
+    "id": "MFZA2B1CG1",
+    "text": "It checks which motor drives the controller runs, and attacks only if they match its target.",
+    "marks": [
+     {
+      "id": "32Y2SGP61H",
+      "on": "K31QR5AN5H"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "FWGQ1SRT2W",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "1X6VC80XK0",
+    "icon": "computer",
+    "x": 432,
+    "y": 120,
+    "size": 64,
+    "label": "First plant computer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "Y7YBSJNWJG",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "5WCVXJ630S",
+    "icon": "computer",
+    "x": 432,
+    "y": 340,
+    "size": 64,
+    "label": "Computer with shared printer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "EZZ39Q9F1S",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "6WRTTHECH2",
+    "icon": "database",
+    "x": 731,
+    "y": 340,
+    "size": 64,
+    "label": "Siemens WinCC database",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "001VXC9E2H",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "JM50NEW33E",
+    "icon": "computer",
+    "x": 731,
+    "y": 120,
+    "size": 64,
+    "label": "Engineering computer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "6313544EZ1",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "XKJHKZZP8H",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "1497ZV56EQ",
+    "icon": "industrial-control-system",
+    "x": 1030,
+    "y": 120,
+    "size": 64,
+    "label": "Controller (PLC)",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "0Q1JR51BSQ",
+    "icon": "usb",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "8HPR9X5KBC",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "99G2CZFG0K"
+   },
+   {
+    "id": "73G1V4MTN4",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "K8Z4BXPXNP",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "3CW9GPVMX6"
+   },
+   {
+    "id": "SYDXEKXM09",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "PGQ2HV4J6X"
+   },
+   {
+    "id": "ZDX0MYT2G7",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "QZTJFZM2ME",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "PGQ2HV4J6X"
+   },
+   {
+    "id": "XWY1JM2FSQ",
+    "icon": "directory",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "Project",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "T40J5CX1D7",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "AYCRNN7AAA"
+   },
+   {
+    "id": "7Y5X67DZ8C",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "K31QR5AN5H"
+   }
+  ],
+  "edges": [
+   {
+    "id": "99G2CZFG0K",
+    "from": "FWGQ1SRT2W",
+    "to": "1X6VC80XK0",
+    "both": false,
+    "dash": true,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "3CW9GPVMX6",
+    "from": "1X6VC80XK0",
+    "to": "5WCVXJ630S",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "PGQ2HV4J6X",
+    "from": "1X6VC80XK0",
+    "to": "6WRTTHECH2",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "AYCRNN7AAA",
+    "from": "1X6VC80XK0",
+    "to": "JM50NEW33E",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "K31QR5AN5H",
+    "from": "JM50NEW33E",
+    "to": "1497ZV56EQ",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [
+   {
+    "id": "K2AVX50ZW9",
+    "x": 318,
+    "y": 6,
+    "w": 789,
+    "h": 409,
+    "label": "Plant network (not on the internet)",
+    "dash": false
+   }
+  ],
+  "texts": [],
+  "icons": {}
+ }
+}

@@ -1,0 +1,308 @@
+{
+ "format": "vapor-file",
+ "seal": "0fbd0caf0b71f9ba",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "3JAJ-BGKV",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:07.998Z",
+  "modified": "2026-12-31T04:42:07.998Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Mirai, Part 1: Build the Botnet",
+  "author": "",
+  "objective": "Turn thousands of cameras and routers into a remote-controlled army.",
+  "cia": [
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK T1584.005: Compromise Infrastructure: Botnet",
+  "description": "Mirai's three makers, in the United States, want to knock Minecraft game servers offline, partly so they can sell protection. That takes a huge amount of traffic. They find it in cheap devices that are always online and still use the factory password. Mirai guesses the password and spreads by itself, so about 65,000 devices are infected in the first day and about 600,000 at the peak. The owners notice nothing. Control of the devices breaches integrity. Restarting a device removes Mirai, but it is soon infected again unless the password changes. Makers should give every device its own password.",
+  "steps": [
+   {
+    "id": "WDGH05D9F2",
+    "text": "The attackers infect the first devices on August 1, 2016.",
+    "marks": [
+     {
+      "id": "BK7Q9GT7B7",
+      "on": "984W4F5NQ0"
+     }
+    ]
+   },
+   {
+    "id": "4ZRPSSAXQ4",
+    "text": "Each infected device tries random internet addresses. When one answers, it tries 10 logins from a list of 62 factory passwords.",
+    "marks": [
+     {
+      "id": "M9C5W1MSV5",
+      "on": "RK1NJFMPG8"
+     }
+    ]
+   },
+   {
+    "id": "ZC1ZF1WFSM",
+    "text": "If a login works, the device sends the address and password to the attackers' report server.",
+    "marks": [
+     {
+      "id": "XNVT3ZEV0M",
+      "on": "G00FRSWHMY"
+     }
+    ]
+   },
+   {
+    "id": "488PFAB7QD",
+    "text": "The report server passes them to a second server, the loader.",
+    "marks": [
+     {
+      "id": "C8DCCCNAJT",
+      "on": "ZFY3D271C2"
+     }
+    ]
+   },
+   {
+    "id": "NC7P06HJDT",
+    "text": "The loader logs in and installs the right version of Mirai for that device.",
+    "marks": [
+     {
+      "id": "FQSK2V348S",
+      "on": "PR79T0C128"
+     }
+    ]
+   },
+   {
+    "id": "47MJ0XZQQW",
+    "text": "Mirai deletes its file, removes rival malware, and starts looking for more devices.",
+    "marks": [
+     {
+      "id": "PHBEG86YN0",
+      "on": "XK1J55CVDN"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "VDA86VBVHE",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "7F8PM15TBX",
+    "icon": "camera",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Infected camera",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "X3866SWP91",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "XK1J55CVDN",
+    "icon": "router",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Home router",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "4XHFF81EMH",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "PER5BN43YK",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "M5H0WJHHDX",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "673Q7X2ZTM",
+    "icon": "server",
+    "x": 484,
+    "y": 351,
+    "size": 64,
+    "label": "Report server",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "BYT9FS4P1J",
+    "icon": "server",
+    "x": 848,
+    "y": 351,
+    "size": 64,
+    "label": "Loader server",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "3YXTTK7TYM",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "8KPMESAVMQ",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "984W4F5NQ0"
+   },
+   {
+    "id": "SGT6VYHH2T",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "Z0W980HD8K",
+      "icon": "ad-nauseam",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "RK1NJFMPG8"
+   },
+   {
+    "id": "NYPYZEHQDF",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "G00FRSWHMY"
+   },
+   {
+    "id": "N1GTWEX92W",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "ZFY3D271C2"
+   },
+   {
+    "id": "5JVCAFDZGV",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "AR571VX7X9",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "PR79T0C128"
+   }
+  ],
+  "edges": [
+   {
+    "id": "984W4F5NQ0",
+    "from": "VDA86VBVHE",
+    "to": "7F8PM15TBX",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "RK1NJFMPG8",
+    "from": "7F8PM15TBX",
+    "to": "XK1J55CVDN",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "G00FRSWHMY",
+    "from": "7F8PM15TBX",
+    "to": "673Q7X2ZTM",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "ZFY3D271C2",
+    "from": "673Q7X2ZTM",
+    "to": "BYT9FS4P1J",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "PR79T0C128",
+    "from": "BYT9FS4P1J",
+    "to": "XK1J55CVDN",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

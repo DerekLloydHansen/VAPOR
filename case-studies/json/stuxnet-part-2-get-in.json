@@ -1,0 +1,309 @@
+{
+ "format": "vapor-file",
+ "seal": "2183681130a9140e",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "NZJ5-FQR8",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T01:32:00.763Z",
+  "modified": "2026-12-31T01:32:00.763Z",
+  "edits": 0,
+  "browsers": [
+   "NQKB"
+  ],
+  "title": "Stuxnet, Part 2: Get In",
+  "author": "",
+  "objective": "Carry the worm into a plant that is not on the internet.",
+  "cia": [
+   "C",
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK T1091: Replication Through Removable Media",
+  "description": "The attackers want to reach computers that have no internet connection. People still carry files in and out, so the attackers go after the companies that work with such plants. Kaspersky found that the first victims were five Iranian companies, starting in June 2009. How each was infected is not known, and neither is the exact way into Natanz, but a contractor's USB drive or laptop is the usual explanation. The worm's reports breach confidentiality, and the infected plant computer breaches integrity. The shortcut flaw was unknown to Microsoft at the time. The version from 2009 used the drive's autorun file instead. Plants should scan or ban outside drives.",
+  "steps": [
+   {
+    "id": "4Y9FR5TZX2",
+    "text": "The attackers infect computers at Iranian companies that work on industrial equipment.",
+    "marks": [
+     {
+      "id": "FFFGEY43G2",
+      "on": "NJ7WSC6X1M"
+     }
+    ]
+   },
+   {
+    "id": "1VHWD70KER",
+    "text": "If the computer is online, the worm reports what it has found to a website disguised as a football site. The site can send back new code.",
+    "marks": [
+     {
+      "id": "QH6H4YVXZX",
+      "on": "EPRHB3MV3K"
+     }
+    ]
+   },
+   {
+    "id": "9K5KP3XYRS",
+    "text": "The worm copies itself to a USB drive that is plugged in to the computer.",
+    "marks": [
+     {
+      "id": "SAC0FGNTYW",
+      "on": "FW87VH627R"
+     }
+    ]
+   },
+   {
+    "id": "8S0GR705KY",
+    "text": "A contractor, who suspects nothing, plugs the drive in at the plant.",
+    "marks": [
+     {
+      "id": "Q2X30BKZYS",
+      "on": "1T6BT2M986"
+     }
+    ]
+   },
+   {
+    "id": "2VM7ASAGRP",
+    "text": "Windows shows the files on the drive. A flaw in how it draws shortcut icons runs the worm, without a click on any file.",
+    "marks": [
+     {
+      "id": "QW2SPW87BD",
+      "on": "6GEBZ0BCHT"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "GBKH0DAZ2S",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "QS2H00X1AN",
+    "icon": "computer",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Contractor's computer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "CG3TBY402H",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "C64DJ4Y89K",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "1XNRQH9SEN",
+    "icon": "user",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Contractor",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "1BNGF64X96",
+      "icon": "user-error",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "YBHWKZ0NFK",
+    "icon": "webpage",
+    "x": 120,
+    "y": 340,
+    "size": 64,
+    "label": "Attackers' website",
+    "text": "Football",
+    "color": "",
+    "ann": [
+     {
+      "id": "CNFZ2VE29N",
+      "icon": "disguised",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "6GEBZ0BCHT",
+    "icon": "computer",
+    "x": 848,
+    "y": 340,
+    "size": 64,
+    "label": "Plant computer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "5BA7KE0XQG",
+      "icon": "offline",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "FWZF7JGSHM",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "5CEZ8WATR1",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "E0KRNM0J8A",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "79KXYTH2HB",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "NJ7WSC6X1M"
+   },
+   {
+    "id": "B3653MAT9T",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "J4Q665BB23",
+      "icon": "investigate",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "EPRHB3MV3K"
+   },
+   {
+    "id": "HRJ7AJ179A",
+    "icon": "usb",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "EHXV9MJNRN",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "FW87VH627R"
+   },
+   {
+    "id": "3SA4SHZ73V",
+    "icon": "usb",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "MRS0GF2K82",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "1T6BT2M986"
+   }
+  ],
+  "edges": [
+   {
+    "id": "NJ7WSC6X1M",
+    "from": "GBKH0DAZ2S",
+    "to": "QS2H00X1AN",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "EPRHB3MV3K",
+    "from": "QS2H00X1AN",
+    "to": "YBHWKZ0NFK",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "FW87VH627R",
+    "from": "QS2H00X1AN",
+    "to": "1XNRQH9SEN",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "1T6BT2M986",
+    "from": "1XNRQH9SEN",
+    "to": "6GEBZ0BCHT",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

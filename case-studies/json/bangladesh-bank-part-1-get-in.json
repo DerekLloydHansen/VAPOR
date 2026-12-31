@@ -1,0 +1,251 @@
+{
+ "format": "vapor-file",
+ "seal": "89ce2121ae448d2b",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "N3FB-SJTS",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.185Z",
+  "modified": "2026-12-31T04:42:08.185Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Bangladesh Bank, Part 1: Get In",
+  "author": "",
+  "objective": "Reach the computer that sends the bank's payments.",
+  "cia": [
+   "C"
+  ],
+  "attackType": "MITRE ATT&CK T1566.002: Spearphishing Link",
+  "description": "The attackers are looking for banks that they can rob from a distance. They study Bangladesh Bank long before the theft. A message from a job seeker is hard to ignore, because reading such files is part of someone's work. The payment computer is the most valuable one in the bank, but it can be reached from ordinary office computers. The stolen logins breach confidentiality. A payment computer should be on its own network, and people who use it should need a device or a code as well as a password.",
+  "steps": [
+   {
+    "id": "2S4E49YZAG",
+    "text": "The attackers email bank employees and pretend to look for a job. The emails have a link to a file.",
+    "marks": [
+     {
+      "id": "H2SE7VX8BP",
+      "on": "H00F9TZZZY"
+     }
+    ]
+   },
+   {
+    "id": "52R48HPGE6",
+    "text": "At least one employee opens the file, which installs a back door.",
+    "marks": [
+     {
+      "id": "WVY22P13XQ",
+      "on": "3960PF9H4D"
+     }
+    ]
+   },
+   {
+    "id": "DVVA9EDNFR",
+    "text": "The attackers move from computer to computer until they find the one that sends SWIFT payments.",
+    "marks": [
+     {
+      "id": "AMJXM794A4",
+      "on": "1MCKH1W8ZS"
+     }
+    ]
+   },
+   {
+    "id": "HZHD6P8X9D",
+    "text": "They learn how payments are made and collect the logins of the people who make them.",
+    "marks": [
+     {
+      "id": "1WJWNZP2CG",
+      "on": "PJXDW72W91"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "678A7NZM57",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "VNRQJTHQPQ",
+    "icon": "user",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Bank employees",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "D59THW79F2",
+      "icon": "user-error",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "PFHGGFXQJ1",
+    "icon": "computer",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Office computer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "ZNNHRZ5DRN",
+      "icon": "trojan",
+      "size": 28,
+      "text": "",
+      "color": "",
+      "dx": 51,
+      "dy": 21
+     }
+    ]
+   },
+   {
+    "id": "6X3N57C5YD",
+    "icon": "server",
+    "x": 848,
+    "y": 362,
+    "size": 64,
+    "label": "Payment computer (SWIFT)",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "5W5Q1S5RW1",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "MW34DG5JG8",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "YFGRXHQJKP",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "6D9SPZW222",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "H00F9TZZZY"
+   },
+   {
+    "id": "R5EV3S4TMZ",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "XWKMJHCSS3",
+      "icon": "trojan",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "3960PF9H4D"
+   },
+   {
+    "id": "7PWY5NCB8N",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "1MCKH1W8ZS"
+   },
+   {
+    "id": "SMKRVVC6AW",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "PJXDW72W91"
+   }
+  ],
+  "edges": [
+   {
+    "id": "H00F9TZZZY",
+    "from": "678A7NZM57",
+    "to": "VNRQJTHQPQ",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "3960PF9H4D",
+    "from": "VNRQJTHQPQ",
+    "to": "PFHGGFXQJ1",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "1MCKH1W8ZS",
+    "from": "PFHGGFXQJ1",
+    "to": "6X3N57C5YD",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "PJXDW72W91",
+    "from": "6X3N57C5YD",
+    "to": "678A7NZM57",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

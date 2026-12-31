@@ -1,0 +1,322 @@
+{
+ "format": "vapor-file",
+ "seal": "e089089dcd1f9767",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "9680-1RDW",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T01:32:00.749Z",
+  "modified": "2026-12-31T01:32:00.749Z",
+  "edits": 0,
+  "browsers": [
+   "NQKB"
+  ],
+  "title": "Stuxnet, Part 1: Prepare",
+  "author": "",
+  "objective": "Build a worm that Windows trusts and that fits one plant.",
+  "cia": [
+   "C"
+  ],
+  "attackType": "MITRE ATT&CK T1588.003: Code Signing Certificates",
+  "description": "The attackers want to damage machines that they cannot reach or see. That takes preparation. The final worm acts only on a certain set of equipment, so its makers must have known the plant in detail. Researchers think they had its plans and a test copy of its machines. The attackers also need Windows to trust their code. They steal the signing keys of Realtek and JMicron, which breaches confidentiality. Nobody knows how, but both companies had offices close together, so a break-in is possible. The signed drivers appear only in the versions from 2010. Companies should keep signing keys in special hardware that never gives them out.",
+  "steps": [
+   {
+    "id": "X8C99JF04A",
+    "text": "The attackers learn exactly which equipment the plant uses, probably from stolen plans.",
+    "marks": [
+     {
+      "id": "70N55NC7P1",
+      "on": "Z8PKR8J37R"
+     }
+    ]
+   },
+   {
+    "id": "6A3H8R85JH",
+    "text": "They probably build a copy of that equipment and test the worm on it.",
+    "marks": [
+     {
+      "id": "9F0A3MNSNV",
+      "on": "7PCJ8Q5Y1D"
+     }
+    ]
+   },
+   {
+    "id": "DN8AY93TH5",
+    "text": "They steal the private keys that two hardware companies in Taiwan use to sign their software.",
+    "marks": [
+     {
+      "id": "ENZVGK28KS",
+      "on": "ET8AQRQY54"
+     }
+    ]
+   },
+   {
+    "id": "WB243SSN7X",
+    "text": "They sign the worm's driver with a stolen key, so it seems to come from a real company.",
+    "marks": [
+     {
+      "id": "64AMBDF78Y",
+      "on": "XKA247Y6CF"
+     }
+    ]
+   },
+   {
+    "id": "0RCD5KTFAM",
+    "text": "Windows sees a valid signature and loads the driver, which hides the worm's files.",
+    "marks": [
+     {
+      "id": "267NWQS3AP",
+      "on": "BZ26V2ANM1"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "F318ZADH72",
+    "icon": "building",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Realtek and JMicron",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "84JEBZ7GAE",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "MEPVGB9V95",
+    "icon": "attacker",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "MK7R6Z7M6W",
+    "icon": "building",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "Natanz plant",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "KWQJXJF4C1",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "C",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "2DGWYEWZQ7",
+    "icon": "computer",
+    "x": 120,
+    "y": 340,
+    "size": 64,
+    "label": "Windows computer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "V07MG4GG14",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "P2GYYZQYMQ",
+    "icon": "software",
+    "x": 484,
+    "y": 340,
+    "size": 64,
+    "label": "Stuxnet",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "VP59PVA7VJ",
+      "icon": "worm",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "QDNA7E4TPB",
+      "icon": "disguised",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "V9H4GKCG3X",
+    "icon": "industrial-control-system",
+    "x": 848,
+    "y": 340,
+    "size": 64,
+    "label": "Test copy of the plant",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "ESSJ1XK864",
+    "icon": "investigate",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "Z8PKR8J37R"
+   },
+   {
+    "id": "NDXY1QVS7B",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "Plans",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "Z8PKR8J37R"
+   },
+   {
+    "id": "7S0MCBAS5E",
+    "icon": "software",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "XPFJBQTQT6",
+      "icon": "worm",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "7PCJ8Q5Y1D"
+   },
+   {
+    "id": "59WTD89FA3",
+    "icon": "private-key",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "ET8AQRQY54"
+   },
+   {
+    "id": "YQQXYPKDCB",
+    "icon": "private-key",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "XKA247Y6CF"
+   },
+   {
+    "id": "FQZZBK4E1K",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "Driver",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "1GT541YZNQ",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "BZ26V2ANM1"
+   }
+  ],
+  "edges": [
+   {
+    "id": "Z8PKR8J37R",
+    "from": "MEPVGB9V95",
+    "to": "MK7R6Z7M6W",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "7PCJ8Q5Y1D",
+    "from": "MEPVGB9V95",
+    "to": "V9H4GKCG3X",
+    "both": true,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "ET8AQRQY54",
+    "from": "F318ZADH72",
+    "to": "MEPVGB9V95",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "XKA247Y6CF",
+    "from": "MEPVGB9V95",
+    "to": "P2GYYZQYMQ",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "BZ26V2ANM1",
+    "from": "P2GYYZQYMQ",
+    "to": "2DGWYEWZQ7",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {}
+ }
+}

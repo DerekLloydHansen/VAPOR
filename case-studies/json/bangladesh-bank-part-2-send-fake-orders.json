@@ -1,0 +1,286 @@
+{
+ "format": "vapor-file",
+ "seal": "62dbbae1a21d66f2",
+ "diagram": {
+  "format": "vapor",
+  "version": 1,
+  "id": "5AZD-KWZW",
+  "parent": null,
+  "starter": false,
+  "created": "2026-12-31T04:42:08.189Z",
+  "modified": "2026-12-31T04:42:08.189Z",
+  "edits": 0,
+  "browsers": [
+   "222M"
+  ],
+  "title": "Bangladesh Bank, Part 2: Send Fake Orders",
+  "author": "",
+  "objective": "Send false payment orders and hide the evidence.",
+  "cia": [
+   "I"
+  ],
+  "attackType": "MITRE ATT&CK T1565.001: Stored Data Manipulation",
+  "description": "The attackers need time to move the money, so the bank must not notice. They choose their dates well. The weekend in Bangladesh is Friday and Saturday, New York is closed on Sunday, and Monday is a holiday in the Philippines. Their malware is made for this one program. It changes two bytes in the program so that a safety check always passes, and then edits the records. The false orders and records breach integrity. Payment orders of this size should need approval from a second person on a second device.",
+  "steps": [
+   {
+    "id": "7E26J269WM",
+    "text": "On the evening of February 4, 2016, the attackers log in as bank employees. The weekend in Bangladesh is about to start.",
+    "marks": [
+     {
+      "id": "3K996295M3",
+      "on": "D8W287R9P3"
+     }
+    ]
+   },
+   {
+    "id": "3NYYAD2Z3X",
+    "text": "They send 35 orders for $951 million to the Federal Reserve Bank of New York.",
+    "marks": [
+     {
+      "id": "QBYFXPVERD",
+      "on": "RAQR4341YS"
+     }
+    ]
+   },
+   {
+    "id": "00JSK7W4ZJ",
+    "text": "Their malware deletes the orders from the bank's own records.",
+    "marks": [
+     {
+      "id": "WGF4N023QB",
+      "on": "BJFBHS11D7"
+     }
+    ]
+   },
+   {
+    "id": "6J6MB5H02C",
+    "text": "It also changes the paper copies. The bank prints every payment, and these pages would show the theft.",
+    "marks": [
+     {
+      "id": "FG2QVSKY96",
+      "on": "G4HATM95K6"
+     }
+    ]
+   }
+  ],
+  "nodes": [
+   {
+    "id": "4DF94RM606",
+    "icon": "attacker",
+    "x": 120,
+    "y": 120,
+    "size": 64,
+    "label": "Attackers",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "PNSS75VKVA",
+    "icon": "server",
+    "x": 484,
+    "y": 120,
+    "size": 64,
+    "label": "Payment computer (SWIFT)",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "S4E68JAWB1",
+      "icon": "malicious",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "5G2RZSJ7RR",
+      "icon": "vulnerable",
+      "size": 28,
+      "text": "",
+      "color": ""
+     },
+     {
+      "id": "FGSXAPDCMS",
+      "icon": "cia-triangle",
+      "size": 34,
+      "text": "I",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "DFHPJM9KSR",
+    "icon": "building",
+    "x": 848,
+    "y": 120,
+    "size": 64,
+    "label": "New York Fed",
+    "text": "",
+    "color": "",
+    "ann": []
+   },
+   {
+    "id": "9NV24KV3QR",
+    "icon": "database",
+    "x": 484,
+    "y": 373,
+    "size": 64,
+    "label": "Record of payments",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "B7VN7GAK2V",
+      "icon": "corrupted",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "650AN3MK6G",
+    "icon": "x-printer",
+    "x": 848,
+    "y": 373,
+    "size": 64,
+    "label": "Printer",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "1EF0QHWHM3",
+      "icon": "broken",
+      "size": 28,
+      "text": "",
+      "color": ""
+     }
+    ]
+   },
+   {
+    "id": "CNKD45EPVY",
+    "icon": "password",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "QD8H8Y9B3A",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "D8W287R9P3"
+   },
+   {
+    "id": "92MHMEHZTJ",
+    "icon": "message",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "35 orders",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "GS1EEHQRM7",
+      "icon": "disguised",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "RAQR4341YS"
+   },
+   {
+    "id": "KSMX8XCKQB",
+    "icon": "remove",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [],
+    "on": "BJFBHS11D7"
+   },
+   {
+    "id": "FM9EYHWKFT",
+    "icon": "file",
+    "x": 0,
+    "y": 0,
+    "size": 44,
+    "label": "",
+    "text": "",
+    "color": "",
+    "ann": [
+     {
+      "id": "R42FF44KRX",
+      "icon": "corrupted",
+      "size": 24,
+      "text": "",
+      "color": ""
+     }
+    ],
+    "on": "G4HATM95K6"
+   }
+  ],
+  "edges": [
+   {
+    "id": "D8W287R9P3",
+    "from": "4DF94RM606",
+    "to": "PNSS75VKVA",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "RAQR4341YS",
+    "from": "PNSS75VKVA",
+    "to": "DFHPJM9KSR",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "BJFBHS11D7",
+    "from": "PNSS75VKVA",
+    "to": "9NV24KV3QR",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   },
+   {
+    "id": "G4HATM95K6",
+    "from": "PNSS75VKVA",
+    "to": "650AN3MK6G",
+    "both": false,
+    "dash": false,
+    "corner": false,
+    "color": ""
+   }
+  ],
+  "containers": [],
+  "texts": [],
+  "icons": {
+   "x-printer": {
+    "name": "Printer",
+    "cat": "extra",
+    "vb": 24,
+    "strokes": [
+     "M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2",
+     "M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4",
+     "M7 13m0 2a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z"
+    ]
+   }
+  }
+ }
+}

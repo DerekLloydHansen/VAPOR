@@ -5,6 +5,8 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 | File | What it holds |
 | --- | --- |
 | `about.html` | The About page: what VAPOR is, the articles and the contributors. Its picture is `images/example.svg` |
+| `examples.html` | The Examples page: a link to the 101 Attack Patterns site with four of its diagrams, and the case studies. The four diagrams load from that site (`/attack-patterns/diagrams/`) |
+| `case-studies/` | The case study files: one PDF for each case, and each diagram as `json`, `pdf` and `svg` (the small picture on the page) |
 | `credits.html` | The icon credits. The sidebar links to a section of this page for each icon that came from a library |
 | `js/icons.js` | The 69 VAPOR icons. 31 come from the introduction slides, one of them (DoS) redrawn. Wait and Network Device were drawn for VAPOR. The other 36 come from open source libraries and are listed in `credits.html` |
 | `js/guide.js` | When to use each icon, the search words, and the attack type suggestions. Edit this to change the advice. |
@@ -13,7 +15,7 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 | `js/render.js` | Layout and drawing, shared by the editor and the exports |
 | `js/files.js` | Export of PNG, SVG and VAPOR files, and opening any exported file |
 | `js/pdf.js` | The portrait PDF export |
-| `js/examples.js` | The examples in the Open window: four of the 101 attack patterns |
+| `js/examples.js` | The diagram that people see on their first visit |
 | `js/extra/` | Extra icons that show up in searches: Tabler Icons (MIT), and technical selections from Material Design Icons and IBM Carbon (both Apache 2.0). See `js/extra/LICENSES.txt`. `products.js` holds products by name, drawn with general icons. |
 | `js/app.js` | The editor itself |
 
@@ -27,13 +29,15 @@ Every diagram is saved in the browser as you work. Each one is either in a tab o
 
 Add `?open=` and the path of a diagram file to the address, such as `https://dereklloydhansen.github.io/VAPOR/?open=/attack-patterns/diagrams/json/26.json`. The file has to be on the same website as the app. Any file that the app exports works. Each person gets their own copy in a new tab beside the diagrams they already have, and opening the same link again returns to that copy.
 
+To open several diagrams at once, repeat it: `?open=case-studies/json/mirai-part-1-build-the-botnet.json&open=case-studies/json/mirai-part-2-take-down-dyn.json`. Each one gets its own tab.
+
 ## Crediting an icon
 
 When you add an icon from a library, give it a `src` in `js/icons.js` (and a `by` with the creator's name if it is from Noun Project), add that library's name to `SOURCES` in `js/app.js`, and add a section with the same `id` to `credits.html`. Put the license text in `js/extra/LICENSES.txt`.
 
 ## Publishing a change
 
-Browsers keep a copy of each file for a while. When you change any file, also change the `v=` number on every line of `index.html`, `about.html` and `credits.html` that has one, so that visitors get all the new files together.
+Browsers keep a copy of each file for a while. When you change any file, also change the `v=` number on every line of `index.html`, `about.html`, `examples.html` and `credits.html` that has one, so that visitors get all the new files together.
 
 ## Trademarks
 
