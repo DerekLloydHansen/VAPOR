@@ -2,8 +2,8 @@
 // Everything is still saved in the browser first, and all of it works without a login. For someone who is signed in, this keeps the browser and their account the same.
 window.Account = (() => {
   // The login stays hidden until both of these are filled in. server/README.md says where they come from.
-  const SERVER = ''; // the address of the Cloudflare Worker, such as https://student-accounts.example.workers.dev
-  const GOOGLE = ''; // the Google client ID, which ends in .apps.googleusercontent.com
+  const SERVER = 'https://student-accounts.shakmatt.workers.dev'; // the address of the Cloudflare Worker, such as https://student-accounts.example.workers.dev
+  const GOOGLE = '227794877536-qjqdbn3chihe5hb3eh82r0iont9loor9.apps.googleusercontent.com'; // the Google client ID, which ends in .apps.googleusercontent.com
 
   const get = (k, d = null) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
