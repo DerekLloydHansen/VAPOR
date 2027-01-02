@@ -1,6 +1,6 @@
 # VAPOR
 
-A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) diagrams. It is a set of plain files with no build step, no server and no accounts. Open `index.html` in a browser, or put the folder on any static host such as GitHub Pages.
+A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) diagrams. It is a set of plain files with no build step. Signing in is optional, and the small server for it is in `server/`. Open `index.html` in a browser, or put the folder on any static host such as GitHub Pages.
 
 | File | What it holds |
 | --- | --- |
@@ -19,13 +19,15 @@ A web app for drawing VAPOR (Visualizing Attack Patterns for Operational Risk) d
 | `js/pdf.js` | The portrait PDF export |
 | `js/examples.js` | The diagram that people see on their first visit |
 | `js/extra/` | Extra icons that show up in searches: Tabler Icons (MIT), and technical selections from Material Design Icons and IBM Carbon (both Apache 2.0). See `js/extra/LICENSES.txt`. `products.js` holds products by name, drawn with general icons. |
+| `js/account.js` | The login, and saving to a student's account. The 101 Attack Patterns site loads this same file |
+| `server/` | The server for the login, which runs on Cloudflare. Its `README.md` says how to set it up |
 | `js/app.js` | The editor itself |
 
 ## Editing
 
 Point at an object and drag one of its blue arrows to another object to connect them, or use Draw arrow and click the two objects. Drag a corner to resize an icon. Drag something off the white canvas to remove it. Double-click a text box to type in it.
 
-Every diagram is saved in the browser as you work. Each one is either in a tab or under "Saved for later" in the Open window. Closing a tab asks whether to save the diagram for later or delete it. Several windows of the same browser stay in step.
+Every diagram is saved in the browser as you work, and in the account of anyone who is signed in. Each one is either in a tab or under "Saved for later" in the Open window. Closing a tab asks whether to save the diagram for later or delete it. Several windows of the same browser stay in step.
 
 ## Linking to a diagram
 

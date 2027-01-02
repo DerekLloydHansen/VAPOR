@@ -1,0 +1,13 @@
+{
+  // The login and storage for VAPOR and 101 Attack Patterns. README.md in this folder explains it.
+  "name": "student-accounts",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Cloudflare makes this database the first time it deploys, and keeps using it after that.
+  "d1_databases": [{ "binding": "DB", "database_name": "student-accounts" }],
+  "vars": {
+    "GOOGLE_CLIENT_ID": "",
+    "SITES": "https://dereklloydhansen.github.io"
+  }
+}

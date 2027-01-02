@@ -26,13 +26,15 @@
   let timer, unsaved = false;
   const blank = () => !doc.nodes.length && !doc.containers.length && !doc.texts.length && !doc.title && !doc.edits && !V.store.get('doc:' + doc.id, null); // a new diagram that nobody has touched
   function persist() { unsaved = true; clearTimeout(timer); timer = setTimeout(saveNow, 300); drawTabs(); }
+  const savedNote = () => Account.note() || 'Saved in this browser';
   function saveNow() {
     clearTimeout(timer);
-    if (!unsaved) return;
+    if (!unsaved || Account.leaving) return;
     if (blank()) { $('saved').textContent = ''; return; }
     const ok = V.store.set('doc:' + doc.id, doc); unsaved = !ok;
     V.store.set('last', doc.id);
-    $('saved').textContent = ok ? 'Saved in this browser' : 'Not saved: browser storage is full or blocked. Use Export to keep a copy.';
+    if (ok) Account.changed();
+    $('saved').textContent = ok ? savedNote() : 'Not saved: browser storage is full or blocked. Use Export to keep a copy.';
   }
   function step(from, to) {
     if (!from.length) return;
@@ -47,7 +49,7 @@
     }
     const was = left.get(d.id), same = was && was.at === d.modified; left.delete(d.id);
     doc = d; sel.clear(); undo = same ? was.undo : []; redo = same ? was.redo : []; lastKey = ''; setLink(null); picking = null; pop = null; replacing = null; hint('');
-    if (JSON.stringify(V.store.get('doc:' + doc.id, null)) === snap()) { V.store.set('last', doc.id); $('saved').textContent = 'Saved in this browser'; drawTabs(); } else persist();
+    if (JSON.stringify(V.store.get('doc:' + doc.id, null)) === snap()) { V.store.set('last', doc.id); $('saved').textContent = savedNote(); drawTabs(); } else persist();
     draw(); if (same && stay) { view = was.view; G = V.layout(doc); draw(); } else if (fit) fitView();
     if (!stay || tab === 'pick') tab = 'write';
     showPane();
@@ -89,7 +91,7 @@
     readTabs();
     const i = Math.max(0, opened.findIndex(x => x.id === id));
     opened = opened.filter(x => x.id !== id); writeTabs(); left.delete(id);
-    if (erase) V.store.del('doc:' + id);
+    if (erase) { V.store.del('doc:' + id); Account.changed(); }
     if (id !== doc.id) { drawTabs(); return; }
     clearTimeout(timer); unsaved = false; doc = null;
     for (const x of [...opened.slice(i), ...opened.slice(0, i).reverse()]) { const d = recall(x.id); if (d) { load(d, { stay: true }); return; } }
@@ -125,6 +127,15 @@
   }
   addEventListener('storage', e => { if (e.key === 'vapor:tabs' || e.key === 'vapor:doc:' + doc.id) catchUp(); });
   addEventListener('pageshow', e => { if (e.persisted) catchUp(); });
+  // The login in account.js brings in work from other computers and keeps the note in the header up to date.
+  Account.flush = saveNow;
+  addEventListener('account-note', () => { if (!unsaved && !blank()) $('saved').textContent = savedNote(); });
+  addEventListener('account', e => {
+    catchUp();
+    const { docs, copies } = e.detail;
+    if (copies) hint('A diagram was changed on two computers. The version from the other computer is in its own tab.');
+    else if (docs && !dlg.open) hint('Your account has new or changed diagrams. The ones without a tab are under Open.');
+  });
 
   const uniqueStep = on => { const s = { id: V.uid(), text: '', marks: [{ id: V.uid(), on }] }; doc.steps.push(s); return s; };
   const newNode = (icon, x, y, extra = {}) => { const n = { id: V.uid(), icon, x: Math.round(x / 10) * 10, y: Math.round(y / 10) * 10, size: 64, label: '', text: '', color: '', ann: [], ...extra }; doc.nodes.push(n); return n; };
@@ -908,7 +919,7 @@
     readTabs();
     const list = V.store.keys('doc:').filter(id => id !== doc.id && !opened.some(x => x.id === id)).map(stored).filter(Boolean).sort((a, b) => b.modified.localeCompare(a.modified));
     dialog('Open a diagram', `<div class="drop" id="d-drop"><p>Drop a VAPOR file, PNG, SVG or PDF here.</p><button type="button" class="line" id="d-pick">Choose a file</button></div>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
-      ${list.length ? `<h3>Saved for later</h3><p class="soft">These are saved in this browser. Diagrams that are open in a tab are not listed.</p><div class="docs">${list.map((x, i) => `<div><button type="button" data-doc="${i}">${esc(nameOf(x))}<small>${esc(when(x.modified))}</small></button><button type="button" data-del="${i}" aria-label="Delete ${esc(x.title || 'untitled diagram')}">Delete</button></div>`).join('')}</div>` : ''}
+      ${list.length ? `<h3>Saved for later</h3><p class="soft">These are saved in ${Account.signedIn() ? 'your account' : 'this browser'}. Diagrams that are open in a tab are not listed.</p><div class="docs">${list.map((x, i) => `<div><button type="button" data-doc="${i}">${esc(nameOf(x))}<small>${esc(when(x.modified))}</small></button><button type="button" data-del="${i}" aria-label="Delete ${esc(x.title || 'untitled diagram')}">Delete</button></div>`).join('')}</div>` : ''}
       <p class="from">Open Example Files from <a href="examples.html">Examples page</a>.</p>`);
     dropZone($('d-drop'), fs => openFile(fs[0]));
     $('d-pick').onclick = () => { $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); }; $('file').click(); };
@@ -1082,8 +1093,8 @@
   // The other pages open in this same window, so the diagram is saved on the way out, and Undo and the view are kept for the way back.
   const steps = most => Object.fromEntries([...left, [doc.id, { at: doc.modified, undo, redo, view }]].map(([id, x]) => [id, { at: x.at, undo: x.undo.slice(-most), redo: x.redo.slice(-most), view: x.view }]));
   const spot = () => JSON.stringify(view) === fitted && fitSize !== canvasSize() ? '' : canvasSize(); // empty when the window has changed since the view was fitted
-  addEventListener('pagehide', () => { saveNow(); for (const most of [50, 5, 0]) try { sessionStorage.setItem('vapor:steps', JSON.stringify({ spot: spot(), whole: JSON.stringify(view) === fitted, left: steps(most) })); break; } catch { /* too big: keep fewer */ } });
-  addEventListener('beforeunload', e => { saveNow(); if ((unsaved && !blank()) || [...left.values()].some(x => x.copy)) e.preventDefault(); }); // this browser could not save it, so ask first
+  addEventListener('pagehide', () => { if (Account.leaving) return; saveNow(); for (const most of [50, 5, 0]) try { sessionStorage.setItem('vapor:steps', JSON.stringify({ spot: spot(), whole: JSON.stringify(view) === fitted, left: steps(most) })); break; } catch { /* too big: keep fewer */ } });
+  addEventListener('beforeunload', e => { if (Account.leaving) return; saveNow(); if ((unsaved && !blank()) || [...left.values()].some(x => x.copy)) e.preventDefault(); }); // this browser could not save it, so ask first
   new ResizeObserver(() => draw()).observe($('stage'));
   $('attack-types').innerHTML = V.ATTACK_TYPES.map(t => `<option value="${esc(t)}">`).join('');
 
