@@ -1,3 +1,5 @@
+> **Not in use.** VAPOR and 101 Attack Patterns no longer have a login, and nothing loads the files in this folder. `account.js` was in `js/`. Once the `student-accounts` Worker is deleted from Cloudflare, this folder can be deleted too.
+
 # Student accounts
 
 The login for [VAPOR](https://dereklloydhansen.github.io/VAPOR/) and [101 Attack Patterns](https://dereklloydhansen.github.io/attack-patterns/). Students sign in with Google. It runs on Cloudflare's free plan, as a Worker (`worker.js`) with a D1 database. `../js/account.js` is the browser side, and both sites load it.
